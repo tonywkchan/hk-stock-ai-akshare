@@ -92,7 +92,8 @@
    "entryTime": "2026-12-21T06:24:47.307Z",
    "tp": 352,
    "sl": 340,
-   "status": "open"
+   "status": "open",
+   "closeRequested": true
   }
  ],
  "trades": [
