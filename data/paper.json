@@ -198,5 +198,24 @@
    "positionId": "p-mxww83jm-1",
    "quoteTime": "2026-12-21T06:22:15.000Z"
   }
+ ],
+ "autoTrade": {
+  "enabled": true,
+  "updatedAt": "2026-12-21T13:11:39.761Z",
+  "rules": {
+   "minScore": 65,
+   "maxRisk": 60,
+   "minVolRatio": 0.8,
+   "maxPositions": 3,
+   "stakeHK": 100000,
+   "stakeUS": 10000
+  }
+ },
+ "autoLog": [
+  {
+   "time": "2026-12-21T13:11:39.761Z",
+   "action": "開啟自動交易",
+   "detail": "用戶喺頁面操作"
+  }
  ]
 }
