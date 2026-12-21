@@ -116,9 +116,8 @@ const SOURCE_LABELS = {
   yahoo: "Yahoo Finance（可能延遲，休市顯示最後收市價）",
   akshare: "AKShare（東方財富／新浪源，延遲未明示，唔係實時保證；最後交易日見每卡日期）",
 };
-function fetchAkshare(watch) {
-  const input = JSON.stringify({ watch });
-  const run = () => spawnSync("python3", [join(ROOT, "scripts", "fetch_akshare.py")], { input, encoding: "utf8", timeout: 240000, maxBuffer: 64 * 1024 * 1024 });
+function runPythonScript(script, input) {
+  const run = () => spawnSync("python3", [join(ROOT, "scripts", script)], { input, encoding: "utf8", timeout: 240000, maxBuffer: 64 * 1024 * 1024 });
   let r = run();
   if (r.status !== 0 && /No module named|ModuleNotFoundError/.test(r.stderr || "")) {
     console.log("AKShare 未安裝，pip install akshare 中…");
@@ -126,8 +125,31 @@ function fetchAkshare(watch) {
     if (pip.status !== 0) throw new Error(`pip install akshare 失敗：${(pip.stderr || "").slice(-300)}`);
     r = run();
   }
-  if (r.status !== 0) throw new Error(`AKShare script 失敗：${(r.stderr || r.stdout || "").slice(-300)}`);
+  if (r.status !== 0) throw new Error(`${script} 失敗：${(r.stderr || r.stdout || "").slice(-300)}`);
   return JSON.parse(r.stdout);
+}
+function fetchAkshare(watch) {
+  return runPythonScript("fetch_akshare.py", JSON.stringify({ watch }));
+}
+// AI 選股每日候選池：東財港股列表篩選（限流轉新浪等效源，script 內處理）。
+// 兩邊都失敗就保留舊池並寫明 lastError，唔扮新數據、唔洗走舊候選。
+function updateCandidates() {
+  const candPath = join(ROOT, "data", "candidates.json");
+  try {
+    const out = runPythonScript("fetch_candidates.py", "");
+    writeFileSync(candPath, JSON.stringify(out, null, 1));
+    console.log(`候選池更新：${out.date} 掃 ${out.scanned} 隻、合資格 ${out.qualified} 隻、頭 ${out.candidates.length} 隻（${out.source}）`);
+    return out;
+  } catch (e) {
+    const old = readJson(candPath, null);
+    const msg = e instanceof Error ? e.message : "候選池抓取失敗";
+    const kept = old && Array.isArray(old.candidates)
+      ? { ...old, lastError: msg, lastAttemptAt: new Date().toISOString() }
+      : { date: null, generatedAt: null, source: null, rulesVersion: "v1", scanned: 0, qualified: 0, candidates: [], lastError: msg, lastAttemptAt: new Date().toISOString() };
+    writeFileSync(candPath, JSON.stringify(kept, null, 1));
+    console.error(`候選池更新失敗，保留舊池（${kept.date ?? "未有舊池"}）：${msg}`);
+    return kept;
+  }
 }
 async function main() {
   const slot = ["morning", "close", "evening", "manual"].includes(process.argv[2]) ? process.argv[2] : "manual";
@@ -211,6 +233,7 @@ async function main() {
   mkdirSync(join(ROOT, "data"), { recursive: true });
   writeFileSync(dashPath, JSON.stringify({ watchlist: resolvedWatch, indices: INDICES, snapshots: mergedSnaps, slots, fetchedAt: new Date().toISOString(), source: SOURCE_LABELS[source], sourceKey: source, errors }, null, 1));
   writeFileSync(predPath, JSON.stringify(predictions, null, 1));
+  updateCandidates();
   console.log(`[${slot}] 抓到 ${Object.keys(snaps).length}/${symbols.length}，預測記錄 ${predictions.length} 條`);
   console.log(detail);
   // 全部失敗都唔 exit(1)：dashboard 已寫入錯誤+sourceKey，workflow 要 commit 到，
