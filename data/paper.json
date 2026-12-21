@@ -1,7 +1,7 @@
 {
  "accounts": {
   "HK": {
-   "cash": 965100,
+   "cash": 1000100,
    "currency": "HKD",
    "initial": 1000000
   },
@@ -13,14 +13,14 @@
  },
  "disclaimer": "虛擬資金紙上交易，唔係投資建議，唔會執行任何真實買賣。",
  "lastCheck": {
-  "time": "2026-12-21T06:36:29.560Z",
+  "time": "2026-12-21T06:37:17.809Z",
   "mode": "normal",
-  "status": "已檢查，無到價/休市未執行",
-  "detail": "無待成交訂單同持倉，唔使執行",
+  "status": "已執行 1 項",
+  "detail": "平倉 HK 0700 LONG 100 股 @ 350（手動平倉，盈虧 80）",
   "quotes": {
    "HK:0700": {
     "price": 350,
-    "quoteTime": "2026-12-21T06:21:28.000Z",
+    "quoteTime": "2026-12-21T06:22:15.000Z",
     "quoteDate": "2026-12-21"
    }
   },
@@ -127,8 +127,12 @@
    "entryTime": "2026-12-21T06:27:50.215Z",
    "tp": 352,
    "sl": 340,
-   "status": "open",
-   "closeRequested": true
+   "status": "closed",
+   "closeRequested": true,
+   "closePrice": 350,
+   "closeTime": "2026-12-21T06:37:17.809Z",
+   "closeReason": "手動平倉",
+   "pnl": 80
   }
  ],
  "trades": [
@@ -178,6 +182,21 @@
    "orderId": "o-mxww7o10",
    "positionId": "p-mxww83jm-1",
    "quoteTime": "2026-12-21T06:12:49.000Z"
+  },
+  {
+   "id": "t-mxwwk9h3-1",
+   "time": "2026-12-21T06:37:17.809Z",
+   "market": "HK",
+   "code": "0700",
+   "side": "SELL",
+   "action": "CLOSE",
+   "price": 350,
+   "shares": 100,
+   "amount": 35000,
+   "pnl": 80,
+   "reason": "手動平倉",
+   "positionId": "p-mxww83jm-1",
+   "quoteTime": "2026-12-21T06:22:15.000Z"
   }
  ]
 }
