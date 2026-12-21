@@ -94,6 +94,10 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 .dashcard h3 .no{color:var(--teal);font-size:12px;margin-right:6px}
 .dc-k{grid-column:span 5}.dc-decision{grid-column:span 2}.dc-radar{grid-column:span 2}.dc-heat{grid-column:span 3}
 .dc-boll{grid-column:span 4}.dc-vwap{grid-column:span 4}.dc-risk{grid-column:span 4}
+.dashpick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 0;background:linear-gradient(180deg,#12223d,#0e1a30);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.dashpick label{font-weight:800;color:#e6eefc;display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1 1 320px;min-width:0}
+.dashpick select{flex:1 1 240px;min-width:0;max-width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0b1830;color:var(--ink);font-weight:700}
+.dashpick select:focus{outline:2px solid var(--teal);outline-offset:1px}
 .bigscore{font-size:34px;font-weight:800}
 @media(min-width:900px){
  body{padding-left:216px}
@@ -124,6 +128,9 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 
 <section class="tab active" id="tab-watch">
 <h2>觀察清單</h2>
+<div class="dashpick"><label for="dashSel">儀表板股票
+<select id="dashSel" aria-label="選擇儀表板股票"><option value="">載入中…</option></select></label>
+<span class="dim" id="dashSelMsg">下面 7 張儀表卡跟所選股票即刻更新。</span></div>
 <div id="dashCards"></div>
 <div class="card">
 <b>數據源</b>
@@ -249,7 +256,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 </div>
 </section>
 
-<p class="dim" style="margin-top:18px">數據來源 ${esc(sourceLabel())}${m.s?.sourceVia?"・"+esc(m.s.sourceVia):""}。恒指期貨夜盤、南向逐股、現金流、披露易自動公告免費來源未核實，明示 NOT_AVAILABLE，唔扮有。本頁係試算分析，唔係投資建議。</p>
+<p class="dim" style="margin-top:18px">數據來源見頁首及每隻股票卡標示（預設 AKShare，延遲未明示；Yahoo 延遲）。恒指期貨夜盤、南向逐股、現金流、披露易自動公告免費來源未核實，明示 NOT_AVAILABLE，唔扮有。本頁係試算分析，唔係投資建議。</p>
 </main>
 
 <nav class="bottom"><div class="inner" id="bottomNav">
@@ -321,10 +328,38 @@ function pendingCard(x){
   </div>`;
 }
 
+const DASH_PICK_KEY="dash_pick_v1";
+let DASH_PICK="";try{DASH_PICK=localStorage.getItem(DASH_PICK_KEY)||"";}catch(e){}
+const dashKey=m=>m.w.market+":"+m.w.code;
+function dashNoDataHtml(label){
+  const cards=[["01","主K線圖","dc-k"],["02","AI 決策核心","dc-decision"],["03","多維度判讀","dc-radar"],["04","量價熱區（60日）","dc-heat"],["05","布林通道（20日 ±2σ）","dc-boll"],["06","成交均價 VWAP（20日）","dc-vwap"],["07","風險評分","dc-risk"]];
+  return `<div class="dashgrid">${cards.map(c=>`<div class="dashcard ${c[2]}"><h3><span class="no">${c[0]}</span>${c[1]}</h3><div class="dim">資料不足${label?"（"+esc(label)+"）":""}，唔扮有數據。</div></div>`).join("")}</div>`;
+}
 function renderDash(){
   const el=$("dashCards");if(!el)return;
-  const m=METRICS[0];
-  if(!m||!m.bars.length){el.innerHTML='<div class="dashgrid"><div class="dashcard dc-k"><h3><span class="no">01</span>主K線圖</h3><div class="dim">資料不足（未有股票行情，唔扮有圖）</div></div></div>';return;}
+  const sel=$("dashSel"),msg=$("dashSelMsg");
+  // 選擇器：全部觀察清單（HK+US）；待抓取新股列出但停用，明示資料不足
+  const pendingOpts=(typeof PENDING!=="undefined"?PENDING.added:[])
+    .filter(x=>!METRICS.some(m=>m.w.market===x.market&&m.w.code===x.code))
+    .map(x=>`<option value="${x.market}:${esc(x.code)}" disabled>${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}・待抓取・資料不足）</option>`).join("");
+  if(sel){
+    sel.innerHTML=METRICS.length?METRICS.map(m=>`<option value="${dashKey(m)}">${esc(codeName(m.w.code,m.w.name))}（${m.w.market==="US"?"美股":"港股"}${m.bars.length?"":"・資料不足"}）</option>`).join("")+pendingOpts:'<option value="">未有股票</option>'+pendingOpts;
+    sel.disabled=!METRICS.length;
+    sel.onchange=()=>{DASH_PICK=sel.value;try{localStorage.setItem(DASH_PICK_KEY,DASH_PICK);}catch(e){}renderDash();};
+  }
+  if(!METRICS.length){if(msg)msg.textContent="觀察清單未有股票，儀表卡資料不足。";el.innerHTML=dashNoDataHtml("未有股票行情");return;}
+  let m=METRICS.find(x=>dashKey(x)===DASH_PICK)||null,note="";
+  if(DASH_PICK&&!m)note="之前揀嘅股票已刪除／唔喺清單，已切回第一隻可用股票。";
+  if(!m)m=METRICS[0];
+  if(!m.bars.length){
+    const avail=METRICS.find(x=>x.bars.length);
+    if(avail&&avail!==m){note=`${codeName(m.w.code,m.w.name)} 資料不足（未有行情），已切回第一隻可用股票 ${codeName(avail.w.code,avail.w.name)}。`;m=avail;}
+  }
+  DASH_PICK=dashKey(m);
+  try{localStorage.setItem(DASH_PICK_KEY,DASH_PICK);}catch(e){}
+  if(sel)sel.value=DASH_PICK;
+  if(msg)msg.textContent=note||`下面 7 張儀表卡顯示緊 ${codeName(m.w.code,m.w.name)}（${m.w.market==="US"?"美股":"港股"}），㩒選擇器即刻切換。`;
+  if(!m.bars.length){el.innerHTML=dashNoDataHtml(codeName(m.w.code,m.w.name)+" 未有行情");return;}
   const cur=curOf(m.w.market),c=m.closes,last=m.last;
   // 布林通道 20日 ±2σ
   const w20=c.slice(-20),mean=w20.reduce((a,b)=>a+b,0)/w20.length;
@@ -373,7 +408,7 @@ function renderDash(){
      <div class="bigscore" style="color:${risk>=60?"#ff5a5a":risk>=40?"#f5c542":"#2ecc71"}">${risk} / 100</div>
      <div class="dim">基礎20＋每項警示12＋RSI極端15＋60日位置≥90% 加10，上限100。籌碼面（南向逐股/沽空）NOT_AVAILABLE，唔扮有。</div></div>
   </div>
-  <p class="dim">儀表卡以觀察清單第一隻股票真計算（布林/VWAP/雷達/量價/風險公式如上）；數據源 ${esc(sourceLabel())}。唔係投資建議。</p>`;
+  <p class="dim">儀表卡以選擇器所選股票真計算（布林/VWAP/雷達/量價/風險公式如上）；數據源 ${esc(sourceLabel())}。唔係投資建議。</p>`;
 }
 function renderAll(){
   reconcilePending();
