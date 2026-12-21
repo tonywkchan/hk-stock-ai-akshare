@@ -61,6 +61,21 @@
    "status": "cancelled",
    "cancelRequested": true,
    "cancelledAt": "2026-12-21T06:23:45.384Z"
+  },
+  {
+   "id": "o-mxww3tl3",
+   "createdAt": "2026-12-21T06:24:31.320Z",
+   "market": "HK",
+   "code": "0700",
+   "side": "BUY",
+   "orderType": "limit",
+   "limitPrice": 349,
+   "lots": 1,
+   "sharesPerLot": 100,
+   "shares": 100,
+   "tp": 352,
+   "sl": 340,
+   "status": "pending"
   }
  ],
  "positions": [],
