@@ -1,0 +1,54 @@
+# 港股＋美股 AI 智慧分析（GitHub 版，完全分離 Muse）
+
+- **運行**：GitHub Actions 定時抓取（每日星期一至五 07:10／16:00／21:00 HKT）＋ GitHub Pages 顯示，Muse 唔開都照跑。
+- **數據**：`watchlist.json`（觀察清單）、`data/dashboard.json`（行情快照）、`data/predictions.json`（預測記錄＋命中率）、`data/paper.json`（紙上交易虛擬戶口／訂單／持倉／成交）全部存喺呢個 repo，唔經 Muse 資料庫。
+- **來源**：觀察清單頂部 combo box 二揀一，寫入 `data/settings.json` 後自動即刻抓取：AKShare（預設，東方財富優先、新浪後備，延遲未明示，唔係實時保證）／Yahoo Finance（延遲）。紙上交易 monitor 暫時仍用 Yahoo 延遲價，頁面有明示。恒指期貨夜盤、南向逐股淨買入、現金流、披露易自動公告免費來源未核實，明示 `NOT_AVAILABLE`，唔扮有。試算分析，唔係投資建議。
+
+## 設定（一次過）
+
+1. 開新 repo：https://github.com/new （唔好加 README／.gitignore）
+   - **Public**：GitHub Free 可以用 Pages，但任何人睇到觀察清單同預測記錄（範例股就無所謂；加自己留意嘅股之前諗清楚）。
+   - **Private**：Pages 要 GitHub Pro 先得（Free 帳戶 repo 必須 public 先有 Pages）；Actions 分鐘數亦有每月限額，呢個用量細，一般夠。
+   - 官方說明：https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+2. 將呢個資料夾所有檔案 push 上 repo（或叫小豬幫你傳，傳之前會列清單俾你確認）。
+3. 開 Pages：repo → Settings → Pages → Source 揀 `Deploy from a branch` → branch `main`、folder `/ (root)` → Save。等一兩分鐘，網址會係 `https://<你帳戶>.github.io/<repo名>/`。
+4. 第一次抓取：repo → Actions → 「定時抓取港股＋美股行情」→ Run workflow（揀 manual）。之後三個時段自動跑。
+
+## 紙上交易（虛擬資金，唔係真交易）
+
+頁面下方有紙上交易區塊：虛擬戶口 HK$1,000,000／US$100,000 分開，初始空倉。可 set 市場（港股／美股）、代號（容錯 `nvida`→NVDA、`700`→0700，明示對應）、BUY／SELL、限價／市價、手數×每手股數、TP 止賺／SL 止蝕（方向錯會拒絕講明）。SELL 為淡倉，唔計保證金。
+
+**背後 monitor 原理（閂網頁照跑）**：訂單寫入 repo 嘅 `data/paper.json`；GitHub Actions workflow「紙上交易 monitor」喺 GitHub 伺服器每約 5 分鐘檢查一次（星期一至五涵蓋港股＋美股時段），抓 Yahoo Finance 延遲報價，交易時段內到價自動執行限價單同持倉 TP/SL 平倉，成交結果寫返入 `data/paper.json` 並 commit。你閂咗瀏覽器、熄機都照跑，下次開頁就見到成交紀錄。取消訂單／手動平倉都係寫入申請，monitor 下次檢查執行。
+
+**落單要 token（一次設定）**：
+
+1. 去 https://github.com/settings/personal-access-tokens/new 開 fine-grained token：Repository access 揀 **Only select repositories → 只揀呢個 repo**；Permissions → Contents 揀 **Read and write**、Actions 揀 **Read and write**（即刻抓取觸發 workflow 要用；舊 token 冇 Actions 權限就去 https://github.com/settings/personal-access-tokens 改權限或開過新 token，頁面觸發失敗會明示 HTTP 403/404，唔扮成功）；其他權限唔使俾。到期日自己揀（到期要重新開過）。
+2. 喺頁面紙上交易區塊展開「設定 token」，填 owner／repo／branch（Pages 網址會自動預填）同貼入 token，㩒儲存。Token **只存喺你瀏覽器 localStorage**，唔入程式碼、唔傳去 GitHub 以外任何地方；唔好將 token 貼去聊天、唔好 commit 入 repo。
+3. 之後落單經 GitHub Contents API 寫入 `data/paper.json`（寫入前讀最新 sha，衝突會重讀再寫）。冇 token 時頁面係唯讀，落唔到單，唔扮落到。
+
+**紙上交易限制（真實反應）**：
+
+- **Public repo 訂單公開**：`data/paper.json` 入面嘅訂單、持倉、成交紀錄任何人睇到。唔想公開就用 private repo＋GitHub Pro Pages，或者唔好喺 GitHub 版落單。
+- Actions 排程最密 5 分鐘，繁忙時延遲幾分鐘到幾十分鐘、極端會跳過；報價係 Yahoo 延遲價，唔係即時 tick。跳空穿價時成交價係檢查嗰刻實際報價，唔會啱啱好限價／TP／SL 價，紀錄會如實寫明。
+- 休市（包括假期，報價日期唔係今日）唔執行；抓唔到價唔執行，狀態寫入 `lastCheck`。Yahoo 可能封鎖 GitHub 機房 IP，未喺 GitHub 上實測過，第一次 Actions run 先知。
+- Private repo 分鐘數警告：monitor 每 5 分鐘跑一次，每次最少計 1 分鐘，Free private 每月限額好快用完；public repo 標準 runner 免費。
+- 想休市練習：Actions →「紙上交易 monitor」→ Run workflow → 勾 practice，會用最後收市價執行，成交紀錄標明練習，唔好當真市況。
+- 重置戶口：直接改 `data/paper.json`（cash 改返初始、orders/positions/trades 清空）再 commit，或者叫小豬幫手。
+
+## 改觀察清單＋即刻抓取
+
+喺頁面觀察清單頂部新增、每張卡右上角刪除（寫入 `watchlist.json`，要 token），或者直接改 `watchlist.json`（GitHub 網頁㩒鉛筆改都得）：港股 code 用 4 位數字（`0700`），美股用 ticker（`NVDA`）。預測記錄會保留，命中率繼續累積。
+
+**即刻抓取**：頁面新增／刪除成功後會自動觸發 GitHub Actions fetch workflow（manual slot），頁面顯示「抓取中…」並輪詢 `data/dashboard.json`，新數據到咗（約 1–3 分鐘）自動更新，新增股由待抓取卡變正常行情卡、刪除確認消失；等超過 3 分鐘會明示超時同俾 Actions 連結，唔無限等。亦可隨時㩒觀察清單頂部「即刻抓取／Refresh」掣手動觸發。觸發要 token 有 **Actions Read and write** 權限（見上面 token 設定）；冇權限 API 回 403/404，頁面會明示要加權限，唔扮觸發到。抓取期間加／刪／Refresh 掣會 disable 防重複；連續加／刪嘅抓取會排隊逐個觸發，唔會漏。
+
+## 數據源二揀一
+
+- **Yahoo Finance（延遲）**：免 key，港股通常延遲約 15 分鐘，休市顯示最後收市價。
+- **AKShare（預設，東方財富／新浪源）**：免 key，Actions 會自動 `pip install akshare` 跑 `scripts/fetch_akshare.py`。東方財富源有當日最新價但可能限流，失敗自動轉新浪日線；延遲幾多官方未明示，頁面唔扮實時，每卡日期為準。本地實測 0700／NVDA／指數數字同 Yahoo 收市對得上。
+
+## 真實限制
+
+- Actions 排程唔保證準時：繁忙時（尤其整點）可延遲幾分鐘到幾十分鐘，極端情況會被丟棄；唔可以做即時盤中報價。
+- Yahoo 可能封鎖 GitHub 機房 IP：未喺 GitHub 上實測過（本地實測成功）。如果 Actions 日誌顯示 `Yahoo Finance HTTP 403/429`，頁面會明示失敗、保留舊數據，唔會扮有新數據；到時要換來源。
+- Public repo 若長期無活動，GitHub 可能自動停用排程 workflow；發現唔再更新就去 Actions 分頁㩒 Enable workflow。
+- 16:00 抓港股收市時恒指期貨（至 16:30）未收、21:00 沽空官方檔案（約 23:30 派送兼收費）未有，卡上會明示，唔扮完整。

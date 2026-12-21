@@ -1,0 +1,66 @@
+{
+ "accounts": {
+  "HK": {
+   "cash": 1000000,
+   "currency": "HKD",
+   "initial": 1000000
+  },
+  "US": {
+   "cash": 100000,
+   "currency": "USD",
+   "initial": 100000
+  }
+ },
+ "disclaimer": "虛擬資金紙上交易，唔係投資建議，唔會執行任何真實買賣。",
+ "lastCheck": {
+  "time": "2026-12-21T04:00:13.577Z",
+  "mode": "normal",
+  "status": "已檢查，無到價/休市未執行",
+  "detail": "HK 0700 訂單未執行：港股休市",
+  "quotes": {
+   "HK:0700": {
+    "price": 349,
+    "quoteTime": "2026-12-21T03:45:09.000Z",
+    "quoteDate": "2026-12-21"
+   }
+  },
+  "source": "Yahoo Finance（可能延遲，非即時 tick）"
+ },
+ "note": "紙上交易（paper trading）：虛擬資金，唔係真交易，唔會落真單。訂單經 GitHub Contents API 寫入呢個檔，GitHub Actions 每約 5 分鐘背後 monitor 到價自動執行，閂咗網頁照跑。Public repo 嘅話，訂單、持倉同成交紀錄任何人睇到。",
+ "orders": [
+  {
+   "id": "o-mxwne053",
+   "createdAt": "2026-12-21T02:20:29.367Z",
+   "market": "HK",
+   "code": "0700",
+   "side": "BUY",
+   "orderType": "limit",
+   "limitPrice": 345,
+   "lots": 10,
+   "sharesPerLot": 100,
+   "shares": 1000,
+   "tp": 350,
+   "sl": 320,
+   "status": "cancelled",
+   "cancelRequested": true,
+   "cancelledAt": "2026-12-21T03:58:44.050Z"
+  },
+  {
+   "id": "o-mxwqxv90",
+   "createdAt": "2026-12-21T03:59:55.428Z",
+   "market": "HK",
+   "code": "0700",
+   "side": "BUY",
+   "orderType": "limit",
+   "limitPrice": 348,
+   "lots": 1,
+   "sharesPerLot": 100,
+   "shares": 100,
+   "tp": 350,
+   "sl": 340,
+   "status": "pending"
+  }
+ ],
+ "positions": [],
+ "trades": []
+}

@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>港股股市AI智慧分析（GitHub 版）</title>
+<style>
+:root{--navy:#0a1f3d;--navy2:#122c52;--ink:#16233a;--dim:#5b6b82;--line:#d8e0ec;--bg:#eef2f8;--card:#fff;--gold:#c47f00;--goldbg:#d98a00;--teal:#0e7c86;--up:#e03131;--down:#1a9e54;--warn:#b7791f}
+*{box-sizing:border-box}html{overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overscroll-behavior:none}
+header{background:linear-gradient(180deg,#081a33,#0d2a52);color:#eaf2ff;padding:18px 16px 16px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:26px;margin:0 0 8px;letter-spacing:.5px}
+.hline{font-size:14px;line-height:1.75;color:#cfe0f5;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-top:14px}
+.stat{background:#1b335c;border-radius:16px;padding:14px 16px}
+.stat .t{font-size:13px;color:#b9cde8}.stat .v{font-size:28px;font-weight:800;margin:3px 0}.stat .s{font-size:12px;color:#b9cde8;line-height:1.6}
+.accuracy{background:linear-gradient(180deg,#e09a00,#c97e00);color:#fff7e6;border-radius:6px;padding:14px 16px;margin-top:14px}
+.accuracy .t{font-weight:800}.accuracy .sum{font-size:16px;margin:6px 0 12px;line-height:1.6}
+.tag{display:inline-block;background:rgba(0,0,0,.28);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.minigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.mini{background:rgba(120,65,0,.55);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+main{max-width:1180px;margin:0 auto;padding:16px 14px 110px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.slot{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(20,40,80,.08)}
+.slot h3{margin:0 0 8px;font-size:17px}.slot p{margin:6px 0;color:var(--dim);font-size:13px;line-height:1.7}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:#f3e2b3;color:#8a5a00}
+.pill.ok{background:#d3f0dd;color:#14713c}
+section.tab{display:none}section.tab.active{display:block}
+h2{font-size:19px;margin:20px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.dim{color:var(--dim);font-size:13px;line-height:1.7}.small{font-size:12px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--warn)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--dim);white-space:nowrap}
+.alertbadge{display:inline-block;background:#fdecec;color:#b42318;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0}
+.infobadge{display:inline-block;background:#e6f4f6;color:#0b5f68;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0}
+.stock{cursor:pointer}.stock:hover{border-color:#9db8d8}
+.stock .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.stock .name{font-size:17px;font-weight:800}.stock .headright{text-align:right}.stock .delbtn{background:#eef2f8;color:#41546f;border:0;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600;margin-left:8px}.stock .delbtn:disabled{opacity:.45}.stock .price{font-size:18px;font-weight:800;text-align:right}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-top:10px}
+.metric{background:#f4f7fc;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55}.metric b{display:block;font-size:15px}
+.detail{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;cursor:default}
+.stock.open .detail{display:block}
+svg.chart{width:100%;height:190px;background:#0b1a30;border-radius:10px;display:block}
+svg.smallchart{height:110px}
+.legend{font-size:12px;color:var(--dim);margin:5px 0 12px;line-height:1.7}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 6px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+.tblwrap{overflow-x:auto}
+select,input{font:inherit}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.toolbar select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;max-width:100%}
+button{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
+button.ghost{background:transparent;color:var(--teal);border:1px solid var(--teal);padding:4px 10px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);z-index:20}
+nav.bottom .inner{max-width:1180px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1 0 auto;background:transparent;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:14px;white-space:nowrap}
+nav.bottom button.active{background:#c47f00;color:#fff}
+.warn{border:1px solid var(--gold);background:#fff8e6;border-radius:12px;padding:10px 12px;color:#6b4a00;font-size:13px;line-height:1.7;margin-bottom:10px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}
+.form label{font-size:12px;color:var(--dim);display:block}
+.form input,.form select{width:100%;margin-top:4px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px}
+.err{color:#b42318}a{color:var(--teal)}code{background:#eef2f8;padding:0 4px;border-radius:4px}
+details.card summary{cursor:pointer;font-weight:700}
+.six{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}
+.six .cell{background:#f4f7fc;border-radius:12px;padding:12px;line-height:1.6;font-size:13px}.six .cell b{font-size:16px;display:block}
+.posbar{height:8px;background:#e3eaf4;border-radius:99px;overflow:hidden;margin-top:5px}.posbar i{display:block;height:100%;background:var(--teal)}
+@media(max-width:560px){h1{font-size:22px}.hline{font-size:13px}main{padding:12px 10px 104px}svg.chart{height:150px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>港股股市AI智慧分析</h1>
+<div class="hline" id="headLines">載入緊 data/dashboard.json…（GitHub Actions 每日 07:10／16:00／21:00 HKT 定時抓取，完全分離 Muse）</div>
+<div class="stats" id="stats"></div>
+<div class="accuracy" id="accuracy">預測準確率載入中…</div>
+</div></header>
+<main>
+<div class="slots" id="slots"></div>
+<p class="dim" id="slotNote"></p>
+
+<section class="tab active" id="tab-watch">
+<h2>觀察清單</h2>
+<div class="card">
+<b>數據源</b>
+<div class="form"><label>行情來源<select id="sourceSel" disabled>
+<option value="akshare" selected>AKShare（預設・東方財富／新浪源，延遲未明示）</option>
+<option value="yahoo">Yahoo Finance（延遲）</option>
+</select></label></div>
+<div class="dim" id="sourceMsg">目前數據源載入中…</div>
+<b>新增股票到觀察清單</b>
+<div class="dim" id="watchMode">未設定 token：加／刪唔到（唔扮加到）。Token 設定喺「紙上交易」分頁下方，共用同一個。</div>
+<div class="form">
+<label>市場<select id="wMarket"><option value="HK">港股 HK$</option><option value="US">美股 US$</option></select></label>
+<label>代號／名稱<input id="wCode" placeholder="0700／700／騰訊／NVDA／nvida／英偉達"></label>
+<label>名稱（可選填）<input id="wName" placeholder="唔填就用代號"></label>
+</div>
+<p><button id="wAdd" disabled>新增到觀察清單（寫入 watchlist.json）</button>
+<button id="fetchNow" disabled>即刻抓取／Refresh</button></p>
+<div class="dim" id="fetchMsg"></div>
+<div class="dim" id="wMsg"></div>
+<div class="dim">寫入成功後頁面即刻反映（刪除即刻隱藏、新增即刻顯示「待抓取」卡），並自動觸發 GitHub Actions 即刻抓取（約 1–3 分鐘，期間顯示「抓取中…」），新數據到咗自動變正常卡／確認刪除；亦可隨時㩒「即刻抓取／Refresh」。即刻抓取要 token 有 Actions Read and write 權限（見紙上交易分頁 token 設定）。<b>Public repo 嘅觀察清單任何人睇到。</b></div>
+</div>
+<div class="toolbar"><label>排序 <select id="sortSel">
+<option value="default">清單次序</option><option value="pctDesc">漲幅高→低</option><option value="pctAsc">跌幅大→小</option>
+<option value="volRatio">量比高→低</option><option value="alerts">警示多→少</option></select></label>
+<span class="dim">㩒股票卡展開技術分析。加／刪股票會寫入 repo 嘅 <code>watchlist.json</code>，頁面即刻反映並自動即刻抓取確認。</span></div>
+<div class="card dim"><b>警示公式（真計算）：</b>跌破 MA20／MA60＝最後收市 &lt; 20／60 日平均收市；量異常放大＝最後成交量 ≥ 前 20 日平均量 2 倍；價跌量增／價升量增＝當日跌／升且量比 ≥1.5；接近 60 日高／低＝距 60 日最高／最低 ≤2%；RSI 超買 ≥70、超賣 ≤30。量比＝最後成交量 ÷ 前 20 日平均量（唔計當日）；成交量為 0 或缺失時量比顯示資料不足，唔用假 0。</div>
+<div id="watchAlert"></div>
+<div id="pendingNote"></div>
+<div id="stocks"></div>
+</section>
+
+<section class="tab" id="tab-tech">
+<h2>技術分析</h2>
+<div class="toolbar"><label>股票 <select id="techSel"></select></label><span class="dim">六宮格診斷＋6 策略回測，用 dashboard 入面 260 日 bars 前端真計算。</span></div>
+<div id="techBody"></div>
+</section>
+
+<section class="tab" id="tab-screen">
+<h2>盤後篩選</h2>
+<p class="dim">用最後交易日數據真篩選；冇符合就明示無，唔湊數。</p>
+<div id="screenBody"></div>
+</section>
+
+<section class="tab" id="tab-focus">
+<h2>重點整理</h2>
+<div id="focusBody"></div>
+</section>
+
+<section class="tab" id="tab-next">
+<h2>隔日參考</h2>
+<div id="nextBody"></div>
+</section>
+
+<section class="tab" id="tab-paper">
+<h2>紙上交易（虛擬資金，唔係真交易）</h2>
+  <div class="warn">⚠ 紙上交易用虛擬資金（HK$1,000,000／US$100,000），唔會落真單、唔係投資建議。
+  訂單寫入 repo 嘅 <code>data/paper.json</code>；落單／取消／平倉寫入成功後，頁面會自動觸發 GitHub Actions monitor 即刻檢查（約 1–3 分鐘，唔使齋等排程），亦可㩒「即刻檢查紙上單」手動觸發；排程約每 5 分鐘背後 monitor 做後備（閂咗網頁照跑，排程可能延遲／被丟棄），到價自動執行 BUY／SELL／TP／SL。
+  <b>Public repo 嘅話，訂單、持倉同成交紀錄任何人睇到。</b>注意：紙上監控暫時仍用 Yahoo 延遲價，唔跟上面數據源選擇（唔靜默不一致）。報價係 Yahoo 延遲價＋排程可能延遲，成交價係檢查嗰刻實際報價，跳空唔會啱啱好 TP/SL 價。</div>
+  <p><button id="paperCheckNow" disabled>即刻檢查紙上單</button>
+  <span class="dim">取消／平倉申請卡住、或者想即刻知到價未，㩒呢個觸發 monitor 檢查（約 1–3 分鐘）。</span></p>
+  <div id="paperMonitorMsg" class="dim" style="margin:6px 0"></div>
+  <div id="paper"><div class="card dim">載入緊 data/paper.json…</div></div>
+
+  <div class="card" style="margin-top:10px">
+    <b>落紙上單</b>
+    <div class="dim" id="paperMode">未設定 token：唯讀模式，落唔到單（唔扮落到）。設定方法見下方。</div>
+    <div class="form">
+      <label>市場<select id="pMarket"><option value="HK">港股 HK$</option><option value="US">美股 US$</option></select></label>
+      <label>代號／名稱<input id="pCode" placeholder="0700／騰訊／NVDA／nvida"></label>
+      <label>方向<select id="pSide"><option value="BUY">BUY 買入（好倉）</option><option value="SELL">SELL 賣出（淡倉）</option></select></label>
+      <label>單種<select id="pType"><option value="limit">限價</option><option value="market">市價（下次檢查執行）</option></select></label>
+      <label>限價<input id="pLimit" type="number" step="any" min="0" placeholder="限價單填"></label>
+      <label>手數<input id="pLots" type="number" step="1" min="1" value="1"></label>
+      <label>每手股數<input id="pPerLot" type="number" step="1" min="1" value="100"></label>
+      <label>TP 止賺價（可選）<input id="pTp" type="number" step="any" min="0"></label>
+      <label>SL 止蝕價（可選）<input id="pSl" type="number" step="any" min="0"></label>
+    </div>
+    <div class="dim" id="pHint">港股每手股數各股唔同，請自己填啱（唔扮知）；美股通常每手填 1 就係股數。SELL 為淡倉，唔計保證金。</div>
+    <p><button id="pSubmit" disabled>落紙上單（寫入 repo）</button></p>
+    <div class="dim" id="pMsg"></div>
+    <details style="margin-top:8px"><summary>設定 token 先落到單（只存你瀏覽器）</summary>
+      <div class="dim" style="margin-top:6px">
+        1. 去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> 開 fine-grained token：Repository access 揀 <b>Only select repositories → 只揀呢個 repo</b>；Permissions → Contents 揀 <b>Read and write</b>、Actions 揀 <b>Read and write</b>（即刻抓取觸發 workflow 要用；舊 token 冇 Actions 權限嘅話，去 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a> 改權限或者開過新 token）；其他唔使俾。<br>
+        2. 將 token 貼入下面，連同 repo 資料一齊儲存。Token 只存喺你瀏覽器 localStorage，唔入程式碼、唔傳去 GitHub 以外任何地方；唔好將 token 貼去聊天或 commit 入 repo。<br>
+        3. 之後落單／取消／平倉申請會經 GitHub Contents API 寫入 <code>data/paper.json</code>，並自動觸發 paper-monitor workflow 即刻檢查（約 1–3 分鐘，期間顯示「monitor 執行中…」）；排程約每 5 分鐘做後備，但排程可能延遲／被丟棄，唔好齋等。觸發 workflow 要 token 有 Actions Read and write。
+      </div>
+      <div class="form">
+        <label>GitHub 帳戶 owner<input id="ghOwner" placeholder="tonywkchan"></label>
+        <label>Repo 名<input id="ghRepo" placeholder="repo 名"></label>
+        <label>Branch<input id="ghBranch" value="main"></label>
+        <label>Fine-grained token<input id="ghToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+      </div>
+      <p><button class="ghost" id="ghSave">儲存設定到本機瀏覽器</button>
+      <button class="ghost" id="ghClear">清除本機設定同 token</button></p>
+    </details>
+  </div>
+  
+<p class="dim">改觀察清單：喺「觀察清單」分頁頂部新增、每張卡右上角刪除（寫入 <code>watchlist.json</code>），或者直接改 repo 個檔；頁面即刻反映並自動觸發即刻抓取（約 1–3 分鐘）更新數據，亦可㩒「即刻抓取／Refresh」；定時抓取照常每日三時段。範例股票唔係持股，可自由刪除。</p>
+</section>
+
+<section class="tab" id="tab-discipline">
+<h2>交易紀律</h2>
+<div class="card"><ul style="line-height:2;margin:0;padding-left:20px">
+<li>先定計劃先落單：入場理由、止蝕位、目標位、倉位大小，落單前寫低。</li>
+<li>單一股票風險唔好過大；紙上交易先驗證策略，唔好用真錢試未驗證嘅訊號。</li>
+<li>看空警示成立時保留警示，唔好因為想買而將偏空改做盤整。</li>
+<li>到止蝕位就執行，唔好臨時改位；跳空同延遲報價會令實際成交偏離計劃，要預留緩衝。</li>
+<li>唔追價、唔借錢買股、唔用生活費投資；連續虧損時停一停檢討記錄。</li>
+<li>命中率樣本不足時唔好當策略已驗證；至少累積一段時間真記錄先評估。</li>
+</ul><p class="dim">以上係一般紀律提醒，唔係投資建議。</p></div>
+</section>
+
+<section class="tab" id="tab-rules">
+<h2>系統規則</h2>
+<div class="card dim" style="font-size:14px">
+<p><b>數據：</b>GitHub Actions 每日 07:10／16:00／21:00 HKT 按觀察清單揀嘅數據源抓取（預設 AKShare 東方財富・新浪延遲未明示／Yahoo 延遲），寫入 <code>data/dashboard.json</code>；預測記錄喺 <code>data/predictions.json</code>，紙上交易喺 <code>data/paper.json</code>。完全分離 Muse，閂網頁照跑。</p>
+<p><b>預測：</b>隔日參考按偏多→盤整→偏空分組；看空警示成立時保留偏空，不降盤整。命中率只計已評估真記錄，樣本不足明示，唔用假數。</p>
+<p><b>指標公式：</b>MA＝簡單移動平均；MACD＝EMA12−EMA26，訊號線 EMA9；KD＝9 日 RSV 平滑 K/D（1/3）；RSI＝14 日 Wilder 平滑；量比＝最後量 ÷ 前 20 日平均量。</p>
+<p><b>攞唔到嘅數據：</b>恒指期貨夜盤、南向逐股淨買入、官方現金流、披露易自動公告、沽空官方數據，免費來源未核實，一律明示 NOT_AVAILABLE／資料不足，唔扮有、唔估算。</p>
+<p><b>GitHub 版限制：</b>加／刪觀察股票寫入 <code>watchlist.json</code> 後頁面即刻反映並自動觸發即刻抓取，新股行情數據約 1–3 分鐘後有（token 要有 Actions Read and write，冇嘅話頁面會明示，唔扮觸發到）；Actions 排程可能延遲；public repo 嘅清單、預測、紙上訂單任何人睇到；報價延遲，唔係即時盤中報價。</p>
+<p><b>貨幣：</b>HK$／US$ 分開顯示同計算，金額唔混合加總；清單平均只計漲跌 %。</p>
+<p>本頁係試算分析，唔係投資建議。</p>
+</div>
+</section>
+
+<p class="dim" style="margin-top:18px">數據來源 ${esc(sourceLabel())}${m.s?.sourceVia?"・"+esc(m.s.sourceVia):""}。恒指期貨夜盤、南向逐股、現金流、披露易自動公告免費來源未核實，明示 NOT_AVAILABLE，唔扮有。本頁係試算分析，唔係投資建議。</p>
+</main>
+
+<nav class="bottom"><div class="inner" id="bottomNav">
+<button data-tab="watch" class="active">觀察清單</button><button data-tab="tech">技術分析</button><button data-tab="screen">盤後篩選</button><button data-tab="focus">重點整理</button><button data-tab="next">隔日參考</button><button data-tab="paper">紙上交易</button><button data-tab="discipline">交易紀律</button><button data-tab="rules">系統規則</button>
+</div></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=2)=>n==null||isNaN(n)?"資料不足":Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pctOf=s=>(s&&s.price!=null&&s.prevClose)?(s.price/s.prevClose-1)*100:null;
+const cls=v=>v==null?"":v>0?"up":v<0?"down":"";
+const signPct=v=>v==null?"資料不足":(v>=0?"+":"")+v.toFixed(2)+"%";
+const curOf=m=>m==="US"?"US$":"HK$";
+// 名稱補齊：自填名稱優先；空白/等於代號時用 snapshot 嘅 Yahoo 公司名；顯示唔重複「0001 0001」
+const cleanName=(code,name,sym)=>{const n=String(name??"").trim();return n&&n!==code&&n!==sym?n:"";};
+const codeName=(code,name)=>{const n=cleanName(code,name);return n?code+" "+n:code;};
+function resolvedName(w){if(!w)return"";const sym=w.market==="US"?w.code:w.code+".HK",snap=(typeof DASH!=="undefined"&&DASH?.snapshots||{})[sym];
+  return cleanName(w.code,w.name,sym)||cleanName(w.code,snap?.longName,sym)||cleanName(w.code,snap?.shortName,sym)||cleanName(w.code,snap?.name,sym);}
+const smaArr=(a,n)=>a.map((_,i)=>i+1<n?null:a.slice(i+1-n,i+1).reduce((x,y)=>x+y,0)/n);
+const smaLast=(a,n)=>a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n;
+function emaArr(a,n){const k=2/(n+1),out=[];let e=null;for(const v of a){e=e==null?v:v*k+e*(1-k);out.push(e);}return out;}
+function macdArr(closes){const e12=emaArr(closes,12),e26=emaArr(closes,26),dif=closes.map((_,i)=>e12[i]-e26[i]),dea=emaArr(dif,9),hist=dif.map((v,i)=>(v-dea[i])*2);return{dif,dea,hist};}
+function kdArr(bars){let K=50,D=50;const ks=[],ds=[];bars.forEach((b,i)=>{const w=bars.slice(Math.max(0,i-8),i+1),hi=Math.max(...w.map(x=>x.h)),lo=Math.min(...w.map(x=>x.l));const rsv=hi===lo?50:(b.c-lo)/(hi-lo)*100;K=K*2/3+rsv/3;D=D*2/3+K/3;ks.push(K);ds.push(D);});return{ks,ds};}
+function rsiArr(closes,n=14){const out=new Array(closes.length).fill(null);if(closes.length<=n)return out;let g=0,l=0;for(let i=1;i<=n;i++){const d=closes[i]-closes[i-1];g+=Math.max(d,0);l+=Math.max(-d,0);}g/=n;l/=n;out[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<closes.length;i++){const d=closes[i]-closes[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out[i]=l===0?100:100-100/(1+g/l);}return out;}
+
+let DASH=null,PREDS=[],METRICS=[];
+const SOURCE_LABELS={akshare:"AKShare（東方財富／新浪源，延遲未明示，唔係實時保證）",yahoo:"Yahoo Finance（可能延遲，休市顯示最後收市價）"};
+const sourceKey=()=>SOURCE_LABELS[DASH?.sourceKey]?DASH.sourceKey:"akshare";
+const sourceLabel=()=>DASH?.source||SOURCE_LABELS[sourceKey()];
+// ===== 待確認加／刪（寫入 watchlist.json 成功後即刻反映，待下次抓取確認）=====
+const PENDING_KEY="watch_pending_v1";
+const pKey=(market,code)=>market+":"+code;
+function loadPending(){
+  try{const p=JSON.parse(localStorage.getItem(PENDING_KEY)||"{}");
+    return{deleted:Array.isArray(p.deleted)?p.deleted:[],added:Array.isArray(p.added)?p.added:[]};}
+  catch(e){return{deleted:[],added:[]};}
+}
+function savePending(p){try{localStorage.setItem(PENDING_KEY,JSON.stringify(p));}catch(e){}}
+let PENDING=loadPending();
+const isPendingDeleted=(market,code)=>PENDING.deleted.some(x=>x.market===market&&x.code===code);
+// 數據檔已反映（刪除嘅已消失／新增嘅已出現）就自動清除待確認記錄
+function reconcilePending(){
+  if(!DASH)return;
+  const inDash=new Set((DASH.watchlist||[]).map(w=>pKey(w.market,w.code)));
+  const dashAt=Date.parse(DASH.fetchedAt||"")||0;
+  const before=JSON.stringify(PENDING);
+  // 刪除待確認：只有「抓取時間新過刪除時間、而且數據檔已冇嗰隻」先算確認完成；
+  // 數據檔未更新（fetchedAt 舊過刪除時間）就繼續隱藏，唔好因為任何原因提早清走記錄令張卡返生。
+  PENDING.deleted=PENDING.deleted.filter(x=>inDash.has(pKey(x.market,x.code))||!(dashAt>(Date.parse(x.at||"")||0)));
+  PENDING.added=PENDING.added.filter(x=>!inDash.has(pKey(x.market,x.code)));
+  if(JSON.stringify(PENDING)!==before)savePending(PENDING);
+}
+function effectiveWatch(){return (DASH?.watchlist||[]).filter(w=>!isPendingDeleted(w.market,w.code));}
+function renderPendingNote(){
+  const el=$("pendingNote");if(!el)return;
+  const fmtAt=at=>at?new Date(at).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}):"";
+  const rows=[
+    ...PENDING.deleted.map(x=>`<div>已刪除 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待下次抓取確認${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`),
+    ...PENDING.added.map(x=>`<div>已新增 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待抓取行情數據${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`)
+  ];
+  el.innerHTML=rows.length?`<div class="card dim"><b>待下次抓取確認：</b>${rows.join("")}<div>已自動觸發即刻抓取確認（約 1–3 分鐘）；失敗／超時可㩒「即刻抓取／Refresh」再試。</div></div>`:"";
+}
+function pendingCard(x){
+  return `<div class="card stock" id="stock-${x.market}-${esc(x.code)}">
+    <div class="head"><div class="name">${esc(codeName(x.code,x.name))} <span class="badge">${x.market==="US"?"美股":"港股"}・待抓取</span></div>
+    <div class="headright"><button class="delbtn" data-del="${x.market}:${esc(x.code)}" onclick="event.stopPropagation();watchDelete('${x.market}','${esc(x.code)}','${esc(x.name||x.code)}')">刪除</button></div></div>
+    <div class="dim">已新增，待抓取：未有行情數據（唔扮有價格）。已自動觸發即刻抓取（約 1–3 分鐘），完成後呢張卡會自動變正常行情卡；如果抓取失敗／超時，可㩒上面「即刻抓取／Refresh」再試。</div>
+  </div>`;
+}
+function renderAll(){
+  reconcilePending();
+  METRICS=effectiveWatch().map(metricsOf);
+  renderHeader();renderPendingNote();renderStocks();renderScreen();renderFocus();renderNext();
+  const sel=$("techSel"),prev=sel.value;
+  sel.innerHTML=METRICS.map((m,i)=>`<option value="${i}">${esc(codeName(m.w.code,m.w.name))}（${m.w.market==="US"?"美股":"港股"}）</option>`).join("");
+  if(prev!==""&&METRICS[Number(prev)])sel.value=prev;
+  renderTech();
+}
+
+function metricsOf(w0){
+  const w={...w0,name:resolvedName(w0)};
+  const sym=w.market==="US"?w.code:w.code+".HK", s=(DASH.snapshots||{})[sym];
+  const bars=s?.bars||[], closes=bars.map(b=>b.c), last=bars.at(-1)||null, prev=bars.at(-2)||null;
+  const ma={5:smaLast(closes,5),10:smaLast(closes,10),20:smaLast(closes,20),60:smaLast(closes,60)};
+  const vols=bars.map(b=>b.v), prevVolAvg=vols.length>21?smaLast(vols.slice(0,-1),20):null;
+  const volRatio=(last&&last.v>0&&prevVolAvg>0)?last.v/prevVolAvg:null;
+  const w60=bars.slice(-60), hi60=w60.length?Math.max(...w60.map(b=>b.h)):null, lo60=w60.length?Math.min(...w60.map(b=>b.l)):null;
+  const pos60=(last&&hi60>lo60)?(last.c-lo60)/(hi60-lo60)*100:null;
+  const w20=bars.slice(-20), hi20=w20.length?Math.max(...w20.map(b=>b.h)):null, lo20=w20.length?Math.min(...w20.map(b=>b.l)):null;
+  const rsi=rsiArr(closes).at(-1), macd=closes.length?macdArr(closes):null, kd=bars.length?kdArr(bars):null;
+  const pct=pctOf(s);
+  const alerts=[];
+  if(last&&ma[20]!=null&&last.c<ma[20])alerts.push("跌破 MA20（看空警示保留）");
+  if(last&&ma[60]!=null&&last.c<ma[60])alerts.push("跌破 MA60");
+  if(volRatio!=null&&volRatio>=2)alerts.push(`量異常放大 ${volRatio.toFixed(2)} 倍`);
+  if(pct!=null&&pct<0&&volRatio!=null&&volRatio>=1.5)alerts.push("價跌量增");
+  if(pct!=null&&pct>0&&volRatio!=null&&volRatio>=1.5)alerts.push("價升量增");
+  if(last&&hi60&&last.c>=hi60*0.98)alerts.push("接近 60 日高");
+  if(last&&lo60&&last.c<=lo60*1.02)alerts.push("接近 60 日低");
+  if(rsi!=null&&rsi>=70)alerts.push(`RSI 超買 ${rsi.toFixed(1)}`);
+  if(rsi!=null&&rsi<=30)alerts.push(`RSI 超賣 ${rsi.toFixed(1)}`);
+  if(!s||!last)alerts.push("資料不足（抓取失敗）");
+  return{w,sym,s,bars,closes,last,prev,ma,volRatio,hi60,lo60,pos60,hi20,lo20,rsi,macd,kd,pct,alerts,pattern:patternOf(bars)};
+}
+function patternOf(bars){
+  const b=bars.at(-1),p=bars.at(-2);if(!b||!p)return"資料不足";
+  const body=Math.abs(b.c-b.o),range=b.h-b.l||1e-9,upper=b.h-Math.max(b.o,b.c),lower=Math.min(b.o,b.c)-b.l;
+  if(body/range<0.1)return"十字星（多空拉鋸）";
+  if(b.c>b.o&&p.c<p.o&&b.c>=p.o&&b.o<=p.c)return"陽包陰（吞噬）";
+  if(b.c<b.o&&p.c>p.o&&b.c<=p.o&&b.o>=p.c)return"陰包陽（吞噬）";
+  if(lower>body*2&&upper<body)return b.c>=b.o?"錘頭線（下影長）":"吊人線（下影長）";
+  if(upper>body*2&&lower<body)return"射擊之星（上影長）";
+  if(body/range>0.7)return b.c>b.o?"長陽線":"長陰線";
+  return b.c>b.o?"陽線":"陰線";
+}
+function linePts(vals,X,Y){return vals.map((v,i)=>v==null?"":`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");}
+function candleChart(m){
+  const b=m.bars.slice(-60);if(b.length<2)return'<p class="dim">K線資料不足</p>';
+  const closes=m.closes,off=closes.length-b.length;
+  const mas={5:smaArr(closes,5).slice(off),10:smaArr(closes,10).slice(off),20:smaArr(closes,20).slice(off),60:smaArr(closes,60).slice(off)};
+  const all=[...b.flatMap(x=>[x.h,x.l]),...Object.values(mas).flat().filter(v=>v!=null)];
+  const mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,W=640,H=190;
+  const X=i=>10+i/(b.length-1)*(W-20),Y=v=>H-12-(v-mn)/rg*(H-24),bw=Math.max(2,(W-20)/b.length*0.62);
+  const candles=b.map((x,i)=>{const up=x.c>=x.o,col=up?"#ff5a5a":"#2ecc71",y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));
+    return `<line x1="${X(i)}" y1="${Y(x.h)}" x2="${X(i)}" y2="${Y(x.l)}" stroke="${col}" stroke-width="1"/><rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${col}"/>`;}).join("");
+  const cols={5:"#ffd166",10:"#4cc9f0",20:"#f5c542",60:"#c77dff"};
+  const lines=Object.entries(mas).map(([n,v])=>`<polyline fill="none" stroke="${cols[n]}" stroke-width="1.4" points="${linePts(v,X,Y)}"/>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="K線圖">${candles}${lines}</svg>
+  <div class="legend">近 ${b.length} 日 K 線（紅升綠跌，港股慣例）｜<span style="color:#b8860b">MA5</span>／<span style="color:#1a7f9e">MA10</span>／<span style="color:#b8860b">MA20</span>／<span style="color:#8e44ad">MA60</span>｜${esc(b[0].d)} → ${esc(b.at(-1).d)}｜最高 ${fmt(mx)} 最低 ${fmt(mn)}</div>`;
+}
+function volumeChart(m){
+  const b=m.bars.slice(-60);if(b.length<2)return"";
+  const mx=Math.max(...b.map(x=>x.v||0))||1,W=640,H=110,bw=(W-20)/b.length;
+  const bars=b.map((x,i)=>{const h=(x.v||0)/mx*(H-18);return `<rect x="${10+i*bw}" y="${H-8-h}" width="${Math.max(1,bw*0.7)}" height="${h}" fill="${x.c>=x.o?"#ff5a5a":"#2ecc71"}" opacity="0.85"/>`;}).join("");
+  return `<svg class="chart smallchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="成交量圖">${bars}</svg><div class="legend">成交量（近 ${b.length} 日）｜最後量 ${m.last?Number(m.last.v).toLocaleString():"資料不足"}｜量比 ${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)+" 倍"}</div>`;
+}
+function macdChart(m){
+  if(!m.macd)return"";const n=Math.min(60,m.closes.length),dif=m.macd.dif.slice(-n),dea=m.macd.dea.slice(-n),hist=m.macd.hist.slice(-n);
+  const all=[...dif,...dea,...hist],mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,W=640,H=110;
+  const X=i=>10+i/(n-1)*(W-20),Y=v=>H-10-(v-mn)/rg*(H-20),bw=(W-20)/n;
+  const hs=hist.map((v,i)=>`<rect x="${X(i)-bw*0.3}" y="${Math.min(Y(v),Y(0))}" width="${Math.max(1,bw*0.6)}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${v>=0?"#ff5a5a":"#2ecc71"}" opacity="0.7"/>`).join("");
+  return `<svg class="chart smallchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="MACD圖">${hs}<polyline fill="none" stroke="#4cc9f0" stroke-width="1.6" points="${linePts(dif,X,Y)}"/><polyline fill="none" stroke="#ffd166" stroke-width="1.6" points="${linePts(dea,X,Y)}"/></svg>
+  <div class="legend">MACD（12,26,9）｜DIF ${fmt(dif.at(-1),3)}｜DEA ${fmt(dea.at(-1),3)}｜柱 ${fmt(hist.at(-1),3)}｜${dif.at(-1)>dea.at(-1)?"DIF 在 DEA 之上":"DIF 在 DEA 之下"}</div>`;
+}
+function kdChart(m){
+  if(!m.kd)return"";const n=Math.min(60,m.bars.length),ks=m.kd.ks.slice(-n),ds=m.kd.ds.slice(-n),W=640,H=110;
+  const X=i=>10+i/(n-1)*(W-20),Y=v=>H-10-v/100*(H-20);
+  return `<svg class="chart smallchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="KD圖"><line x1="10" y1="${Y(80)}" x2="${W-10}" y2="${Y(80)}" stroke="#5b6b82" stroke-dasharray="4 4"/><line x1="10" y1="${Y(20)}" x2="${W-10}" y2="${Y(20)}" stroke="#5b6b82" stroke-dasharray="4 4"/><polyline fill="none" stroke="#4cc9f0" stroke-width="1.6" points="${linePts(ks,X,Y)}"/><polyline fill="none" stroke="#ffd166" stroke-width="1.6" points="${linePts(ds,X,Y)}"/></svg>
+  <div class="legend">KD（9,3,3）｜K ${fmt(ks.at(-1),1)}｜D ${fmt(ds.at(-1),1)}｜80 超買線／20 超賣線</div>`;
+}
+function volumeProfile(m){
+  const b=m.bars.slice(-60);if(!b.length)return"資料不足";
+  const lo=Math.min(...b.map(x=>x.l)),hi=Math.max(...b.map(x=>x.h)),step=(hi-lo)/8||1,buckets=new Array(8).fill(0);
+  for(const x of b){const idx=Math.min(7,Math.max(0,Math.floor(((x.h+x.l)/2-lo)/step)));buckets[idx]+=x.v||0;}
+  const mx=Math.max(...buckets)||1;
+  return buckets.map((v,i)=>`<tr><td>${fmt(lo+step*i)}–${fmt(lo+step*(i+1))}</td><td><div class="posbar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div></td><td>${Number(Math.round(v)).toLocaleString()}</td></tr>`).join("");
+}
+function detailHtml(m){
+  const cur=curOf(m.w.market);
+  const focus=[];
+  if(m.last&&m.ma[20]!=null)focus.push(m.last.c>=m.ma[20]?`收市 ${fmt(m.last.c)} 站上 MA20 ${fmt(m.ma[20])}`:`收市 ${fmt(m.last.c)} 跌破 MA20 ${fmt(m.ma[20])}，看空警示保留`);
+  if(m.ma[5]!=null&&m.ma[20]!=null)focus.push(m.ma[5]>=m.ma[20]?"MA5 在 MA20 之上（短線偏強）":"MA5 在 MA20 之下（短線偏弱）");
+  if(m.volRatio!=null)focus.push(`量比 ${m.volRatio.toFixed(2)} 倍${m.volRatio>=1.5?"，量能明顯放大":m.volRatio<0.7?"，量能縮減":"，量能平穩"}`);
+  if(m.pos60!=null)focus.push(`60 日區間位置 ${m.pos60.toFixed(0)}%`);
+  if(m.rsi!=null)focus.push(`RSI14 ${m.rsi.toFixed(1)}`);
+  return `${candleChart(m)}${volumeChart(m)}
+  <div class="grid2">
+    <div>${macdChart(m)}</div><div>${kdChart(m)}</div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="margin:0"><b>觀察重點</b><ul style="margin:8px 0;padding-left:18px;line-height:1.9">${focus.map(f=>`<li>${esc(f)}</li>`).join("")||"<li>資料不足</li>"}</ul>
+    <div class="dim">K線型態：${esc(m.pattern)}｜開 ${fmt(m.last?.o)} 高 ${fmt(m.last?.h)} 低 ${fmt(m.last?.l)} 收 ${fmt(m.last?.c)}｜昨收 ${fmt(m.s?.prevClose)}</div></div>
+    <div class="card" style="margin:0"><b>支撐／壓力（真計算）</b><div class="dim" style="margin-top:6px">
+    20 日壓力（最高）${cur}${fmt(m.hi20)}｜20 日支撐（最低）${cur}${fmt(m.lo20)}<br>
+    60 日壓力 ${cur}${fmt(m.hi60)}｜60 日支撐 ${cur}${fmt(m.lo60)}<br>
+    MA20 ${cur}${fmt(m.ma[20])}｜MA60 ${cur}${fmt(m.ma[60])}<br>
+    籌碼／資金面：南向逐股、沽空、披露易公告 NOT_AVAILABLE（免費來源未核實，唔扮有）</div></div>
+  </div>
+  <div class="card" style="margin:10px 0 0"><b>量價分布（近 60 日，按日中價分 8 格）</b><div class="tblwrap"><table><tr><th>價格區間</th><th style="width:45%">相對成交量</th><th>成交量</th></tr>${volumeProfile(m)}</table></div></div>`;
+}
+const OPEN_STOCKS=new Set();
+function stockCard(m){
+  const cur=curOf(m.w.market);
+  const isOpen=OPEN_STOCKS.has(m.w.market+":"+m.w.code);
+  return `<div class="card stock${isOpen?" open":""}" id="stock-${m.w.market}-${esc(m.w.code)}" onclick="toggleStock('${m.w.market}','${esc(m.w.code)}')">
+    <div class="head">
+      <div class="name">${esc(codeName(m.w.code,m.w.name))} <span class="badge">${m.w.market==="US"?"美股":"港股"}${m.w.isExample?"・範例":""}</span></div>
+      <div class="headright"><span class="dim">${m.last?esc(m.last.d):""}</span><button class="delbtn" data-del="${m.w.market}:${esc(m.w.code)}" onclick="event.stopPropagation();watchDelete('${m.w.market}','${esc(m.w.code)}','${esc(m.w.name)}')">刪除</button>
+      <div class="price ${cls(m.pct)}">${cur}${fmt(m.s?.price)}<br><span style="font-size:14px">${signPct(m.pct)}</span></div></div>
+    </div>
+    <div class="dim">${m.last?`最後交易日 ${esc(m.last.d)}${m.w.market==="US"?"（美東）":""}｜量 ${Number(m.last.v).toLocaleString()}｜來源 ${esc(sourceLabel())}${m.s?.sourceVia?"・"+esc(m.s.sourceVia):""}`:"資料不足（抓取失敗，唔用假 0）"}</div>
+    <div>${m.alerts.length?m.alerts.map(a=>`<span class="alertbadge">⚠ ${esc(a)}</span>`).join(""):'<span class="infobadge">無價量警示</span>'}</div>
+    <div class="metrics">
+      <div class="metric">MA20<b>${cur}${fmt(m.ma[20])}</b></div>
+      <div class="metric">MA60<b>${cur}${fmt(m.ma[60])}</b></div>
+      <div class="metric">量比<b>${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)+" 倍"}</b></div>
+      <div class="metric">60 日位置<b>${m.pos60==null?"資料不足":m.pos60.toFixed(0)+"%"}</b><div class="posbar"><i style="width:${m.pos60==null?0:Math.min(100,Math.max(0,m.pos60))}%"></i></div></div>
+      <div class="metric">K線型態<b style="font-size:14px">${esc(m.pattern)}</b></div>
+      <div class="metric">RSI14<b>${m.rsi==null?"資料不足":m.rsi.toFixed(1)}</b></div>
+    </div>
+    <div class="dim toggleHint" style="margin-top:8px">${isOpen?"㩒卡收起 ▲":"㩒卡展開 K 線／成交量／MACD／KD／支撐壓力／量價分布 ▼"}</div>
+    <div class="detail" onclick="event.stopPropagation()">${isOpen?detailHtml(m):""}</div>
+  </div>`;
+}
+function toggleStock(market,code){
+  const el=$("stock-"+market+"-"+code);if(!el)return;
+  const key=market+":"+code;
+  const opening=!el.classList.contains("open");
+  el.classList.toggle("open",opening);
+  if(opening)OPEN_STOCKS.add(key);else OPEN_STOCKS.delete(key);
+  const hint=el.querySelector(".toggleHint");
+  if(hint)hint.textContent=opening?"㩒卡收起 ▲":"㩒卡展開 K 線／成交量／MACD／KD／支撐壓力／量價分布 ▼";
+  if(opening){const d=el.querySelector(".detail");if(d&&!d.innerHTML.trim()){const m=METRICS.find(x=>x.w.market===market&&x.w.code===code);d.innerHTML=m?detailHtml(m):"資料不足";}}
+}
+function renderStocks(){
+  let arr=[...METRICS];const v=$("sortSel").value;
+  if(v==="pctDesc")arr.sort((a,b)=>(b.pct??-1e9)-(a.pct??-1e9));
+  if(v==="pctAsc")arr.sort((a,b)=>(a.pct??1e9)-(b.pct??1e9));
+  if(v==="volRatio")arr.sort((a,b)=>(b.volRatio??-1)-(a.volRatio??-1));
+  if(v==="alerts")arr.sort((a,b)=>b.alerts.length-a.alerts.length);
+  const pendingHtml=PENDING.added.map(pendingCard).join("");
+  $("stocks").innerHTML=(arr.length||pendingHtml)?arr.map(stockCard).join("")+pendingHtml:'<div class="card dim">觀察清單係空。用上面新增股票，新增後即刻顯示待抓取卡。</div>';
+  refreshWatchMode();
+}
+// ===== 六宮格 + 回測 =====
+function sixCells(m){
+  const trend=m.ma[5]!=null&&m.ma[20]!=null&&m.ma[60]!=null?(m.ma[5]>m.ma[20]&&m.ma[20]>m.ma[60]?"多頭排列":m.ma[5]<m.ma[20]&&m.ma[20]<m.ma[60]?"空頭排列":"糾纏／轉折"):"資料不足";
+  const macdS=m.macd?(m.macd.dif.at(-1)>m.macd.dea.at(-1)?"DIF>DEA 偏多":"DIF<DEA 偏空"):"資料不足";
+  const kdS=m.kd?(m.kd.ks.at(-1)>m.kd.ds.at(-1)?"K>D 偏多":"K<D 偏空"):"資料不足";
+  const cells=[
+    ["趨勢（MA 排列）",trend,`MA5 ${fmt(m.ma[5])}／MA20 ${fmt(m.ma[20])}／MA60 ${fmt(m.ma[60])}`],
+    ["動量（RSI14）",m.rsi==null?"資料不足":m.rsi.toFixed(1),m.rsi==null?"":m.rsi>=70?"超買區":m.rsi<=30?"超賣區":"中性區"],
+    ["MACD",macdS,m.macd?`DIF ${fmt(m.macd.dif.at(-1),3)}／DEA ${fmt(m.macd.dea.at(-1),3)}`:""],
+    ["KD（9,3,3）",kdS,m.kd?`K ${fmt(m.kd.ks.at(-1),1)}／D ${fmt(m.kd.ds.at(-1),1)}`:""],
+    ["量能（量比）",m.volRatio==null?"資料不足":m.volRatio.toFixed(2)+" 倍",m.volRatio==null?"成交量缺失或為 0":m.volRatio>=1.5?"明顯放大":m.volRatio<0.7?"縮量":"平穩"],
+    ["位置（60 日）",m.pos60==null?"資料不足":m.pos60.toFixed(0)+"%",`60 日低 ${fmt(m.lo60)}／高 ${fmt(m.hi60)}`]
+  ];
+  return `<div class="six">${cells.map(c=>`<div class="cell">${esc(c[0])}<b>${esc(c[1])}</b><span class="dim">${esc(c[2])}</span></div>`).join("")}</div>`;
+}
+function backtest(m,positions){
+  const closes=m.closes;let equity=1,trades=[],entry=null;
+  for(let i=1;i<closes.length;i++){
+    if(positions[i-1])equity*=closes[i]/closes[i-1];
+    if(positions[i]&&!positions[i-1])entry=closes[i];
+    if(!positions[i]&&positions[i-1]&&entry!=null){trades.push(closes[i]/entry-1);entry=null;}
+  }
+  if(entry!=null&&positions.at(-1))trades.push(closes.at(-1)/entry-1);
+  const wins=trades.filter(t=>t>0).length;
+  return{total:(equity-1)*100,trades:trades.length,winRate:trades.length?wins/trades.length*100:null,
+    buyHold:closes.length>1?(closes.at(-1)/closes[0]-1)*100:null};
+}
+function strategies(m){
+  const c=m.closes,b=m.bars,n=c.length;
+  const ma5=smaArr(c,5),ma20=smaArr(c,20),ma60=smaArr(c,60),rsi=rsiArr(c),macd=macdArr(c),kd=kdArr(b);
+  const state=(enter,exit)=>{const p=new Array(n).fill(false);let on=false;for(let i=0;i<n;i++){if(!on&&enter(i))on=true;else if(on&&exit(i))on=false;p[i]=on;}return p;};
+  return[
+    ["MA5／MA20 趨勢","MA5>MA20 持倉，MA5≤MA20 空倉",c.map((_,i)=>ma5[i]!=null&&ma20[i]!=null&&ma5[i]>ma20[i])],
+    ["MA20／MA60 趨勢","MA20>MA60 持倉，MA20≤MA60 空倉",c.map((_,i)=>ma20[i]!=null&&ma60[i]!=null&&ma20[i]>ma60[i])],
+    ["RSI 超賣反彈","RSI<30 入場，RSI>70 離場",state(i=>rsi[i]!=null&&rsi[i]<30,i=>rsi[i]!=null&&rsi[i]>70)],
+    ["MACD 金叉","DIF>DEA 持倉，DIF≤DEA 空倉",c.map((_,i)=>macd.dif[i]>macd.dea[i])],
+    ["20 日突破","收市創 20 日新高入場，跌破 MA20 離場",state(i=>i>=20&&c[i]>Math.max(...c.slice(i-20,i)),i=>ma20[i]!=null&&c[i]<ma20[i])],
+    ["KD 金叉","K>D 且 K<80 持倉，K≤D 空倉",c.map((_,i)=>kd.ks[i]>kd.ds[i]&&kd.ks[i]<80)]
+  ];
+}
+function renderTech(){
+  const sel=$("techSel");if(!METRICS.length){$("techBody").innerHTML='<div class="card dim">未有股票數據</div>';return;}
+  const m=METRICS[Number(sel.value||0)]||METRICS[0];
+  const rows=strategies(m).map(([name,rule,pos])=>{const r=backtest(m,pos);
+    return `<tr><td><b>${esc(name)}</b><br><span class="dim">${esc(rule)}</span></td><td class="${cls(r.total)}">${signPct(r.total)}</td><td>${r.trades}</td><td>${r.winRate==null?"無交易（樣本不足）":r.winRate.toFixed(1)+"%"}</td></tr>`;}).join("");
+  const bh=backtest(m,new Array(m.closes.length).fill(true));
+  $("techBody").innerHTML=`<div class="card"><div class="stock"><div class="head"><div class="name">${esc(codeName(m.w.code,m.w.name))} <span class="badge">${m.w.market==="US"?"美股":"港股"}</span></div>
+    <div class="price ${cls(m.pct)}">${curOf(m.w.market)}${fmt(m.s?.price)} ${signPct(m.pct)}</div></div></div>
+    <h3>六宮格診斷</h3>${sixCells(m)}
+    <div style="margin-top:14px">${candleChart(m)}${volumeChart(m)}<div class="grid2"><div>${macdChart(m)}</div><div>${kdChart(m)}</div></div></div></div>
+    <div class="card"><b>6 策略回測（真歷史數據）</b>
+    <p class="dim">樣本：${m.bars.length} 個交易日（${esc(m.bars[0]?.d??"")} → ${esc(m.bars.at(-1)?.d??"")}）。規則：訊號以當日收市判斷，翌日收益先計入；只做多、唔計手續費／滑價／股息，過去表現唔代表將來。同期買入持有：<span class="${cls(bh.buyHold)}">${signPct(bh.buyHold)}</span>。</p>
+    <div class="tblwrap"><table><tr><th>策略／規則</th><th>累計回報</th><th>交易次數</th><th>勝率</th></tr>${rows}</table></div></div>`;
+}
+function renderScreen(){
+  const latest={};for(const p of PREDS){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
+  const groups=[
+    ["跌破 MA20（看空警示）",METRICS.filter(m=>m.last&&m.ma[20]!=null&&m.last.c<m.ma[20])],
+    ["站上 MA20 且 MA5>MA20",METRICS.filter(m=>m.last&&m.ma[20]!=null&&m.ma[5]!=null&&m.last.c>=m.ma[20]&&m.ma[5]>m.ma[20])],
+    ["量比 ≥1.5（量能放大）",METRICS.filter(m=>m.volRatio!=null&&m.volRatio>=1.5)],
+    ["RSI ≤30（超賣）",METRICS.filter(m=>m.rsi!=null&&m.rsi<=30)],
+    ["RSI ≥70（超買）",METRICS.filter(m=>m.rsi!=null&&m.rsi>=70)],
+    ["接近 60 日高（≤2%）",METRICS.filter(m=>m.last&&m.hi60&&m.last.c>=m.hi60*0.98)],
+    ["接近 60 日低（≤2%）",METRICS.filter(m=>m.last&&m.lo60&&m.last.c<=m.lo60*1.02)],
+    ["隔日參考偏多",METRICS.filter(m=>latest[m.w.market+m.w.code]?.direction==="偏多")],
+    ["隔日參考偏空（看空保留）",METRICS.filter(m=>latest[m.w.market+m.w.code]?.direction==="偏空")]
+  ];
+  $("screenBody").innerHTML=groups.map(([name,arr])=>`<div class="card"><b>${esc(name)}</b> <span class="badge">${arr.length} 檔</span>
+    ${arr.length?`<div class="tblwrap"><table><tr><th>代號</th><th>價</th><th>漲跌</th><th>量比</th><th>RSI</th><th>警示</th></tr>${arr.map(m=>`<tr><td>${esc(codeName(m.w.code,m.w.name))}（${m.w.market==="US"?"美股":"港股"}）</td><td>${curOf(m.w.market)}${fmt(m.s?.price)}</td><td class="${cls(m.pct)}">${signPct(m.pct)}</td><td>${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)}</td><td>${m.rsi==null?"資料不足":m.rsi.toFixed(1)}</td><td>${esc(m.alerts.join("；")||"無")}</td></tr>`).join("")}</table></div>`:'<div class="dim">無符合股票</div>'}</div>`).join("");
+}
+function renderFocus(){
+  const sorted=[...METRICS].filter(m=>m.pct!=null).sort((a,b)=>b.pct-a.pct);
+  const alertRows=METRICS.flatMap(m=>m.alerts.map(a=>[m,a]));
+  const latest={};for(const p of PREDS){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
+  const dirs={"偏多":0,"盤整":0,"偏空":0};Object.values(latest).forEach(p=>{if(p.direction in dirs)dirs[p.direction]++;});
+  $("focusBody").innerHTML=`
+  <div class="grid2">
+    <div class="card"><b>漲幅頭三</b>${sorted.slice(0,3).map(m=>`<div class="dim">${esc(codeName(m.w.code,m.w.name))} <span class="up">${signPct(m.pct)}</span>（${curOf(m.w.market)}${fmt(m.s?.price)}）</div>`).join("")||'<div class="dim">資料不足</div>'}</div>
+    <div class="card"><b>跌幅頭三</b>${sorted.slice(-3).reverse().map(m=>`<div class="dim">${esc(codeName(m.w.code,m.w.name))} <span class="down">${signPct(m.pct)}</span>（${curOf(m.w.market)}${fmt(m.s?.price)}）</div>`).join("")||'<div class="dim">資料不足</div>'}</div>
+  </div>
+  <div class="card"><b>隔日參考分佈</b><div class="dim">偏多 ${dirs["偏多"]} 檔・盤整 ${dirs["盤整"]} 檔・偏空 ${dirs["偏空"]} 檔（看空警示保留，不降盤整）</div></div>
+  <div class="card"><b>全部價量警示（${alertRows.length} 則）</b>
+  ${alertRows.length?`<div class="tblwrap"><table><tr><th>代號</th><th>警示</th><th>價／漲跌</th></tr>${alertRows.map(([m,a])=>`<tr><td>${esc(codeName(m.w.code,m.w.name))}</td><td>${esc(a)}</td><td>${curOf(m.w.market)}${fmt(m.s?.price)} <span class="${cls(m.pct)}">${signPct(m.pct)}</span></td></tr>`).join("")}</table></div>`:'<div class="dim">無警示</div>'}</div>
+  <div class="card dim"><b>資金面／公告：</b>南向逐股、沽空、披露易公告、官方現金流 NOT_AVAILABLE（免費來源未核實）。21:00 時段卡有狀態說明。</div>`;
+}
+function renderNext(){
+  const latest={};for(const p of PREDS.filter(p=>!isPendingDeleted(p.market,p.code))){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
+  const order={"偏多":0,"盤整":1,"偏空":2},dirCls={"偏多":"up","盤整":"flat","偏空":"down"};
+  const arr=Object.values(latest).sort((a,b)=>order[a.direction]-order[b.direction]);
+  const done=PREDS.filter(p=>p.actualClose!=null&&!isPendingDeleted(p.market,p.code));
+  const lastTarget=done.length?done.map(p=>p.targetDate).sort().at(-1):null;
+  const todayHits=lastTarget?done.filter(p=>p.targetDate===lastTarget&&p.dirHit):[];
+  const card=p=>{const w=(DASH.watchlist||[]).find(x=>x.code===p.code&&x.market===p.market),cur=curOf(p.market);
+    return `<details class="card"><summary><span class="${dirCls[p.direction]}">${esc(p.direction)}</span> ${esc(codeName(p.code,resolvedName(w)))} <span class="badge">${p.market==="US"?"美股":"港股"}</span>
+    <span class="dim">目標日 ${esc(p.targetDate)}｜區間 ${cur}${fmt(p.low,3)}–${cur}${fmt(p.high,3)}</span></summary>
+    <div class="dim" style="margin-top:8px">基準價 ${cur}${fmt(p.basePrice)}｜預測日 ${esc(p.madeDate)}<br>${esc(p.outlook)}<br>
+    ${p.actualClose!=null?`實際收市 ${cur}${fmt(p.actualClose)}｜方向${p.dirHit?"命中":"未命中"}｜區間${p.rangeHit?"命中":"未命中"}`:"待評估（未到目標日收市，唔扮命中）"}</div></details>`;};
+  $("nextBody").innerHTML=`
+  <div class="card"><b>當日命中</b><div class="dim">${lastTarget?`最近已評估目標日 ${esc(lastTarget)}：方向命中 ${todayHits.length} 檔${todayHits.length?"（"+todayHits.map(p=>esc(p.code)).join("、")+"）":""}`:"樣本不足：未有已評估預測，唔用假命中率。預測記錄會喺 repo 累積。"}</div>
+  <div class="dim">規則：看空警示成立時保留偏空，不降盤整。㩒卡展開詳細。</div></div>
+  ${["偏多","盤整","偏空"].map(d=>{const g=arr.filter(p=>p.direction===d);
+    return `<h3 class="${dirCls[d]}">${d}（${g.length} 檔）</h3>${g.length?g.map(card).join(""):'<div class="card dim">無</div>'}`;}).join("")}`;
+}
+function renderHeader(){
+  const snaps=DASH.snapshots||{},watch=effectiveWatch();
+  const idx=sym=>snaps[sym],line=(sym,name,d=0)=>{const s=idx(sym),p=pctOf(s);return `${name} ${fmt(s?.price,d)}（${signPct(p)}，${esc(s?.bars?.at(-1)?.d??"資料不足")}）`;};
+  const hsi=idx("^HSI");
+  const priceTime=hsi?.marketTime?new Date(hsi.marketTime).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}):"資料不足";
+  $("headLines").innerHTML=
+   `${line("^HSI","恒生指數",2)}・現在 ${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT<br>`+
+   `美股三大指數：${line("^DJI","道指")}・${line("^GSPC","標普")}・${line("^IXIC","納指")}（美東）・休市顯示最後收市價<br>`+
+   `恒指期貨夜盤（17:00–翌日03:00）：NOT_AVAILABLE（免費官方收盤來源未核實，唔用現貨扮期貨）<br>`+
+   `${esc(sourceLabel())}，恒指價格時間 ${esc(priceTime)} HKT・非投資建議<br>`+
+   `最後抓取 ${new Date(DASH.fetchedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT｜來源：${esc(sourceLabel())}`+
+   (DASH.errors?.length?`<br>抓取失敗：${esc(DASH.errors.join("；"))}`:"");
+  const hk=watch.filter(w=>w.market!=="US").length+PENDING.added.filter(x=>x.market!=="US").length,
+        us=watch.filter(w=>w.market==="US").length+PENDING.added.filter(x=>x.market==="US").length,
+        totalN=watch.length+PENDING.added.length;
+  const upN=METRICS.filter(m=>m.pct>0).length,downN=METRICS.filter(m=>m.pct<0).length;
+  const alertN=METRICS.reduce((a,m)=>a+m.alerts.length,0);
+  const pcts=METRICS.map(m=>m.pct).filter(v=>v!=null),avg=pcts.length?pcts.reduce((a,b)=>a+b,0)/pcts.length:null;
+  $("stats").innerHTML=`
+   <div class="stat"><div class="t">觀察清單（港股 ${hk}・美股 ${us}）</div><div class="v">${totalN} 檔</div><div class="s"><span class="up">漲 ${upN}</span>・<span class="down">跌 ${downN}</span></div></div>
+   <div class="stat"><div class="t">警示</div><div class="v">${alertN} 則</div><div class="s">價量警示真計算（公式見觀察清單）</div></div>
+   <div class="stat"><div class="t">清單平均漲跌</div><div class="v ${cls(avg)}">${signPct(avg)}</div><div class="s">漲跌 % 平均（金額分 HK$/US$，唔混合加總）</div></div>`;
+  const done=PREDS.filter(p=>p.actualClose!=null),pending=PREDS.length-done.length;
+  const rate=k=>done.length?(done.filter(p=>p[k]).length/done.length*100).toFixed(1)+"%":"樣本不足";
+  const lastTarget=done.length?done.map(p=>p.targetDate).sort().at(-1):null;
+  const todayN=lastTarget?done.filter(p=>p.targetDate===lastTarget&&p.dirHit).length:0;
+  $("accuracy").innerHTML=`<div class="t">◎ 預測準確率 ${done.length?"":"<span class='tag'>樣本不足</span>"}</div>
+   <div class="sum">已評估 ${done.length} 檔・方向命中 ${rate("dirHit")}・區間命中 ${rate("rangeHit")}・當日命中 ${todayN} 檔・待評估 ${pending} 檔</div>
+   <div class="minigrid">${METRICS.map(m=>`<div class="mini">${esc(codeName(m.w.code,m.w.name))}（${m.w.market==="US"?"美股":"港股"}）<br>${curOf(m.w.market)}${fmt(m.s?.price)} <span class="${cls(m.pct)}">${signPct(m.pct)}</span></div>`).join("")}${PENDING.added.map(x=>`<div class="mini">${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}）<br>待抓取，未有行情數據</div>`).join("")}</div>`;
+  const slotDef=[
+    ["morning","🕖 07:10 晨間評估","美股收市（美東 16:00＝香港清晨）＋三大指數＋美股觀察，更新港股／美股隔日預測。恒指期貨夜盤 NOT_AVAILABLE。"],
+    ["close","🕓 16:00 當日資訊","港股收盤行情（期貨至 16:30 未收，唔扮已有期貨收盤；美股未開市，顯示最後收市價）。"],
+    ["evening","🕘 21:00 資金面","港股南向／披露易／沽空＋美股盤前／開市狀態（夏令 21:30／冬令 22:30 HKT 開市）。南向逐股、沽空官方數據 NOT_AVAILABLE／待更新，唔扮有。"]
+  ];
+  $("slots").innerHTML=slotDef.map(([k,title,desc])=>{const s=DASH.slots?.[k];
+    return `<div class="slot"><h3>${title} <span class="pill ${s?"ok":""}">${s?esc(s.status):"未更新"}</span></h3><p>${desc}</p>
+    <p>${s?esc(s.detail)+"<br>更新："+new Date(s.updatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})+" HKT":"尚未執行此時段抓取（定時 07:10／16:00／21:00 HKT，或去 Actions 手動 Run workflow）。未掃描唔扮已更新。"}</p></div>`;}).join("");
+  const man=DASH.slots?.manual;
+  $("slotNote").textContent=man?`手動更新：${man.detail}（${new Date(man.updatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT）`:"";
+}
+async function load(){
+  try{
+    DASH=await (await fetch("data/dashboard.json?t="+Date.now())).json();
+    PREDS=await (await fetch("data/predictions.json?t="+Date.now())).json();
+  }catch(e){$("headLines").innerHTML='<span class="err">未有數據：請先去 repo 嘅 Actions 分頁㩒 Run workflow 抓一次。</span>';return;}
+  renderAll();
+}
+$("sortSel").onchange=renderStocks;
+$("techSel").onchange=renderTech;
+$("bottomNav").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]");if(!b)return;
+  document.querySelectorAll("#bottomNav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+// ===== 紙上交易 =====
+const ALIASES={nvida:["US","NVDA"],nvidia:["US","NVDA"],"英偉達":["US","NVDA"],tesla:["US","TSLA"],"特斯拉":["US","TSLA"],apple:["US","AAPL"],"蘋果":["US","AAPL"],micron:["US","MU"],"騰訊":["HK","0700"],"阿里巴巴":["HK","9988"],"美團":["HK","3690"],"匯豐":["HK","0005"],"港交所":["HK","0388"],"友邦":["HK","1299"],"平安":["HK","2318"],"小米":["HK","1810"]};
+function normalizeCode(raw,market){
+  const s=String(raw||"").trim(); if(!s) return {err:"請入代號"};
+  const a=ALIASES[s.toLowerCase()]||ALIASES[s];
+  if(a){ if(a[0]!==market) return {err:`「${s}」係${a[0]==="US"?"美股":"港股"} ${a[1]}，請先切換市場做${a[0]==="US"?"美股":"港股"}再試（唔靜默查錯股）`};
+    return {code:a[1],note:`你輸入「${s}」，已對應到 ${a[1]}`}; }
+  if(market==="HK"){ if(!/^\d{1,5}$/.test(s)) return {err:"港股代號要係數字（例如 0700）或者上面識得嘅名稱"};
+    return {code:s.padStart(4,"0"),note:s.padStart(4,"0")!==s?`已對應到 ${s.padStart(4,"0")}`:""}; }
+  if(!/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(s)) return {err:"美股代號格式唔啱（例如 NVDA）"};
+  return {code:s.toUpperCase(),note:s.toUpperCase()!==s?`已對應到 ${s.toUpperCase()}`:""};
+}
+function validateTpSl(side,ref,tp,sl){
+  if(tp!=null&&!(tp>0))return"TP 必須大過 0"; if(sl!=null&&!(sl>0))return"SL 必須大過 0";
+  if(ref!=null){
+    if(side==="BUY"){ if(tp!=null&&tp<=ref)return`BUY 嘅 TP（${tp}）必須高過限價（${ref}）`;
+      if(sl!=null&&sl>=ref)return`BUY 嘅 SL（${sl}）必須低過限價（${ref}）`; }
+    else{ if(tp!=null&&tp>=ref)return`SELL 嘅 TP（${tp}）必須低過限價（${ref}）`;
+      if(sl!=null&&sl<=ref)return`SELL 嘅 SL（${sl}）必須高過限價（${ref}）`; }
+  }else if(tp!=null&&sl!=null){
+    if(side==="BUY"&&tp<=sl)return"BUY 嘅 TP 必須高過 SL";
+    if(side==="SELL"&&tp>=sl)return"SELL 嘅 TP 必須低過 SL";
+  }
+  return null;
+}
+let paperMonitorBusy=false;
+const ghCfg=()=>({owner:localStorage.getItem("paper_gh_owner")||"",repo:localStorage.getItem("paper_gh_repo")||"",branch:localStorage.getItem("paper_gh_branch")||"main",token:localStorage.getItem("paper_gh_token")||""});
+function refreshPaperMode(){
+  const c=ghCfg(), ok=c.owner&&c.repo&&c.token;
+  $("pSubmit").disabled=!ok;
+  const pc=$("paperCheckNow"); if(pc) pc.disabled=!ok||paperMonitorBusy;
+  $("paperMode").textContent=ok?`已設定 token（${c.owner}/${c.repo}・${c.branch}），落單／取消／平倉寫入 data/paper.json 後會自動觸發 monitor 即刻檢查（約 1–3 分鐘）。`
+    :"未設定 token：唯讀模式，落唔到單（唔扮落到）。設定方法見下方「設定 token」。";
+  if(typeof refreshWatchMode==="function") refreshWatchMode();
+  return ok;
+}
+const b64enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function paperApiUpdate(mutator,msg){
+  const c=ghCfg(); if(!c.owner||!c.repo||!c.token) throw new Error("未設定 token，唯讀模式落唔到單");
+  const url=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/data/paper.json`;
+  for(let attempt=0;attempt<2;attempt++){
+    const r=await fetch(`${url}?ref=${encodeURIComponent(c.branch)}`,{headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json"}});
+    if(!r.ok) throw new Error(`讀取 paper.json 失敗 HTTP ${r.status}（檢查 token 權限：只限呢個 repo、Contents read/write）`);
+    const meta=await r.json();
+    const paper=JSON.parse(b64dec(meta.content));
+    const out=mutator(paper); if(out&&out.err) throw new Error(out.err);
+    const w=await fetch(url,{method:"PUT",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+      body:JSON.stringify({message:msg,branch:c.branch,sha:meta.sha,content:b64enc(JSON.stringify(paper,null,1)+"\n")})});
+    if(w.ok) return paper;
+    if(w.status===409&&attempt===0) continue; // sha 衝突：重讀最新再寫
+    throw new Error(`寫入失敗 HTTP ${w.status}`);
+  }
+  throw new Error("寫入衝突，請再試一次");
+}
+
+// ===== 觀察清單新增/刪除（共用紙上交易 token 設定）=====
+const fetchTimeout=(url,opts={},ms=20000)=>fetch(url,{...opts,signal:AbortSignal.timeout?AbortSignal.timeout(ms):undefined});
+async function watchlistApiUpdate(mutator,msg){
+  const c=ghCfg(); if(!c.owner||!c.repo||!c.token) throw new Error("未設定 token，加／刪唔到（去「紙上交易」分頁下方設定 token）");
+  const url=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/watchlist.json`;
+  for(let attempt=0;attempt<4;attempt++){
+    // 加時間戳避免讀到 GitHub API/CDN 快取嘅舊 sha 同舊內容（連續加／刪時最易撞）
+    const r=await fetchTimeout(`${url}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`,{headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json"}});
+    if(!r.ok) throw new Error(`讀取 watchlist.json 失敗 HTTP ${r.status}（檢查 token 權限：只限呢個 repo、Contents read/write）`);
+    const meta=await r.json();
+    const wl=JSON.parse(b64dec(meta.content));
+    if(!Array.isArray(wl.stocks)) wl.stocks=[];
+    const out=mutator(wl); if(out&&out.err) throw new Error(out.err);
+    const w=await fetch(url,{method:"PUT",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+      body:JSON.stringify({message:msg,branch:c.branch,sha:meta.sha,content:b64enc(JSON.stringify(wl,null,1)+"\n")})});
+    if(w.ok) return wl;
+    if(w.status===409&&attempt<3){ await new Promise(res=>setTimeout(res,600*(attempt+1))); continue; }
+    throw new Error(`寫入失敗 HTTP ${w.status}`);
+  }
+  throw new Error("寫入衝突，請再試一次");
+}
+// ===== 即刻抓取：觸發 GitHub Actions fetch workflow + 輪詢新數據 =====
+// 新增／刪除成功後自動觸發；「即刻抓取／Refresh」掣手動觸發。只觸發 fetch.yml，唔掂紙上 monitor。
+let fetchBusy=false;
+const FETCH_TIMEOUT_MS=globalThis.__FETCH_TIMEOUT_MS||3*60*1000; // 超時 3 分鐘明示，唔無限等
+const FETCH_POLL_MS=globalThis.__FETCH_POLL_MS||8000;
+function fetchStatus(msg,isErr){
+  const el=$("fetchMsg"); if(!el)return;
+  el.innerHTML=isErr?'<span class="err">'+msg+"</span>":msg;
+}
+const actionsLink=c=>`https://github.com/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/actions`;
+async function dispatchFetch(){
+  const c=ghCfg();
+  if(!c.owner||!c.repo||!c.token) throw new Error("未設定 token，即刻抓取唔到（去「紙上交易」分頁下方設定 token，要 Contents + Actions Read and write）");
+  const triggeredAt=Date.now();
+  const r=await fetchTimeout(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/actions/workflows/fetch.yml/dispatches`,
+    {method:"POST",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"},
+     body:JSON.stringify({ref:c.branch||"main",inputs:{slot:"manual"}})});
+  if(r.status===204) return triggeredAt;
+  if(r.status===403||r.status===404){
+    const e=new Error(`觸發抓取失敗 HTTP ${r.status}：token 可能冇 Actions 權限。請去 https://github.com/settings/personal-access-tokens 將 token 嘅 Actions 權限加做 Read and write（Repository access 只揀呢個 repo、Contents + Actions 都要 Read and write），或者開過新 token 貼返入頁面，再㩒「即刻抓取／Refresh」。未觸發到抓取，唔扮成功。`);
+    e.code="actions-permission"; throw e;
+  }
+  throw new Error(`觸發抓取失敗 HTTP ${r.status}，未觸發到；可去 ${actionsLink(c)} 手動 Run workflow。`);
+}
+async function fetchRepoJson(path){
+  const c=ghCfg();
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}?ref=${encodeURIComponent(c.branch||"main")}&t=${Date.now()}`,
+    {headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github.raw+json"}});
+  if(!r.ok) throw new Error(`讀取 ${path} 失敗 HTTP ${r.status}`);
+  return r.json();
+}
+function dashReady(dash,triggeredAt,expect){
+  const at=Date.parse(dash?.fetchedAt||"")||0;
+  if(!(at>triggeredAt)) return false;
+  if(expect?.source) return dash.sourceKey===expect.source;
+  if(!expect) return true;
+  const inWatch=(dash.watchlist||[]).some(w=>w.market===expect.market&&w.code===expect.code);
+  if(expect.present){
+    const sym=expect.market==="US"?expect.code:expect.code+".HK";
+    return inWatch&&!!(dash.snapshots||{})[sym];
+  }
+  return !inWatch;
+}
+async function pollDashboard(triggeredAt,expect,reason){
+  const deadline=triggeredAt+FETCH_TIMEOUT_MS;
+  let lastErr=null;
+  for(;;){
+    try{
+      const dash=await fetchRepoJson("data/dashboard.json");
+      if(dashReady(dash,triggeredAt,expect)){
+        DASH=dash;
+        try{ PREDS=await fetchRepoJson("data/predictions.json"); }catch(e){ /* 預測檔讀唔到就保留舊嘅 */ }
+        renderAll();
+        return dash;
+      }
+    }catch(e){ lastErr=e; }
+    const remain=deadline-Date.now();
+    if(remain<=0) break;
+    fetchStatus(`抓取中…（${esc(reason)}）GitHub Actions 運行緊，已等約 ${Math.round((Date.now()-triggeredAt)/1000)} 秒，唔好重複㩒；完成後頁面自動更新。`);
+    await new Promise(res=>setTimeout(res,Math.min(FETCH_POLL_MS,remain)));
+  }
+  const c=ghCfg();
+  throw new Error(`抓取超時：等咗 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒未見新數據，workflow 可能仲跑緊或者失敗咗${lastErr?"（最後錯誤："+lastErr.message+"）":""}。去 ${actionsLink(c)} 睇 run 狀態，或者稍後㩒「即刻抓取／Refresh」再試。待確認狀態會保留，唔扮已更新。`);
+}
+// 抓取請求排隊：連續加／刪時逐個觸發，後面嘅改動唔會被前面嗰次抓取漏咗
+let fetchChain=Promise.resolve();
+function queueFetch(expect,reason){
+  const run=async()=>{
+    fetchBusy=true; refreshWatchMode();
+    try{
+      fetchStatus(`抓取中…（${esc(reason)}）觸發緊 GitHub Actions…`);
+      const triggeredAt=await dispatchFetch();
+      const dash=await pollDashboard(triggeredAt,expect,reason);
+      fetchStatus(`抓取完成，數據已更新（最後抓取 ${new Date(dash.fetchedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT）。`);
+      return dash;
+    }catch(e){
+      fetchStatus(esc(e.message),true);
+      return null;
+    }finally{ fetchBusy=false; refreshWatchMode(); }
+  };
+  fetchChain=fetchChain.then(run,run);
+  return fetchChain;
+}
+// 加／刪操作序列化：連續撳多隻刪除都逐個做，唔會並發讀寫 watchlist.json 互相覆寫
+let watchQueue=Promise.resolve(),watchBusy=false;
+function enqueueWatch(fn){
+  const run=async()=>{ watchBusy=true; refreshWatchMode();
+    try{ await fn(); }finally{ watchBusy=false; refreshWatchMode(); } };
+  watchQueue=watchQueue.then(run,run);
+  return watchQueue;
+}
+function showWatchMsg(msg,isErr){
+  const html=isErr?'<span class="err">'+esc(msg)+"</span>":esc(msg);
+  const wm=$("wMsg"); if(wm)wm.innerHTML=html;
+  const al=$("watchAlert");
+  if(al){al.innerHTML='<div class="card" style="border:2px solid '+(isErr?"#c0392b":"#1a7f4b")+';font-weight:700">'+html+'</div>';
+    if(isErr&&al.scrollIntoView)al.scrollIntoView({behavior:"smooth",block:"center"});}
+}
+function refreshWatchMode(){
+  const c=ghCfg(), hasToken=!!(c.owner&&c.repo&&c.token);
+  // 抓取輪詢（約1-3分鐘）唔可以 disable 加/刪：用戶刪完第一隻要即刻刪第二隻。
+  // 加/刪只喺寫入 watchlist.json 嗰幾秒（watchBusy）暫停防並發；刪除掣冇 token 時都保持可㩒，
+  // 㩒落去會當眼顯示原因，唔好靜默 disable 令用戶以為壞咗。
+  const okWrite=hasToken&&!watchBusy;
+  const add=$("wAdd"); if(add) add.disabled=!okWrite;
+  const fn=$("fetchNow"); if(fn) fn.disabled=!hasToken||fetchBusy;
+  const ss=$("sourceSel"); if(ss){ ss.disabled=!hasToken||watchBusy; if(DASH) ss.value=sourceKey(); }
+  const sm=$("sourceMsg"); if(sm&&DASH) sm.textContent=`目前數據源：${sourceLabel()}。`+(!hasToken?"未設定 token，改唔到數據源（去紙上交易分頁下方設定）。":"揀完即寫入 data/settings.json 並自動即刻抓取（約 1–3 分鐘）。紙上監控仍用 Yahoo 延遲價。");
+  document.querySelectorAll("[data-del]").forEach(b=>{b.disabled=watchBusy;
+    b.title=hasToken?"刪除呢隻觀察股票":"未設定 token：㩒落去睇點設定";});
+  const wm=$("watchMode");
+  if(wm) wm.textContent=!hasToken?"未設定 token：加／刪唔到（唔扮加到）。Token 設定喺「紙上交易」分頁下方，共用同一個。"
+    :fetchBusy?"抓取中…GitHub Actions 運行緊，完成後頁面自動更新。抓取期間照樣可以新增／刪除股票。"
+    :watchBusy?"寫入 watchlist.json 中…完成後頁面即刻反映並自動即刻抓取。"
+    :`已設定 token（${c.owner}/${c.repo}・${c.branch}），新增／刪除會寫入 watchlist.json，頁面即刻反映並自動即刻抓取（token 要有 Contents + Actions Read and write）。`;
+  return okWrite;
+}
+const watchPendingMsg=action=>`已寫入 watchlist.json（${action}），頁面已即刻反映，自動即刻抓取確認中。`;
+function watchDelete(market,code,name){
+  const c=ghCfg();
+  if(!(c.owner&&c.repo&&c.token)){showWatchMsg("未設定 token，刪唔到 "+code+"。請去「紙上交易」分頁下方設定 token（owner、repo、token 要齊，Contents + Actions Read and write），儲存後刪除掣即刻可用。",true);return;}
+  if(watchBusy){showWatchMsg("寫入 watchlist.json 中，幾秒後再㩒刪除 "+code+"。",true);return;}
+  if(!confirm(`刪除觀察股票 ${code} ${name}（${market==="US"?"美股":"港股"}）？\n刪除會寫入 watchlist.json，頁面即刻隱藏，並自動即刻抓取確認（約 1–3 分鐘）；預測記錄會保留。`))return;
+  return enqueueWatch(async()=>{
+  try{
+    await watchlistApiUpdate(wl=>{
+      const i=wl.stocks.findIndex(x=>x.market===market&&x.code===code);
+      if(i<0) return {err:`watchlist.json 入面搵唔到 ${market} ${code}（可能已經刪咗）`};
+      wl.stocks.splice(i,1);
+    },`watchlist: 刪除 ${market} ${code}`);
+    // 成功先至即刻反映。先 reload pending 再 merge，避免舊 state 覆寫之前刪除嘅記錄。
+    PENDING=loadPending();
+    const wasPendingAdded=PENDING.added.some(x=>x.market===market&&x.code===code);
+    PENDING.added=PENDING.added.filter(x=>!(x.market===market&&x.code===code));
+    // 無論數據檔而家有冇呢隻都記低待確認刪除（DASH 未載入／已更新都唔會漏）；
+    // reconcilePending 會喺抓取時間新過刪除時間、數據確認消失後先清除。
+    if(!isPendingDeleted(market,code))PENDING.deleted.push({market,code,name,at:new Date().toISOString()});
+    savePending(PENDING);
+    if(DASH)renderAll();
+    // 保險：直接移除 DOM 卡，確保連續刪除每隻都即刻消失，唔靠 render 一條路
+    document.getElementById("stock-"+market+"-"+code)?.remove();
+    showWatchMsg(wasPendingAdded?`已刪除待抓取股票 ${code} ${name}（已寫入 watchlist.json），自動即刻抓取確認中。`
+      :`已刪除 ${code} ${name}，頁面已即刻隱藏，自動即刻抓取確認中。抓取期間照樣可以刪其他股票。`);
+    queueFetch({market,code,present:false},`刪除 ${code} 後即刻抓取`); // 唔 await：即刻隱藏唔俾抓取阻住
+  }catch(e){ showWatchMsg("刪除 "+code+" 失敗："+e.message,true); }
+  });
+}
+$("wAdd").onclick=async()=>{
+  const market=$("wMarket").value;
+  const n=normalizeCode($("wCode").value,market);
+  if(n.err){ $("wMsg").innerHTML='<span class="err">'+esc(n.err)+"</span>"; return; }
+  const name=$("wName").value.trim()||n.code;
+  if(!confirm(`新增觀察股票：${market==="US"?"美股":"港股"} ${n.code} ${name}，寫入 watchlist.json？頁面即刻顯示待抓取卡，並自動即刻抓取（約 1–3 分鐘）攞行情數據。`))return;
+  return enqueueWatch(async()=>{
+  try{
+    await watchlistApiUpdate(wl=>{
+      if(wl.stocks.some(x=>x.market===market&&x.code===n.code)) return {err:`${market} ${n.code} 已經喺觀察清單，唔重複加`};
+      wl.stocks.push({code:n.code,market,name});
+    },`watchlist: 新增 ${market} ${n.code}`);
+    // 成功先至即刻反映：先 reload pending 再 merge；取消同股待確認刪除，數據檔未有嘅記低待抓取
+    PENDING=loadPending();
+    PENDING.deleted=PENDING.deleted.filter(x=>!(x.market===market&&x.code===n.code));
+    const inDash=(DASH?.watchlist||[]).some(w=>w.market===market&&w.code===n.code);
+    if(!inDash&&!PENDING.added.some(x=>x.market===market&&x.code===n.code))
+      PENDING.added.push({market,code:n.code,name,at:new Date().toISOString()});
+    savePending(PENDING);
+    if(DASH)renderAll();
+    $("wMsg").textContent=(n.note?n.note+"。":"")+(inDash
+      ?`已重新加入 ${n.code} ${name}，頁面已即刻顯示返，自動即刻抓取確認中。`
+      :`已新增 ${n.code} ${name}，頁面已即刻顯示待抓取卡，自動即刻抓取攞行情數據中。`);
+    $("wCode").value=""; $("wName").value="";
+    queueFetch({market,code:n.code,present:true},`新增 ${n.code} 後即刻抓取`);
+  }catch(e){ $("wMsg").innerHTML='<span class="err">'+esc(e.message)+"</span>"; }
+  });
+};
+async function settingsApiUpdate(source){
+  const c=ghCfg(); if(!c.owner||!c.repo||!c.token) throw new Error("未設定 token，改唔到數據源（去紙上交易分頁下方設定 token）");
+  const url=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/data/settings.json`;
+  for(let attempt=0;attempt<4;attempt++){
+    const r=await fetchTimeout(`${url}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`,{headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json"}});
+    let sha=null;
+    if(r.ok) sha=(await r.json()).sha;
+    else if(r.status!==404) throw new Error(`讀取 data/settings.json 失敗 HTTP ${r.status}`);
+    const body={message:`數據源改做 ${source}`,branch:c.branch,content:b64enc(JSON.stringify({source},null,1)+"\n")};
+    if(sha) body.sha=sha;
+    const w=await fetch(url,{method:"PUT",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(w.ok) return;
+    if(w.status===409&&attempt<3){ await new Promise(res=>setTimeout(res,600*(attempt+1))); continue; }
+    throw new Error(`寫入 data/settings.json 失敗 HTTP ${w.status}`);
+  }
+  throw new Error("寫入衝突，請再試一次");
+}
+$("sourceSel").onchange=async e=>{
+  const source=e.target.value;
+  if(source===sourceKey()) return;
+  if(!confirm(`數據源改做「${SOURCE_LABELS[source]}」？寫入 data/settings.json 後自動即刻抓取（約 1–3 分鐘）。紙上監控仍用 Yahoo 延遲價。`)){ e.target.value=sourceKey(); return; }
+  try{
+    await settingsApiUpdate(source);
+    showWatchMsg(`數據源已改做 ${SOURCE_LABELS[source]}（已寫入 data/settings.json），自動即刻抓取中。`);
+    queueFetch({source},`切換數據源 ${source} 後即刻抓取`);
+  }catch(err){ e.target.value=sourceKey(); showWatchMsg(err.message,true); }
+};
+$("fetchNow").onclick=()=>{ queueFetch(null,"手動即刻抓取／Refresh"); };
+let paperData=null;
+async function loadPaper(){
+  try{ paperData=await (await fetch("data/paper.json?t="+Date.now())).json(); }
+  catch(e){ $("paper").innerHTML='<div class="card err">讀唔到 data/paper.json（未 push 上 repo 或者 Pages 未更新）</div>'; return; }
+  renderPaper();
+}
+function renderPaper(){
+  const p=paperData; if(!p)return;
+  const cur=m=>m==="US"?"US$":"HK$";
+  const quotes=p.lastCheck?.quotes||{};
+  const pos=(p.positions||[]).filter(x=>x.status==="open");
+  const ord=(p.orders||[]).filter(x=>x.status==="pending");
+  const trades=[...(p.trades||[])].slice(-20).reverse();
+  const equity=m=>{ let v=p.accounts[m].cash;
+    for(const x of pos.filter(y=>y.market===m)){ const q=quotes[`${m}:${x.code}`]?.price??x.entryPrice;
+      v+=x.side==="LONG"?q*x.shares:-q*x.shares; } return v; };
+  const row=cells=>`<tr>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
+  $("paper").innerHTML=`
+  <div class="grid">
+    <div class="card"><div class="t">虛擬戶口 HK$</div><div class="v">${fmt(p.accounts.HK.cash)}</div><div class="dim">淨值約 ${fmt(equity("HK"))}（初始 ${fmt(p.accounts.HK.initial,0)}，持倉用最後檢查報價計，冇報價用入場價）</div></div>
+    <div class="card"><div class="t">虛擬戶口 US$</div><div class="v">${fmt(p.accounts.US.cash)}</div><div class="dim">淨值約 ${fmt(equity("US"))}（初始 ${fmt(p.accounts.US.initial,0)}）</div></div>
+    <div class="card"><div class="t">Monitor 最後檢查</div><div class="v" style="font-size:15px">${p.lastCheck?esc(p.lastCheck.status):"未檢查過"}</div>
+    <div class="dim">${p.lastCheck?`${new Date(p.lastCheck.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT（${p.lastCheck.mode==="practice"?"休市練習":"正常"}）<br>${esc(p.lastCheck.detail)}<br>${esc(p.lastCheck.source||"")}`:"未有 monitor 檢查記錄：㩒上面「即刻檢查紙上單」觸發，或者等排程（可能延遲）"}</div></div>
+  </div>
+  <div class="card"><b>持倉</b>${pos.length?`<table><tr><th>代號</th><th>方向/股數</th><th>入場</th><th>最後報價</th><th>未實現盈虧</th><th>TP/SL</th><th></th></tr>${pos.map(x=>{
+    const q=quotes[`${x.market}:${x.code}`]?.price;
+    const pnl=q==null?null:(x.side==="LONG"?q-x.entryPrice:x.entryPrice-q)*x.shares;
+    return row([`${esc(x.code)} <span class="badge">${x.market==="US"?"美股":"港股"}</span>`,`${x.side==="LONG"?"好倉":"淡倉"} ${x.shares} 股`,
+      cur(x.market)+fmt(x.entryPrice),q==null?"未有檢查報價":cur(x.market)+fmt(q),
+      pnl==null?"資料不足":`<span class="${cls(pnl)}">${pnl>=0?"+":""}${fmt(pnl)}</span>`,
+      `${x.tp??"—"} / ${x.sl??"—"}`,
+      x.closeRequested?'<span class="dim">平倉申請中，monitor 執行中／待檢查（可㩒即刻檢查紙上單）</span>':`<button class="ghost" onclick="paperClose('${esc(x.id)}')">申請平倉</button>`]);
+  }).join("")}</table>`:'<div class="dim">空倉（初始狀態，無假持倉）</div>'}</div>
+  <div class="card" style="margin-top:8px"><b>待成交訂單</b>${ord.length?`<table><tr><th>代號</th><th>方向</th><th>單種/限價</th><th>股數</th><th>TP/SL</th><th>落單時間</th><th></th></tr>${ord.map(o=>row([
+    `${esc(o.code)} <span class="badge">${o.market==="US"?"美股":"港股"}</span>`,esc(o.side),
+    o.orderType==="market"?"市價":"限價 "+fmt(o.limitPrice),`${o.shares} 股（${o.lots} 手×${o.sharesPerLot}）`,
+    `${o.tp??"—"} / ${o.sl??"—"}`,new Date(o.createdAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}),
+    o.cancelRequested?'<span class="dim">取消申請中，monitor 執行中／待檢查（可㩒即刻檢查紙上單）</span>':`<button class="ghost" onclick="paperCancel('${esc(o.id)}')">申請取消</button>`])).join("")}</table>`
+    :'<div class="dim">無待成交訂單</div>'}</div>
+  <div class="card" style="margin-top:8px"><b>成交紀錄（最近 20）</b>${trades.length?`<table><tr><th>時間 HKT</th><th>代號</th><th>買賣</th><th>價/股數</th><th>盈虧</th><th>原因</th></tr>${trades.map(t=>row([
+    new Date(t.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}),`${esc(t.code)} ${t.market==="US"?"美股":"港股"}`,
+    `${esc(t.side)} ${t.action==="OPEN"?"開倉":"平倉"}`,`${cur(t.market)}${fmt(t.price)} × ${t.shares}`,
+    t.pnl==null?"—":`<span class="${cls(t.pnl)}">${t.pnl>=0?"+":""}${fmt(t.pnl)}</span>`,esc(t.reason)+(t.practice?"（練習）":"")])).join("")}</table>`
+    :'<div class="dim">未有成交紀錄</div>'}</div>`;
+}
+
+// ===== 紙上 monitor 即刻觸發：dispatch paper-monitor.yml + 輪詢 paper.json =====
+// 背景：Actions */5 排程延遲／被丟棄時，取消申請會一直「取消申請中」。
+// 所以落單／取消／平倉寫入成功後主動 dispatch，唔齋等排程；排程只做後備。
+const PAPER_TIMEOUT_MS=globalThis.__PAPER_TIMEOUT_MS||3*60*1000;
+const PAPER_POLL_MS=globalThis.__PAPER_POLL_MS||8000;
+function showPaperMsg(msg,isErr){
+  const html=isErr?'<span class="err">'+esc(msg)+"</span>":esc(msg);
+  const pm=$("pMsg"); if(pm)pm.innerHTML=html;
+  const mm=$("paperMonitorMsg");
+  if(mm){mm.innerHTML='<div class="card" style="border:2px solid '+(isErr?"#c0392b":"#1a7f4b")+';font-weight:700">'+html+'</div>';
+    if(isErr&&mm.scrollIntoView)mm.scrollIntoView({behavior:"smooth",block:"center"});}
+}
+async function dispatchPaperMonitor(){
+  const c=ghCfg();
+  if(!c.owner||!c.repo||!c.token) throw new Error("未設定 token，觸發唔到 monitor（去紙上交易分頁下方設定 token，要 Contents + Actions Read and write）");
+  const triggeredAt=Date.now();
+  const r=await fetchTimeout(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/actions/workflows/paper-monitor.yml/dispatches`,
+    {method:"POST",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"},
+     body:JSON.stringify({ref:c.branch||"main"})});
+  if(r.status===204) return triggeredAt;
+  if(r.status===403||r.status===404){
+    const e=new Error(`觸發 monitor 失敗 HTTP ${r.status}：token 可能冇 Actions 權限。請去 https://github.com/settings/personal-access-tokens 將 token 嘅 Actions 權限加做 Read and write（Repository access 只揀呢個 repo、Contents + Actions 都要 Read and write），或者開過新 token 貼返入頁面，再㩒「即刻檢查紙上單」。未觸發到 monitor，唔扮成功；申請已寫入 repo，排程 monitor 之後亦會處理。`);
+    e.code="actions-permission"; throw e;
+  }
+  throw new Error(`觸發 monitor 失敗 HTTP ${r.status}，未觸發到；可去 ${actionsLink(c)} 手動 Run paper-monitor workflow。申請已寫入 repo。`);
+}
+function paperReady(paper,triggeredAt,expect){
+  const lastAt=Date.parse(paper?.lastCheck?.time||"")||0;
+  if(expect?.kind==="cancel"){
+    const o=(paper.orders||[]).find(x=>x.id===expect.id);
+    return !o||o.status!=="pending"; // 取消/成交/拒絕都算 monitor 處理咗
+  }
+  if(expect?.kind==="close"){
+    const x=(paper.positions||[]).find(y=>y.id===expect.id);
+    return !x||x.status!=="open";
+  }
+  if(expect?.kind==="order"){
+    const o=(paper.orders||[]).find(x=>x.id===expect.id);
+    if(!o||o.status!=="pending") return true;
+    return lastAt>triggeredAt; // 已檢查但未到價，訂單繼續待成交
+  }
+  return lastAt>triggeredAt; // 手動檢查：lastCheck 更新先算
+}
+async function pollPaper(triggeredAt,expect,reason){
+  const deadline=triggeredAt+PAPER_TIMEOUT_MS;
+  let lastErr=null;
+  for(;;){
+    try{
+      const paper=await fetchRepoJson("data/paper.json");
+      if(paperReady(paper,triggeredAt,expect)){
+        paperData=paper; renderPaper();
+        return paper;
+      }
+    }catch(e){ lastErr=e; }
+    const remain=deadline-Date.now();
+    if(remain<=0) break;
+    showPaperMsg(`monitor 執行中…（${reason}）GitHub Actions 運行緊，已等約 ${Math.round((Date.now()-triggeredAt)/1000)} 秒，唔好重複㩒；完成後頁面自動更新。`);
+    await new Promise(res=>setTimeout(res,Math.min(PAPER_POLL_MS,remain)));
+  }
+  const c=ghCfg();
+  throw new Error(`monitor 超時：等咗 ${Math.round(PAPER_TIMEOUT_MS/1000)} 秒未見 paper.json 更新，workflow 可能仲跑緊、失敗咗，或者今次檢查無實質變化冇寫檔${lastErr?"（最後錯誤："+lastErr.message+"）":""}。去 ${actionsLink(c)} 睇 paper-monitor run 狀態，或者稍後㩒「即刻檢查紙上單」再試。申請已寫入 repo，唔扮已執行。`);
+}
+// monitor 請求排隊：連續落單／取消逐個觸發，後面嘅申請唔會被前面嗰次漏咗；
+// 輪詢期間唔 disable 落單／取消／平倉掣（之前刪除掣被抓取 disable 嘅教訓）。
+let paperMonitorChain=Promise.resolve();
+function queuePaperMonitor(expect,reason){
+  const run=async()=>{
+    paperMonitorBusy=true; refreshPaperMode();
+    try{
+      showPaperMsg(`monitor 執行中…（${reason}）觸發緊 GitHub Actions…`);
+      const triggeredAt=await dispatchPaperMonitor();
+      const paper=await pollPaper(triggeredAt,expect,reason);
+      const lc=paper.lastCheck;
+      showPaperMsg(`monitor 檢查完成（${reason}）${lc?"："+lc.status+"；"+lc.detail:""}。`);
+      return paper;
+    }catch(e){
+      showPaperMsg(e.message,true);
+      return null;
+    }finally{ paperMonitorBusy=false; refreshPaperMode(); }
+  };
+  paperMonitorChain=paperMonitorChain.then(run,run);
+  return paperMonitorChain;
+}
+async function paperCancel(id){
+  if(!confirm("申請取消呢張紙上訂單？寫入後會自動觸發 monitor 即刻檢查取消（約 1–3 分鐘；如果已經到價成交就取消唔到）。"))return;
+  try{ paperData=await paperApiUpdate(p=>{const o=p.orders.find(x=>x.id===id&&x.status==="pending");
+    if(!o)return{err:"訂單已經唔係待成交狀態"}; o.cancelRequested=true;},"paper: 申請取消訂單");
+    renderPaper(); showPaperMsg("已寫入取消申請，自動觸發 monitor 即刻檢查取消中…");
+    queuePaperMonitor({kind:"cancel",id},"取消訂單後即刻檢查");
+  }catch(e){ showPaperMsg(e.message,true); }
+}
+async function paperClose(id){
+  if(!confirm("申請平倉？寫入後會自動觸發 monitor 即刻檢查（交易時段內用檢查嗰刻實際報價平倉，休市唔執行）。"))return;
+  try{ paperData=await paperApiUpdate(p=>{const x=p.positions.find(y=>y.id===id&&y.status==="open");
+    if(!x)return{err:"持倉已經唔存在/已平倉"}; x.closeRequested=true;},"paper: 申請平倉");
+    renderPaper(); showPaperMsg("已寫入平倉申請，自動觸發 monitor 即刻檢查中…");
+    queuePaperMonitor({kind:"close",id},"平倉申請後即刻檢查");
+  }catch(e){ showPaperMsg(e.message,true); }
+}
+$("pSubmit").onclick=async()=>{
+  const market=$("pMarket").value, side=$("pSide").value, type=$("pType").value;
+  const n=normalizeCode($("pCode").value,market);
+  const lots=Number($("pLots").value), perLot=Number($("pPerLot").value);
+  const limit=type==="limit"?Number($("pLimit").value):null;
+  const tp=$("pTp").value===""?null:Number($("pTp").value);
+  const sl=$("pSl").value===""?null:Number($("pSl").value);
+  const err=n.err||(!(lots>0&&Number.isInteger(lots))?"手數要係正整數":null)
+    ||(!(perLot>0&&Number.isInteger(perLot))?"每手股數要係正整數":null)
+    ||(type==="limit"&&!(limit>0)?"限價單要填大過 0 嘅限價":null)
+    ||validateTpSl(side,limit,tp,sl);
+  if(err){ $("pMsg").innerHTML='<span class="err">'+esc(err)+"</span>"; return; }
+  const shares=lots*perLot;
+  if(!confirm(`紙上單（虛擬資金）：${market==="US"?"美股":"港股"} ${n.code} ${side} ${shares} 股（${lots} 手×${perLot}），${type==="market"?"市價（下次檢查執行）":"限價 "+limit}${tp!=null?"，TP "+tp:""}${sl!=null?"，SL "+sl:""}。寫入 repo？`))return;
+  $("pSubmit").disabled=true;
+  try{
+    const orderId="o-"+Date.now().toString(36);
+    paperData=await paperApiUpdate(p=>{ p.orders.push({id:orderId,createdAt:new Date().toISOString(),
+      market,code:n.code,side,orderType:type,limitPrice:limit,lots,sharesPerLot:perLot,shares,tp,sl,status:"pending"}); },
+      `paper: 落單 ${market} ${n.code} ${side}`);
+    renderPaper();
+    showPaperMsg((n.note?n.note+"。":"")+"已寫入 repo，自動觸發 monitor 即刻檢查（交易時段內到價先成交，休市唔執行）…");
+    queuePaperMonitor({kind:"order",id:orderId},`落單 ${n.code} 後即刻檢查`);
+  }catch(e){ $("pMsg").innerHTML='<span class="err">'+esc(e.message)+"</span>"; }
+  refreshPaperMode();
+};
+$("paperCheckNow").onclick=()=>{ queuePaperMonitor(null,"手動即刻檢查紙上單"); };
+// 預填 owner/repo（GitHub Pages 網址推斷，用戶可改）
+(function(){ const c=ghCfg();
+  let owner=c.owner,repo=c.repo;
+  if(!owner&&location.hostname.endsWith(".github.io")) owner=location.hostname.split(".")[0];
+  if(!repo&&location.hostname.endsWith(".github.io")) repo=location.pathname.split("/").filter(Boolean)[0]||"";
+  $("ghOwner").value=owner; $("ghRepo").value=repo; $("ghBranch").value=c.branch;
+  $("ghToken").value=c.token?"••••••••（已儲存，唔顯示）":"";
+  refreshPaperMode();
+})();
+$("ghSave").onclick=()=>{
+  localStorage.setItem("paper_gh_owner",$("ghOwner").value.trim());
+  localStorage.setItem("paper_gh_repo",$("ghRepo").value.trim());
+  localStorage.setItem("paper_gh_branch",$("ghBranch").value.trim()||"main");
+  const t=$("ghToken").value.trim();
+  if(t&&!t.startsWith("•")) localStorage.setItem("paper_gh_token",t);
+  $("ghToken").value=localStorage.getItem("paper_gh_token")?"••••••••（已儲存，唔顯示）":"";
+  $("pMsg").textContent=refreshPaperMode()?"設定已儲存喺本機瀏覽器，而家可以落紙上單。":"設定未齊（要 owner、repo 同 token），仍然唯讀。";
+};
+$("ghClear").onclick=()=>{ for(const k of["paper_gh_owner","paper_gh_repo","paper_gh_branch","paper_gh_token"])localStorage.removeItem(k);
+  $("ghToken").value=""; refreshPaperMode(); $("pMsg").textContent="已清除本機設定同 token，返去唯讀模式。"; };
+
+load();
+loadPaper();
+</script>
+</body>
+</html>
