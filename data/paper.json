@@ -78,6 +78,21 @@
    "status": "filled",
    "filledAt": "2026-12-21T06:24:47.307Z",
    "fillPrice": 348.6
+  },
+  {
+   "id": "o-mxww7o10",
+   "createdAt": "2026-12-21T06:27:30.694Z",
+   "market": "HK",
+   "code": "0700",
+   "side": "BUY",
+   "orderType": "market",
+   "limitPrice": null,
+   "lots": 1,
+   "sharesPerLot": 100,
+   "shares": 100,
+   "tp": 352,
+   "sl": 340,
+   "status": "pending"
   }
  ],
  "positions": [
