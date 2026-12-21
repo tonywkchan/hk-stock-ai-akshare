@@ -166,8 +166,8 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 
 <section class="tab" id="tab-ai">
 <h2>AI 選股</h2>
-<div class="warn">流程：① 每日喺港股全市場篩一批候選放入候選池 → ② 你揀加入觀察清單 → ③ 系統喺觀察清單入面排名搵可能交易嘅股。呢個係動量＋流動性篩選，升幅大嘅股追入風險高，唔係投資建議；先紙上試，唔好直接真錢跟。</div>
-<h3>第一步：每日候選池（港股頭 20）</h3>
+<div class="warn">流程：① 每日喺港股／美股全市場各篩一批候選放入候選池（美股東財源延遲約15分鐘） → ② 你揀加入觀察清單 → ③ 系統喺觀察清單入面排名搵可能交易嘅股。呢個係動量＋流動性篩選，升幅大嘅股追入風險高，唔係投資建議；先紙上試，唔好直接真錢跟。</div>
+<h3>第一步：每日候選池（港股頭 20＋美股頭 20）</h3>
 <div id="candBody"><div class="card dim">載入緊 data/candidates.json…</div></div>
 <h3>第二步：觀察清單可能交易排名</h3>
 <div id="tradeRankBody"><div class="card dim">載入中…</div></div>
@@ -696,36 +696,46 @@ function renderAi(){
   const cb=$("candBody"),rb=$("tradeRankBody");if(!cb||!rb)return;
   const inWatch=new Set(effectiveWatch().map(w=>w.market+":"+w.code));
   const pendingSet=new Set(PENDING.added.map(x=>x.market+":"+x.code));
-  if(!CANDS||!Array.isArray(CANDS.candidates)){
+  const pools=[["hk","港股池","HK","HK$"],["us","美股池","US","US$"]];
+  const poolOf=(key)=>CANDS?.[key]??(key==="hk"&&CANDS&&Array.isArray(CANDS.candidates)?CANDS:null);
+  if(!CANDS||(!poolOf("hk")&&!poolOf("us"))){
     cb.innerHTML='<div class="card dim">未有候選池數據（data/candidates.json 未生成）。下次抓取（07:10／16:00／21:00 或即刻抓取）會自動生成，唔扮有。</div>';
   }else{
     const todayHkt=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-    const stale=CANDS.date&&CANDS.date!==todayHkt;
-    const rows=CANDS.candidates.map((c,i)=>{
-      const key="HK:"+c.code,already=inWatch.has(key)||pendingSet.has(key);
-      return `<tr><td>${i+1}</td><td><b>${esc(c.code)}</b> ${esc(c.name)}</td><td>HK$${fmt(c.price)}</td>
-      <td class="${cls(c.changePct)}">${signPct(c.changePct)}</td><td>HK$${fmt(c.amount/1e8)}億</td>
-      <td><b>${fmt(c.score,1)}</b><br><span class="dim">流動${c.scoreParts?.liquidity}・動能${c.scoreParts?.momentum}・位置${c.scoreParts?.position}・風險${c.scoreParts?.risk}</span></td>
-      <td class="dim">${esc((c.reasons||[]).join("；"))}</td>
-      <td>${already?'<span class="badge">已喺清單</span>':`<button class="ghost" data-cand-add="${esc(c.code)}" data-cand-name="${esc(c.name)}">加入觀察清單</button>`}</td></tr>`;}).join("");
-    cb.innerHTML=`<div class="card">
-      <div>${stale?`<span class="err">⚠ 候選池日期 ${esc(CANDS.date)}，唔係今日（${todayHkt}），已過期，唔好當今日數據。</span><br>`:""}
-      池日期 ${esc(CANDS.date??"資料不足")}｜生成 ${CANDS.generatedAt?esc(new Date(CANDS.generatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}))+" HKT":"資料不足"}｜來源 ${esc(CANDS.source??"資料不足")}｜掃 ${CANDS.scanned??"資料不足"} 隻、合資格 ${CANDS.qualified??"資料不足"} 隻
-      ${CANDS.fetchErrors?.length?`<br><span class="dim">${esc(CANDS.fetchErrors.join("；"))}</span>`:""}
-      ${CANDS.lastError?`<br><span class="err">最近一次更新失敗（${esc(CANDS.lastAttemptAt??"")}）：${esc(CANDS.lastError)}。上面係保留嘅舊池，唔係新數據。</span>`:""}
-      <br><span class="dim">規則 ${esc(CANDS.rulesVersion??"")}：${esc(CANDS.rules??"")}</span></div>
-      <p><label>一鍵加入頭 <select id="candTopN"><option>3</option><option selected>5</option><option>10</option></select> 隻（未喺清單嘅）</label>
-      <button id="candAddTop">加入觀察清單</button> <span class="dim" id="candMsg"></span></p>
-      <div class="tblwrap"><table><tr><th>#</th><th>代號／名稱</th><th>價</th><th>漲跌</th><th>成交額</th><th>綜合分</th><th>理由</th><th></th></tr>${rows||'<tr><td colspan="8">無候選（篩選後無合資格股票，唔湊數）</td></tr>'}</table></div></div>`;
-    cb.querySelectorAll("[data-cand-add]").forEach(b=>b.onclick=()=>addCandidatesToWatch([{code:b.dataset.candAdd,name:b.dataset.candName}]));
-    const topBtn=$("candAddTop");
-    if(topBtn)topBtn.onclick=()=>{
-      const n=Number($("candTopN").value||5);
-      const list=CANDS.candidates.filter(c=>!inWatch.has("HK:"+c.code)&&!pendingSet.has("HK:"+c.code)).slice(0,n)
-        .map(c=>({code:c.code,name:c.name}));
-      if(!list.length){$("candMsg").textContent="頭 "+n+" 隻已經全部喺觀察清單，唔重複加。";return;}
-      addCandidatesToWatch(list);
-    };
+    cb.innerHTML=pools.map(([key,label,market,cur])=>{
+      const pool=poolOf(key);
+      if(!pool||!Array.isArray(pool.candidates))
+        return `<div class="card"><b>${label}</b><div class="dim">未有${label}數據（下次抓取生成，唔扮有）。</div></div>`;
+      const stale=pool.date&&pool.date!==todayHkt;
+      const rows=pool.candidates.map((c,i)=>{
+        const already=inWatch.has(market+":"+c.code)||pendingSet.has(market+":"+c.code);
+        return `<tr><td>${i+1}</td><td><b>${esc(c.code)}</b> ${esc(c.name)}</td><td>${cur}${fmt(c.price)}</td>
+        <td class="${cls(c.changePct)}">${signPct(c.changePct)}</td><td>${cur}${fmt(c.amount/1e8)}億</td>
+        <td><b>${fmt(c.score,1)}</b><br><span class="dim">流動${c.scoreParts?.liquidity}・動能${c.scoreParts?.momentum}・位置${c.scoreParts?.position}・風險${c.scoreParts?.risk}</span></td>
+        <td class="dim">${esc((c.reasons||[]).join("；"))}</td>
+        <td>${already?'<span class="badge">已喺清單</span>':`<button class="ghost" data-cand-add="${esc(c.code)}" data-cand-name="${esc(c.name)}" data-cand-market="${market}">加入觀察清單</button>`}</td></tr>`;}).join("");
+      return `<div class="card">
+        <b>${label}（頭 ${pool.candidates.length}）</b>${market==="US"?' <span class="dim">東財美股源延遲約15分鐘；新浪後備源延遲未明示，來源見下。</span>':""}
+        <div>${stale?`<span class="err">⚠ 候選池日期 ${esc(pool.date)}，唔係今日（${todayHkt}），已過期，唔好當今日數據。</span><br>`:""}
+        池日期 ${esc(pool.date??"資料不足")}｜生成 ${pool.generatedAt?esc(new Date(pool.generatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}))+" HKT":"資料不足"}｜來源 ${esc(pool.source??"資料不足")}｜掃 ${pool.scanned??"資料不足"} 隻、合資格 ${pool.qualified??"資料不足"} 隻
+        ${pool.fetchErrors?.length?`<br><span class="dim">${esc(pool.fetchErrors.join("；"))}</span>`:""}
+        ${pool.lastError?`<br><span class="err">最近一次更新失敗（${esc(pool.lastAttemptAt??"")}）：${esc(pool.lastError)}。上面係保留嘅舊池，唔係新數據。</span>`:""}
+        <br><span class="dim">規則 ${esc(pool.rulesVersion??"")}：${esc(pool.rules??"")}</span></div>
+        <p><label>一鍵加入頭 <select id="candTopN-${key}"><option>3</option><option selected>5</option><option>10</option></select> 隻（未喺清單嘅）</label>
+        <button id="candAddTop-${key}">加入觀察清單</button> <span class="dim" id="candMsg-${key}"></span></p>
+        <div class="tblwrap"><table><tr><th>#</th><th>代號／名稱</th><th>價</th><th>漲跌</th><th>成交額</th><th>綜合分</th><th>理由</th><th></th></tr>${rows||'<tr><td colspan="8">無候選（篩選後無合資格股票，唔湊數）</td></tr>'}</table></div></div>`;
+    }).join("");
+    cb.querySelectorAll("[data-cand-add]").forEach(b=>b.onclick=()=>addCandidatesToWatch([{code:b.dataset.candAdd,name:b.dataset.candName,market:b.dataset.candMarket}]));
+    for(const [key,label,market] of pools){
+      const topBtn=$("candAddTop-"+key),pool=poolOf(key);
+      if(topBtn&&pool)topBtn.onclick=()=>{
+        const n=Number($("candTopN-"+key).value||5);
+        const list=pool.candidates.filter(c=>!inWatch.has(market+":"+c.code)&&!pendingSet.has(market+":"+c.code)).slice(0,n)
+          .map(c=>({code:c.code,name:c.name,market}));
+        if(!list.length){$("candMsg-"+key).textContent="頭 "+n+" 隻已經全部喺觀察清單，唔重複加。";return;}
+        addCandidatesToWatch(list);
+      };
+    }
   }
   const rank=tradeRanking();
   const auto=paperData?.autoTrade||{};
@@ -761,17 +771,18 @@ async function addCandidatesToWatch(list){
       const added=[];
       await watchlistApiUpdate(wl=>{
         for(const x of list){
-          if(wl.stocks.some(s=>s.market==="HK"&&s.code===x.code))continue;
-          wl.stocks.push({code:x.code,market:"HK",name:x.name});added.push(x);
+          const mk=x.market==="US"?"US":"HK";
+          if(wl.stocks.some(s=>s.market===mk&&s.code===x.code))continue;
+          wl.stocks.push({code:x.code,market:mk,name:x.name});added.push({...x,market:mk});
         }
         if(!added.length)return{err:"所選候選已經全部喺觀察清單，唔重複加"};
       },`watchlist: AI選股加入 ${list.map(x=>x.code).join(",")}`);
       PENDING=loadPending();
       for(const x of added){
-        PENDING.deleted=PENDING.deleted.filter(d=>!(d.market==="HK"&&d.code===x.code));
-        const inDash=(DASH?.watchlist||[]).some(w=>w.market==="HK"&&w.code===x.code);
-        if(!inDash&&!PENDING.added.some(p=>p.market==="HK"&&p.code===x.code))
-          PENDING.added.push({market:"HK",code:x.code,name:x.name,at:new Date().toISOString()});
+        PENDING.deleted=PENDING.deleted.filter(d=>!(d.market===x.market&&d.code===x.code));
+        const inDash=(DASH?.watchlist||[]).some(w=>w.market===x.market&&w.code===x.code);
+        if(!inDash&&!PENDING.added.some(p=>p.market===x.market&&p.code===x.code))
+          PENDING.added.push({market:x.market,code:x.code,name:x.name,at:new Date().toISOString()});
       }
       savePending(PENDING);
       if(DASH)renderAll();
@@ -1122,7 +1133,7 @@ function refreshWatchMode(){
     b.title=hasToken?"刪除呢隻觀察股票":"未設定 token：㩒落去睇點設定";});
   document.querySelectorAll("[data-cand-add]").forEach(b=>{b.disabled=watchBusy;
     b.title=hasToken?"加入觀察清單":"未設定 token：㩒落去睇點設定";});
-  const cat=$("candAddTop"); if(cat)cat.disabled=!okWrite;
+  for(const k of ["hk","us"]){const cat=$("candAddTop-"+k); if(cat)cat.disabled=!okWrite;}
   const at=$("autoToggle"); if(at)at.title=hasToken?"":"未設定 token：㩒落去睇點設定";
   const rt=$("repoTarget");
   if(rt)rt.textContent=`寫入目標 repo：${c.owner||"?"}／${c.repo||"?"}${SITE.fromUrl?"（跟網址自動判斷，唔會寫去其他 repo）":""}`;

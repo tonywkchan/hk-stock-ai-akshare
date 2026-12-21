@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-# AI 選股每日候選池：港股全市場實時列表篩選排名。
-# 主源 AKShare 東方財富 stock_hk_spot_em；限流/失敗轉新浪等效列表接口
-# （vip.stock.finance.sina.com.cn Market_Center.getHKStockData，按成交額分頁）。
-# 兩邊都失敗：exit 1 + stderr 明示，fetch.mjs 保留舊池唔扮新數據。
-# stdout 出 candidates.json 內容：{date, generatedAt, source, rulesVersion, rules, scanned, candidates[20]}
+# AI 選股每日候選池：港股池 + 美股池全市場列表篩選排名，分開存。
+# 港股主源 AKShare 東方財富 stock_hk_spot_em，限流/失敗轉新浪港股列表；
+# 美股主源 AKShare 東方財富 stock_us_spot_em（東財美股延遲約15分鐘），
+# 限流/失敗轉新浪美股列表（US_CategoryService.getList，按市值分頁，成交額=價×量估算）。
+# 個別池兩邊都失敗：該池 candidates 空 + fetchErrors 明示，fetch.mjs 保留該池舊數據唔扮新。
+# stdout 出 candidates.json：頂層保留港股欄位（向後兼容），另加 hk / us 兩區。
 # 篩選規則（公開，rulesVersion=v1）：
-#   成交額 >= HK$5,000萬、股價 >= HK$1、成交量 > 0、最新價 > 0（排除停牌/零成交）
+#   港股 成交額 >= HK$5,000萬、股價 >= HK$1；美股 成交額 >= US$5,000萬、股價 >= US$5；
+#   成交量 > 0、最新價 > 0（排除停牌/零成交）；美股排除代號含 ./ 同股價>US$10,000。
 # 綜合分 100 = 流動性30（log成交額）+ 動能30（漲跌幅，-5%→0分、+10%→滿分）
 #              + 強勢位置20（現價喺今日波幅位置）+ 波幅風險20（今日波幅越大扣越多）
 # 呢個係動量篩選，唔係投資建議；升幅大嘅股追入風險高，頁面有明示。
-import sys, json, math, urllib.request, urllib.parse
+import sys, json, math, re, urllib.request, urllib.parse
 from datetime import datetime, timezone, timedelta
 
 HKT = timezone(timedelta(hours=8))
 RULES_VERSION = "v1"
-MIN_AMOUNT = 50_000_000   # 成交額門檻 HK$
-MIN_PRICE = 1.0           # 股價門檻 HK$
+MIN_AMOUNT = 50_000_000   # 港股成交額門檻 HK$
+MIN_PRICE = 1.0           # 港股股價門檻 HK$
+US_MIN_AMOUNT = 50_000_000  # 美股成交額門檻 US$
+US_MIN_PRICE = 5.0          # 美股股價門檻 US$（避 penny stock）
+US_MAX_PRICE = 10_000.0
 TOP_N = 20
 
 def fnum(v):
@@ -25,11 +30,11 @@ def fnum(v):
     except Exception:
         return None
 
-def score_row(r):
+def score_row(r, currency="HK$", min_amount=MIN_AMOUNT, min_price=MIN_PRICE):
     """r: 統一欄位 dict。回 (score, reasons) 或 None（唔合資格）。"""
     price, amount, vol, chg = r["price"], r["amount"], r["volume"], r["changePct"]
-    if price is None or price < MIN_PRICE: return None
-    if amount is None or amount < MIN_AMOUNT: return None
+    if price is None or price < min_price: return None
+    if amount is None or amount < min_amount: return None
     if not vol or vol <= 0: return None
     if chg is None: return None
     # 流動性 30：成交額 5千萬→約13分，10億→約24分，100億→30分（log 尺度）
@@ -52,7 +57,7 @@ def score_row(r):
         risk_score = max(0.0, min(20.0, (15.0 - rng) / 13.0 * 20.0))
     total = round(liq + mom + pos_score + risk_score, 1)
     reasons = []
-    reasons.append(f"成交額 HK${amount/1e8:.2f}億" + ("（流動性高）" if amount >= 5e8 else ""))
+    reasons.append(f"成交額 {currency}{amount/1e8:.2f}億" + ("（流動性高）" if amount >= 5e8 else ""))
     if chg >= 5: reasons.append(f"今日升 {chg:.1f}%（動量強，追入風險高）")
     elif chg >= 1: reasons.append(f"今日升 {chg:.1f}%")
     elif chg <= -3: reasons.append(f"今日跌 {abs(chg):.1f}%（弱勢，靠流動性入池）")
@@ -122,37 +127,108 @@ def from_sina():
     if not rows: raise ValueError("新浪港股列表無數據")
     return rows, "新浪港股列表（東財限流後備，AKShare spot 同源）"
 
-def main():
+def us_from_eastmoney():
+    import akshare as ak
+    df = ak.stock_us_spot_em()
+    cols = {str(c): c for c in df.columns}
+    def pick(row, *names):
+        for n in names:
+            if n in cols: return row[cols[n]]
+        return None
+    rows = []
+    for _, row in df.iterrows():
+        raw = str(pick(row, "代码", "代碼", "symbol") or "").strip()
+        code = raw.split(".")[-1] if raw[:1].isdigit() and "." in raw else raw
+        rows.append({
+            "code": code.upper(),
+            "name": str(pick(row, "名称", "名稱", "name") or ""),
+            "price": fnum(pick(row, "最新价", "最新價")),
+            "changePct": fnum(pick(row, "涨跌幅", "漲跌幅")),
+            "volume": fnum(pick(row, "成交量")),
+            "amount": fnum(pick(row, "成交额", "成交額")),
+            "high": fnum(pick(row, "最高")), "low": fnum(pick(row, "最低")),
+            "prevClose": fnum(pick(row, "昨收")),
+            "turnover": fnum(pick(row, "换手率", "換手率")),
+            "tickTime": None,
+        })
+    if not rows: raise ValueError("東財美股列表無數據")
+    return rows, "AKShare 東方財富 stock_us_spot_em（美股延遲約15分鐘）"
+
+def us_from_sina():
+    rows = []
+    # 按市值降序分頁（每頁20），掃頭15頁（300隻大市值）足夠篩流動性候選
+    for page in range(1, 16):
+        url = ("https://stock.finance.sina.com.cn/usstock/api/jsonp.php/var%20t=/"
+               f"US_CategoryService.getList?page={page}&num=60&sort=amount&asc=0&market=&id=")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0",
+                                                    "Referer": "https://finance.sina.com.cn"})
+        text = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
+        m = re.search(r"var t=\((.*)\)", text, re.S)
+        if not m: break
+        data = json.loads(m.group(1)).get("data") or []
+        if not data: break
+        for d in data:
+            price, vol = fnum(d.get("price")), fnum(d.get("volume"))
+            rows.append({
+                "code": str(d.get("symbol") or "").strip().upper(),
+                "name": d.get("cname") or d.get("name") or "",
+                "price": price, "changePct": fnum(d.get("chg")),
+                "volume": vol,
+                "amount": (price * vol) if (price and vol) else None,
+                "high": fnum(d.get("high")), "low": fnum(d.get("low")),
+                "prevClose": fnum(d.get("preclose")), "turnover": None,
+                "tickTime": None,
+            })
+    if not rows: raise ValueError("新浪美股列表無數據")
+    return rows, "新浪美股列表（東財限流後備，成交額=價×量估算，延遲未明示）"
+
+def build_pool(market, primary, fallback, currency, min_amount, min_price, rules):
     errors = []
     try:
-        rows, source = from_eastmoney()
+        rows, source = primary()
     except Exception as e:
         errors.append(f"東方財富失敗（{type(e).__name__}: {str(e)[:100]}）")
         try:
-            rows, source = from_sina()
+            rows, source = fallback()
         except Exception as e2:
-            print(f"候選池抓取失敗：{errors[0]}；新浪後備亦失敗（{type(e2).__name__}: {str(e2)[:100]}）", file=sys.stderr)
-            sys.exit(1)
+            errors.append(f"新浪後備亦失敗（{type(e2).__name__}: {str(e2)[:100]}）")
+            now = datetime.now(HKT)
+            return {"date": None, "generatedAt": None, "source": None,
+                    "rulesVersion": RULES_VERSION, "rules": rules,
+                    "scanned": 0, "qualified": 0, "fetchErrors": errors, "candidates": []}
     scored = []
     for r in rows:
-        if not r["code"] or not str(r["code"]).isdigit(): continue
-        s = score_row(r)
+        code = str(r["code"] or "")
+        if market == "HK":
+            if not code.isdigit(): continue
+        else:
+            if not re.fullmatch(r"[A-Z][A-Z0-9-]{0,9}", code): continue
+            if r["price"] is not None and r["price"] > US_MAX_PRICE: continue
+        s = score_row(r, currency, min_amount, min_price)
         if s is None: continue
         total, reasons, parts = s
-        scored.append({**r, "market": "HK", "score": total, "scoreParts": parts, "reasons": reasons})
+        scored.append({**r, "market": market, "score": total, "scoreParts": parts, "reasons": reasons})
     scored.sort(key=lambda x: -x["score"])
     now = datetime.now(HKT)
-    out = {
+    return {
         "date": now.strftime("%Y-%m-%d"),
         "generatedAt": now.isoformat(),
         "source": source,
         "rulesVersion": RULES_VERSION,
-        "rules": f"成交額≥HK${MIN_AMOUNT/1e7:.0f}千萬、股價≥HK${MIN_PRICE:g}、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
+        "rules": rules,
         "scanned": len(rows),
         "qualified": len(scored),
         "fetchErrors": errors,
         "candidates": scored[:TOP_N],
     }
+
+def main():
+    hk = build_pool("HK", from_eastmoney, from_sina, "HK$", MIN_AMOUNT, MIN_PRICE,
+        f"成交額≥HK${MIN_AMOUNT/1e7:.0f}千萬、股價≥HK${MIN_PRICE:g}、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。")
+    us = build_pool("US", us_from_eastmoney, us_from_sina, "US$", US_MIN_AMOUNT, US_MIN_PRICE,
+        f"成交額≥US${US_MIN_AMOUNT/1e7:.0f}千萬、股價 US${US_MIN_PRICE:g}–{US_MAX_PRICE:g}、成交量>0（排除停牌/零成交/代號含./）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。東財美股延遲約15分鐘。動量篩選，唔係投資建議。")
+    # 頂層保留港股欄位向後兼容舊頁面；新頁面讀 hk / us 兩區
+    out = {**hk, "hk": hk, "us": us}
     json.dump(out, sys.stdout, ensure_ascii=False)
 
 if __name__ == "__main__":

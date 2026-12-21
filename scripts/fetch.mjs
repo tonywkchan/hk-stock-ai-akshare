@@ -131,24 +131,49 @@ function runPythonScript(script, input) {
 function fetchAkshare(watch) {
   return runPythonScript("fetch_akshare.py", JSON.stringify({ watch }));
 }
-// AI 選股每日候選池：東財港股列表篩選（限流轉新浪等效源，script 內處理）。
-// 兩邊都失敗就保留舊池並寫明 lastError，唔扮新數據、唔洗走舊候選。
+// AI 選股每日候選池：港股池 + 美股池（東財列表篩選，限流轉新浪等效源，script 內處理）。
+// 每池獨立空池保護：開市前成交額可能係 0／未更新，合資格跌到近乎 0 嘅「成功但空池」
+// 唔可以洗走舊好池；該池合資格 <20 或候選 <20 就保留該池舊數據 + lastError 明示，
+// 另一池正常照更新。兩池都唔得先保留成份舊檔。
+function poolOk(pool) {
+  return pool && Array.isArray(pool.candidates) && pool.candidates.length >= 20 && pool.qualified >= 20;
+}
 function updateCandidates() {
   const candPath = join(ROOT, "data", "candidates.json");
+  const old = readJson(candPath, null);
+  const oldPool = (key) => old?.[key] ?? (key === "hk" && old && Array.isArray(old.candidates) ? old : null);
   try {
     const out = runPythonScript("fetch_candidates.py", "");
-    writeFileSync(candPath, JSON.stringify(out, null, 1));
-    console.log(`候選池更新：${out.date} 掃 ${out.scanned} 隻、合資格 ${out.qualified} 隻、頭 ${out.candidates.length} 隻（${out.source}）`);
-    return out;
+    const merged = {};
+    for (const key of ["hk", "us"]) {
+      const fresh = out[key] ?? (key === "hk" ? out : null);
+      if (poolOk(fresh)) {
+        merged[key] = fresh;
+        console.log(`候選池[${key}]更新：${fresh.date} 掃 ${fresh.scanned} 隻、合資格 ${fresh.qualified} 隻、頭 ${fresh.candidates.length} 隻（${fresh.source}）`);
+      } else {
+        const kept = oldPool(key);
+        const msg = `候選池[${key}]合資格只有 ${fresh?.qualified ?? 0} 隻（可能開市前成交額未更新或抓取失敗），保留舊池唔覆寫` +
+          (fresh?.fetchErrors?.length ? `；${fresh.fetchErrors.join("；")}` : "");
+        merged[key] = kept && Array.isArray(kept.candidates) && kept.candidates.length
+          ? { ...kept, lastError: msg, lastAttemptAt: new Date().toISOString() }
+          : { date: null, generatedAt: null, source: null, rulesVersion: "v1", scanned: 0, qualified: 0, candidates: [], fetchErrors: fresh?.fetchErrors ?? [], lastError: msg, lastAttemptAt: new Date().toISOString() };
+        console.error(`候選池[${key}]保留舊池（${merged[key].date ?? "未有舊池"}）：${msg}`);
+      }
+    }
+    // 頂層保留港股欄位向後兼容
+    const final = { ...merged.hk, hk: merged.hk, us: merged.us };
+    writeFileSync(candPath, JSON.stringify(final, null, 1));
+    return final;
   } catch (e) {
-    const old = readJson(candPath, null);
     const msg = e instanceof Error ? e.message : "候選池抓取失敗";
-    const kept = old && Array.isArray(old.candidates)
-      ? { ...old, lastError: msg, lastAttemptAt: new Date().toISOString() }
-      : { date: null, generatedAt: null, source: null, rulesVersion: "v1", scanned: 0, qualified: 0, candidates: [], lastError: msg, lastAttemptAt: new Date().toISOString() };
-    writeFileSync(candPath, JSON.stringify(kept, null, 1));
-    console.error(`候選池更新失敗，保留舊池（${kept.date ?? "未有舊池"}）：${msg}`);
-    return kept;
+    const keptHk = oldPool("hk"), keptUs = oldPool("us");
+    const empty = { date: null, generatedAt: null, source: null, rulesVersion: "v1", scanned: 0, qualified: 0, candidates: [] };
+    const hk = keptHk && Array.isArray(keptHk.candidates) ? { ...keptHk, lastError: msg, lastAttemptAt: new Date().toISOString() } : { ...empty, lastError: msg, lastAttemptAt: new Date().toISOString() };
+    const us = keptUs && Array.isArray(keptUs.candidates) ? { ...keptUs, lastError: msg, lastAttemptAt: new Date().toISOString() } : { ...empty, lastError: msg, lastAttemptAt: new Date().toISOString() };
+    const final = { ...hk, hk, us };
+    writeFileSync(candPath, JSON.stringify(final, null, 1));
+    console.error(`候選池更新失敗，保留舊池（hk ${hk.date ?? "未有"}／us ${us.date ?? "未有"}）：${msg}`);
+    return final;
   }
 }
 async function main() {
