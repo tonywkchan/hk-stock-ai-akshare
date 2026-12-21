@@ -163,7 +163,7 @@ async function main() {
       }
     }
     for (const pr of predictions) {
-      if (pr.code !== w.code || pr.actualClose != null) continue;
+      if (pr.code !== w.code || pr.market !== w.market || pr.actualClose != null) continue;
       const bar = snap.bars.find(b => b.d >= pr.targetDate);
       if (!bar || bar.d < pr.targetDate) continue;
       if (bar.d === last.d && today < pr.targetDate) continue;
@@ -193,7 +193,9 @@ async function main() {
   const old = readJson(dashPath, {});
   const slots = { ...(old.slots ?? {}), [slot]: { status: errors.length && Object.keys(snaps).length === 0 ? "更新失敗" : "已更新", detail, updatedAt: new Date().toISOString() } };
   // 抓取失敗嘅股票保留舊快照並標明，唔用假 0
-  const mergedSnaps = { ...(old.snapshots ?? {}), ...snaps };
+  // 只保留指數+目前 watchlist 快照：已刪除股票舊快照唔再留喺 dashboard（預測歷史紀錄照保留喺 predictions.json）
+  const mergedSnaps = {};
+  for (const sym of symbols) { const v = snaps[sym] ?? old.snapshots?.[sym]; if (v) mergedSnaps[sym] = v; }
 
   // 名稱自動補齊：watchlist 名稱空白或等於代號時，用 Yahoo meta 公司名（longName/shortName）
   // 補入 dashboard 嘅 watchlist；用戶自填名稱優先唔覆寫，watchlist.json 原檔唔改。

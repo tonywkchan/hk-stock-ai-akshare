@@ -139,6 +139,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <option value="yahoo">Yahoo Finance（延遲）</option>
 </select></label></div>
 <div class="dim" id="sourceMsg">目前數據源載入中…</div>
+<div id="repoTarget" style="font-weight:700;margin:4px 0"></div>
 <div id="sourceStatus" aria-live="polite"></div>
 <b>新增股票到觀察清單</b>
 <div class="dim" id="watchMode">未設定 token：加／刪唔到（唔扮加到）。Token 設定喺「紙上交易」分頁下方，共用同一個。</div>
@@ -266,6 +267,14 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 
 <script>
 const $=id=>document.getElementById(id);
+// 站點身份：GitHub Pages 同 domain（tonywkchan.github.io）下多個 repo 共用 localStorage，
+// 舊站存嘅 owner/repo 設定會污染新站（寫入去咗舊 repo、輪詢新數據永遠唔變）。
+// 所以 owner/repo 以網址 pathname 為準，儲存 key 按 repo 分隔，舊設定唔可以改寫入目標。
+const SITE=(()=>{const h=location.hostname||"",seg=(location.pathname||"/").split("/").filter(Boolean);
+  if(h.endsWith(".github.io")&&seg[0])return{owner:h.split(".")[0],repo:seg[0],fromUrl:true};
+  return{owner:"",repo:"",fromUrl:false};})();
+const SITE_NS=SITE.fromUrl?SITE.owner+"/"+SITE.repo:(location.pathname||"local");
+const siteKey=k=>k+":"+SITE_NS;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(n,d=2)=>n==null||isNaN(n)?"資料不足":Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const pctOf=s=>(s&&s.price!=null&&s.prevClose)?(s.price/s.prevClose-1)*100:null;
@@ -289,7 +298,7 @@ const SOURCE_LABELS={akshare:"AKShare（東方財富／新浪源，延遲未明�
 const sourceKey=()=>SOURCE_LABELS[DASH?.sourceKey]?DASH.sourceKey:"akshare";
 const sourceLabel=()=>DASH?.source||SOURCE_LABELS[sourceKey()];
 // ===== 待確認加／刪（寫入 watchlist.json 成功後即刻反映，待下次抓取確認）=====
-const PENDING_KEY="watch_pending_v1";
+const PENDING_KEY=siteKey("watch_pending_v2");
 const pKey=(market,code)=>market+":"+code;
 function loadPending(){
   try{const p=JSON.parse(localStorage.getItem(PENDING_KEY)||"{}");
@@ -312,6 +321,9 @@ function reconcilePending(){
   if(JSON.stringify(PENDING)!==before)savePending(PENDING);
 }
 function effectiveWatch(){return (DASH?.watchlist||[]).filter(w=>!isPendingDeleted(w.market,w.code));}
+// 預測顯示/統計只計目前觀察清單；已刪除股票歷史紀錄保留喺 predictions.json 唔刪、唔顯示、唔計入命中率
+function currentPreds(){const set=new Set(effectiveWatch().map(w=>w.market+":"+w.code));
+  return PREDS.filter(p=>set.has(p.market+":"+p.code));}
 function renderPendingNote(){
   const el=$("pendingNote");if(!el)return;
   const fmtAt=at=>at?new Date(at).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}):"";
@@ -329,7 +341,7 @@ function pendingCard(x){
   </div>`;
 }
 
-const DASH_PICK_KEY="dash_pick_v1";
+const DASH_PICK_KEY=siteKey("dash_pick_v2");
 let DASH_PICK="";try{DASH_PICK=localStorage.getItem(DASH_PICK_KEY)||"";}catch(e){}
 const dashKey=m=>m.w.market+":"+m.w.code;
 function dashNoDataHtml(label){
@@ -621,7 +633,7 @@ function renderTech(){
     <div class="tblwrap"><table><tr><th>策略／規則</th><th>累計回報</th><th>交易次數</th><th>勝率</th></tr>${rows}</table></div></div>`;
 }
 function renderScreen(){
-  const latest={};for(const p of PREDS){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
+  const latest={};for(const p of currentPreds()){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
   const groups=[
     ["跌破 MA20（看空警示）",METRICS.filter(m=>m.last&&m.ma[20]!=null&&m.last.c<m.ma[20])],
     ["站上 MA20 且 MA5>MA20",METRICS.filter(m=>m.last&&m.ma[20]!=null&&m.ma[5]!=null&&m.last.c>=m.ma[20]&&m.ma[5]>m.ma[20])],
@@ -639,7 +651,7 @@ function renderScreen(){
 function renderFocus(){
   const sorted=[...METRICS].filter(m=>m.pct!=null).sort((a,b)=>b.pct-a.pct);
   const alertRows=METRICS.flatMap(m=>m.alerts.map(a=>[m,a]));
-  const latest={};for(const p of PREDS){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
+  const latest={};for(const p of currentPreds()){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
   const dirs={"偏多":0,"盤整":0,"偏空":0};Object.values(latest).forEach(p=>{if(p.direction in dirs)dirs[p.direction]++;});
   $("focusBody").innerHTML=`
   <div class="grid2">
@@ -652,10 +664,10 @@ function renderFocus(){
   <div class="card dim"><b>資金面／公告：</b>南向逐股、沽空、披露易公告、官方現金流 NOT_AVAILABLE（免費來源未核實）。21:00 時段卡有狀態說明。</div>`;
 }
 function renderNext(){
-  const latest={};for(const p of PREDS.filter(p=>!isPendingDeleted(p.market,p.code))){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
+  const latest={};for(const p of currentPreds()){const k=p.market+p.code;if(!latest[k]||p.targetDate>latest[k].targetDate)latest[k]=p;}
   const order={"偏多":0,"盤整":1,"偏空":2},dirCls={"偏多":"up","盤整":"flat","偏空":"down"};
   const arr=Object.values(latest).sort((a,b)=>order[a.direction]-order[b.direction]);
-  const done=PREDS.filter(p=>p.actualClose!=null&&!isPendingDeleted(p.market,p.code));
+  const done=currentPreds().filter(p=>p.actualClose!=null);
   const lastTarget=done.length?done.map(p=>p.targetDate).sort().at(-1):null;
   const todayHits=lastTarget?done.filter(p=>p.targetDate===lastTarget&&p.dirHit):[];
   const card=p=>{const w=(DASH.watchlist||[]).find(x=>x.code===p.code&&x.market===p.market),cur=curOf(p.market);
@@ -665,7 +677,7 @@ function renderNext(){
     ${p.actualClose!=null?`實際收市 ${cur}${fmt(p.actualClose)}｜方向${p.dirHit?"命中":"未命中"}｜區間${p.rangeHit?"命中":"未命中"}`:"待評估（未到目標日收市，唔扮命中）"}</div></details>`;};
   $("nextBody").innerHTML=`
   <div class="card"><b>當日命中</b><div class="dim">${lastTarget?`最近已評估目標日 ${esc(lastTarget)}：方向命中 ${todayHits.length} 檔${todayHits.length?"（"+todayHits.map(p=>esc(p.code)).join("、")+"）":""}`:"樣本不足：未有已評估預測，唔用假命中率。預測記錄會喺 repo 累積。"}</div>
-  <div class="dim">規則：看空警示成立時保留偏空，不降盤整。㩒卡展開詳細。</div></div>
+  <div class="dim">規則：看空警示成立時保留偏空，不降盤整。只顯示目前觀察清單股票；已刪除股票歷史預測保留喺 predictions.json，唔顯示。㩒卡展開詳細。</div></div>
   ${["偏多","盤整","偏空"].map(d=>{const g=arr.filter(p=>p.direction===d);
     return `<h3 class="${dirCls[d]}">${d}（${g.length} 檔）</h3>${g.length?g.map(card).join(""):'<div class="card dim">無</div>'}`;}).join("")}`;
 }
@@ -691,12 +703,12 @@ function renderHeader(){
    <div class="stat"><div class="t">觀察清單（港股 ${hk}・美股 ${us}）</div><div class="v">${totalN} 檔</div><div class="s"><span class="up">漲 ${upN}</span>・<span class="down">跌 ${downN}</span></div></div>
    <div class="stat"><div class="t">警示</div><div class="v">${alertN} 則</div><div class="s">價量警示真計算（公式見觀察清單）</div></div>
    <div class="stat"><div class="t">清單平均漲跌</div><div class="v ${cls(avg)}">${signPct(avg)}</div><div class="s">漲跌 % 平均（金額分 HK$/US$，唔混合加總）</div></div>`;
-  const done=PREDS.filter(p=>p.actualClose!=null),pending=PREDS.length-done.length;
+  const curPreds=currentPreds(),done=curPreds.filter(p=>p.actualClose!=null),pending=curPreds.length-done.length;
   const rate=k=>done.length?(done.filter(p=>p[k]).length/done.length*100).toFixed(1)+"%":"樣本不足";
   const lastTarget=done.length?done.map(p=>p.targetDate).sort().at(-1):null;
   const todayN=lastTarget?done.filter(p=>p.targetDate===lastTarget&&p.dirHit).length:0;
   $("accuracy").innerHTML=`<div class="t">◎ 預測準確率 ${done.length?"":"<span class='tag'>樣本不足</span>"}</div>
-   <div class="sum">已評估 ${done.length} 檔・方向命中 ${rate("dirHit")}・區間命中 ${rate("rangeHit")}・當日命中 ${todayN} 檔・待評估 ${pending} 檔</div>
+   <div class="sum">已評估 ${done.length} 檔・方向命中 ${rate("dirHit")}・區間命中 ${rate("rangeHit")}・當日命中 ${todayN} 檔・待評估 ${pending} 檔（只計目前觀察清單 ${watch.length} 檔；已刪除股票歷史紀錄保留喺 predictions.json，唔計入）</div>
    <div class="minigrid">${METRICS.map(m=>`<div class="mini">${esc(codeName(m.w.code,m.w.name))}（${m.w.market==="US"?"美股":"港股"}）<br>${curOf(m.w.market)}${fmt(m.s?.price)} <span class="${cls(m.pct)}">${signPct(m.pct)}</span></div>`).join("")}${PENDING.added.map(x=>`<div class="mini">${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}）<br>待抓取，未有行情數據</div>`).join("")}</div>`;
   const slotDef=[
     ["morning","🕖 07:10 晨間評估","美股收市（美東 16:00＝香港清晨）＋三大指數＋美股觀察，更新港股／美股隔日預測。恒指期貨夜盤 NOT_AVAILABLE。"],
@@ -750,7 +762,19 @@ function validateTpSl(side,ref,tp,sl){
   return null;
 }
 let paperMonitorBusy=false;
-const ghCfg=()=>({owner:localStorage.getItem("paper_gh_owner")||"",repo:localStorage.getItem("paper_gh_repo")||"",branch:localStorage.getItem("paper_gh_branch")||"main",token:localStorage.getItem("paper_gh_token")||""});
+const GH_CFG_KEY=siteKey("gh_cfg_v2");
+function ghCfg(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem(GH_CFG_KEY)||"{}");}catch(e){}
+  let token=saved.token||"";
+  if(!token&&!saved.cleared){
+    // 舊版共用 key：只遷移 token 本身（唔遷移 owner/repo，避免舊站 repo 污染新站寫入目標）
+    token=localStorage.getItem("paper_gh_token")||"";
+    if(token){try{localStorage.setItem(GH_CFG_KEY,JSON.stringify({branch:saved.branch||"main",token}));}catch(e){}}
+  }
+  if(SITE.fromUrl)return{owner:SITE.owner,repo:SITE.repo,branch:saved.branch||"main",token};
+  return{owner:saved.owner||"",repo:saved.repo||"",branch:saved.branch||"main",token};
+}
+function saveGhCfg(c){try{localStorage.setItem(GH_CFG_KEY,JSON.stringify({owner:c.owner,repo:c.repo,branch:c.branch||"main",token:c.token||"",cleared:!c.token}));}catch(e){}}
 function refreshPaperMode(){
   const c=ghCfg(), ok=c.owner&&c.repo&&c.token;
   $("pSubmit").disabled=!ok;
@@ -927,6 +951,8 @@ function refreshWatchMode(){
   const sm=$("sourceMsg"); if(sm&&DASH) sm.textContent=`目前數據源：${sourceLabel()}。`+(!hasToken?"未設定 token，改唔到數據源（去紙上交易分頁下方設定）。":"揀完即寫入 data/settings.json 並自動即刻抓取（約 1–5 分鐘，狀態喺下面當眼顯示）。紙上監控仍用 Yahoo 延遲價。");
   document.querySelectorAll("[data-del]").forEach(b=>{b.disabled=watchBusy;
     b.title=hasToken?"刪除呢隻觀察股票":"未設定 token：㩒落去睇點設定";});
+  const rt=$("repoTarget");
+  if(rt)rt.textContent=`寫入目標 repo：${c.owner||"?"}／${c.repo||"?"}${SITE.fromUrl?"（跟網址自動判斷，唔會寫去其他 repo）":""}`;
   const wm=$("watchMode");
   if(wm) wm.textContent=!hasToken?"未設定 token：加／刪唔到（唔扮加到）。Token 設定喺「紙上交易」分頁下方，共用同一個。"
     :fetchBusy?"抓取中…GitHub Actions 運行緊，完成後頁面自動更新。抓取期間照樣可以新增／刪除股票。"
@@ -1204,26 +1230,25 @@ $("pSubmit").onclick=async()=>{
   refreshPaperMode();
 };
 $("paperCheckNow").onclick=()=>{ queuePaperMonitor(null,"手動即刻檢查紙上單"); };
-// 預填 owner/repo（GitHub Pages 網址推斷，用戶可改）
+// 預填 owner/repo：GitHub Pages 以網址為準（鎖定，唔俾舊設定/手改寫去其他 repo）
 (function(){ const c=ghCfg();
-  let owner=c.owner,repo=c.repo;
-  if(!owner&&location.hostname.endsWith(".github.io")) owner=location.hostname.split(".")[0];
-  if(!repo&&location.hostname.endsWith(".github.io")) repo=location.pathname.split("/").filter(Boolean)[0]||"";
-  $("ghOwner").value=owner; $("ghRepo").value=repo; $("ghBranch").value=c.branch;
+  $("ghOwner").value=c.owner; $("ghRepo").value=c.repo; $("ghBranch").value=c.branch;
+  if(SITE.fromUrl){$("ghOwner").disabled=true;$("ghRepo").disabled=true;
+    $("ghOwner").title="跟網址自動判斷";$("ghRepo").title="跟網址自動判斷，唔會寫去其他 repo";}
   $("ghToken").value=c.token?"••••••••（已儲存，唔顯示）":"";
   refreshPaperMode();
 })();
 $("ghSave").onclick=()=>{
-  localStorage.setItem("paper_gh_owner",$("ghOwner").value.trim());
-  localStorage.setItem("paper_gh_repo",$("ghRepo").value.trim());
-  localStorage.setItem("paper_gh_branch",$("ghBranch").value.trim()||"main");
-  const t=$("ghToken").value.trim();
-  if(t&&!t.startsWith("•")) localStorage.setItem("paper_gh_token",t);
-  $("ghToken").value=localStorage.getItem("paper_gh_token")?"••••••••（已儲存，唔顯示）":"";
-  $("pMsg").textContent=refreshPaperMode()?"設定已儲存喺本機瀏覽器，而家可以落紙上單。":"設定未齊（要 owner、repo 同 token），仍然唯讀。";
+  const c=ghCfg(),t=$("ghToken").value.trim();
+  saveGhCfg({owner:SITE.fromUrl?SITE.owner:$("ghOwner").value.trim(),
+    repo:SITE.fromUrl?SITE.repo:$("ghRepo").value.trim(),
+    branch:$("ghBranch").value.trim()||"main",
+    token:(t&&!t.startsWith("•"))?t:c.token});
+  $("ghToken").value=ghCfg().token?"••••••••（已儲存，唔顯示）":"";
+  $("pMsg").textContent=refreshPaperMode()?`設定已儲存（寫入目標 ${ghCfg().owner}/${ghCfg().repo}），而家可以落紙上單。`:"設定未齊（要 owner、repo 同 token），仍然唯讀。";
 };
-$("ghClear").onclick=()=>{ for(const k of["paper_gh_owner","paper_gh_repo","paper_gh_branch","paper_gh_token"])localStorage.removeItem(k);
-  $("ghToken").value=""; refreshPaperMode(); $("pMsg").textContent="已清除本機設定同 token，返去唯讀模式。"; };
+$("ghClear").onclick=()=>{ saveGhCfg({owner:SITE.owner,repo:SITE.repo,branch:"main",token:""});
+  $("ghToken").value=""; refreshPaperMode(); $("pMsg").textContent="已清除呢個 repo 嘅本機設定同 token，返去唯讀模式（其他 repo 站點設定唔受影響）。"; };
 
 load();
 loadPaper();
