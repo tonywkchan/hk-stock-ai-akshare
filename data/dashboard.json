@@ -7144,7 +7144,7 @@
    ],
    "sourceVia": "新浪",
    "priceDate": "2026-12-18",
-   "stale": false
+   "stale": true
   },
   "^GSPC": {
    "symbol": "^GSPC",
@@ -9499,7 +9499,7 @@
    ],
    "sourceVia": "新浪",
    "priceDate": "2026-12-18",
-   "stale": false
+   "stale": true
   },
   "^IXIC": {
    "symbol": "^IXIC",
@@ -11854,7 +11854,7 @@
    ],
    "sourceVia": "新浪",
    "priceDate": "2026-12-18",
-   "stale": false
+   "stale": true
   },
   "2513.HK": {
    "symbol": "2513.HK",
@@ -23425,20 +23425,11 @@
    "name": "TSLA",
    "longName": null,
    "shortName": null,
-   "price": 393.33,
-   "prevClose": 376.03,
+   "price": 395.785,
+   "prevClose": 393.33000000000004,
    "currency": "USD",
    "marketTime": null,
    "bars": [
-    {
-     "d": "2025-12-08",
-     "o": 447.445,
-     "h": 449.7463,
-     "l": 435.25,
-     "c": 439.58,
-     "v": 69165720,
-     "adj": null
-    },
     {
      "d": "2025-12-09",
      "o": 437.54,
@@ -25769,32 +25760,32 @@
      "c": 393.33,
      "v": 57381639,
      "adj": null
+    },
+    {
+     "d": "2026-12-21",
+     "o": 401.605,
+     "h": 406.2,
+     "l": 392.9121,
+     "c": 395.785,
+     "v": 16179720,
+     "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
-   "priceDate": "2026-12-18",
+   "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 18 04:00PM EST"
+   "spotTime": "Dec 21 12:45PM EST"
   },
   "QQQ": {
    "symbol": "QQQ",
    "name": "QQQ",
    "longName": null,
    "shortName": null,
-   "price": 677.9,
-   "prevClose": 667.39,
+   "price": 676.79,
+   "prevClose": 676.7188,
    "currency": "USD",
    "marketTime": null,
    "bars": [
-    {
-     "d": "2025-12-08",
-     "o": 627.21,
-     "h": 628.84,
-     "l": 621.69,
-     "c": 624.28,
-     "v": 43462399,
-     "adj": null
-    },
     {
      "d": "2025-12-09",
      "o": 623.01,
@@ -28125,32 +28116,32 @@
      "c": 677.9,
      "v": 64389044,
      "adj": null
+    },
+    {
+     "d": "2026-12-21",
+     "o": 679.905,
+     "h": 681.6039,
+     "l": 672.93,
+     "c": 676.79,
+     "v": 22376726,
+     "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
-   "priceDate": "2026-12-18",
+   "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 18 04:00PM EST"
+   "spotTime": "Dec 21 12:45PM EST"
   },
   "MSFT": {
    "symbol": "MSFT",
    "name": "MSFT",
    "longName": null,
    "shortName": null,
-   "price": 452.15,
-   "prevClose": 439.2,
+   "price": 461.98,
+   "prevClose": 452.15000000000003,
    "currency": "USD",
    "marketTime": null,
    "bars": [
-    {
-     "d": "2025-12-08",
-     "o": 484.885,
-     "h": 492.3,
-     "l": 484.38,
-     "c": 491.02,
-     "v": 21965842,
-     "adj": null
-    },
     {
      "d": "2025-12-09",
      "o": 489.1,
@@ -30481,32 +30472,32 @@
      "c": 452.15,
      "v": 62870889,
      "adj": null
+    },
+    {
+     "d": "2026-12-21",
+     "o": 460.55,
+     "h": 465.7395,
+     "l": 459.4506,
+     "c": 461.98,
+     "v": 12512618,
+     "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
-   "priceDate": "2026-12-18",
+   "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 18 04:00PM EST"
+   "spotTime": "Dec 21 12:45PM EST"
   },
   "XOM": {
    "symbol": "XOM",
    "name": "XOM",
    "longName": null,
    "shortName": null,
-   "price": 154.31,
-   "prevClose": 150.13,
+   "price": 155.3851,
+   "prevClose": 154.31,
    "currency": "USD",
    "marketTime": null,
    "bars": [
-    {
-     "d": "2025-12-08",
-     "o": 115.83,
-     "h": 117,
-     "l": 115.04,
-     "c": 115.98,
-     "v": 14903788,
-     "adj": null
-    },
     {
      "d": "2025-12-09",
      "o": 116.9,
@@ -32837,32 +32828,32 @@
      "c": 154.31,
      "v": 36944809,
      "adj": null
+    },
+    {
+     "d": "2026-12-21",
+     "o": 154.98,
+     "h": 156.055,
+     "l": 154,
+     "c": 155.3851,
+     "v": 4804943,
+     "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
-   "priceDate": "2026-12-18",
+   "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 18 04:04PM EST"
+   "spotTime": "Dec 21 12:45PM EST"
   },
   "TMUS": {
    "symbol": "TMUS",
    "name": "TMUS",
    "longName": null,
    "shortName": null,
-   "price": 164.96,
-   "prevClose": 156.48000000000002,
+   "price": 169.02,
+   "prevClose": 164.96,
    "currency": "USD",
    "marketTime": null,
    "bars": [
-    {
-     "d": "2025-12-08",
-     "o": 209.525,
-     "h": 209.7,
-     "l": 203.67,
-     "c": 204.44,
-     "v": 4612905,
-     "adj": null
-    },
     {
      "d": "2025-12-09",
      "o": 205.54,
@@ -35193,12 +35184,21 @@
      "c": 164.96,
      "v": 14989544,
      "adj": null
+    },
+    {
+     "d": "2026-12-21",
+     "o": 164.23,
+     "h": 169.43,
+     "l": 164.0009,
+     "c": 169.02,
+     "v": 1648599,
+     "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
-   "priceDate": "2026-12-18",
+   "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 18 04:00PM EST"
+   "spotTime": "Dec 21 12:45PM EST"
   },
   "0700.HK": {
    "symbol": "0700.HK",
@@ -37567,9 +37567,14 @@
    "status": "已更新",
    "detail": "美股收市（美東 16:00 EST = 香港清晨 05:00）：三大指數 道指 49,574.63（1.23%，2026-12-18）、標普 7,301.33（1.46%，2026-12-18）、納指 24,888.18（1.92%，2026-12-18）；美股觀察 NVDA US$141.22（2026-12-18 美東收市）。恒指上日收市 22,209.87（0.92%，2026-12-21）；恒指期貨夜盤（17:00–翌日03:00）免費來源未核實，NOT_AVAILABLE（唔用現貨扮期貨）。港股＋美股隔日預測已更新。沽空：港交所免費網頁報告尚未公布（待更新，翌朝 07:10 補）；官方結構化檔案約 23:30 派送兼收費，21:00 唔扮已有",
    "updatedAt": "2026-12-21T01:58:34.074Z"
+  },
+  "close": {
+   "status": "已更新",
+   "detail": "港股證券 16:00 收市行情已抓（恒指 22,214.8（0.95%，2026-12-21））；恒指期貨日間時段去到 16:30，16:00 期貨未收，唔扮已有完整期貨數據。美股今日香港時間 22:30 開市（EST，夏令21:30／冬令22:30），16:00 未開市，美股顯示最後收市價。",
+   "updatedAt": "2026-12-21T17:45:47.302Z"
   }
  },
- "fetchedAt": "2026-12-21T13:17:48.688Z",
+ "fetchedAt": "2026-12-21T17:45:47.302Z",
  "source": "AKShare（東方財富／新浪源，延遲未明示，唔係實時保證；最後交易日見每卡日期）",
  "sourceKey": "akshare",
  "errors": []

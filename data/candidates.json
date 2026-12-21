@@ -1,6 +1,6 @@
 {
- "date": "2026-12-21",
- "generatedAt": "2026-12-21T21:17:57.300502+08:00",
+ "date": "2026-12-22",
+ "generatedAt": "2026-12-22T01:45:59.348417+08:00",
  "source": "新浪港股列表（東財限流後備，AKShare spot 同源）",
  "rulesVersion": "v1",
  "rules": "成交額≥HK$5千萬、股價≥HK$1、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
@@ -534,8 +534,8 @@
   }
  ],
  "hk": {
-  "date": "2026-12-21",
-  "generatedAt": "2026-12-21T21:17:57.300502+08:00",
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T01:45:59.348417+08:00",
   "source": "新浪港股列表（東財限流後備，AKShare spot 同源）",
   "rulesVersion": "v1",
   "rules": "成交額≥HK$5千萬、股價≥HK$1、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
@@ -1070,537 +1070,532 @@
   ]
  },
  "us": {
-  "date": "2026-12-21",
-  "generatedAt": "2026-12-21T21:18:21.600313+08:00",
+  "date": "2026-12-22",
+  "generatedAt": "2026-12-22T01:46:29.206800+08:00",
   "source": "新浪美股列表（東財限流後備，成交額=價×量估算，延遲未明示）",
   "rulesVersion": "v1",
   "rules": "成交額≥US$5千萬、股價 US$5–10000、成交量>0（排除停牌/零成交/代號含./）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。東財美股延遲約15分鐘。動量篩選，唔係投資建議。",
   "scanned": 900,
-  "qualified": 805,
+  "qualified": 610,
   "fetchErrors": [
    "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
   ],
   "candidates": [
    {
-    "code": "TSLA",
-    "name": "特斯拉",
-    "price": 393.33,
-    "changePct": 4.6,
-    "volume": 57381639,
-    "amount": 22569920067.87,
-    "high": 393.82,
-    "low": 374.59,
-    "prevClose": 376.03,
+    "code": "VST",
+    "name": "Vistra Corp.",
+    "price": 149.83,
+    "changePct": 7.13,
+    "volume": 4567336,
+    "amount": 684323952.8800001,
+    "high": 150,
+    "low": 144.51,
+    "prevClose": 139.86,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 83.9,
+    "score": 79,
     "scoreParts": {
-     "liquidity": 30,
-     "momentum": 19.2,
-     "position": 19.5,
-     "risk": 15.2
-    },
-    "reasons": [
-     "成交額 US$225.70億（流動性高）",
-     "今日升 4.6%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "QQQ",
-    "name": "纳指100ETF",
-    "price": 677.9,
-    "changePct": 1.57,
-    "volume": 64389044,
-    "amount": 43649332927.6,
-    "high": 678,
-    "low": 663.33,
-    "prevClose": 667.39,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 82.7,
-    "scoreParts": {
-     "liquidity": 30,
-     "momentum": 13.1,
-     "position": 19.9,
-     "risk": 19.7
-    },
-    "reasons": [
-     "成交額 US$436.49億（流動性高）",
-     "今日升 1.6%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "MSFT",
-    "name": "微软公司",
-    "price": 452.15,
-    "changePct": 2.95,
-    "volume": 62870889,
-    "amount": 28427072461.35,
-    "high": 453.76,
-    "low": 441.78,
-    "prevClose": 439.2,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 82.1,
-    "scoreParts": {
-     "liquidity": 30,
-     "momentum": 15.9,
-     "position": 17.3,
-     "risk": 18.9
-    },
-    "reasons": [
-     "成交額 US$284.27億（流動性高）",
-     "今日升 3.0%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "XOM",
-    "name": "埃克森美孚公司",
-    "price": 154.31,
-    "changePct": 2.78,
-    "volume": 36944809,
-    "amount": 5700953476.79,
-    "high": 154.51,
-    "low": 151.16,
-    "prevClose": 150.13,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 81.6,
-    "scoreParts": {
-     "liquidity": 27.6,
-     "momentum": 15.6,
-     "position": 18.8,
-     "risk": 19.6
-    },
-    "reasons": [
-     "成交額 US$57.01億（流動性高）",
-     "今日升 2.8%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "TMUS",
-    "name": "T-Mobile US Inc",
-    "price": 164.96,
-    "changePct": 5.42,
-    "volume": 14989544,
-    "amount": 2472675178.2400002,
-    "high": 165.07,
-    "low": 158.89,
-    "prevClose": 156.48,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 81.4,
-    "scoreParts": {
-     "liquidity": 23.9,
-     "momentum": 20.8,
-     "position": 19.6,
+     "liquidity": 18.4,
+     "momentum": 24.3,
+     "position": 19.4,
      "risk": 17
     },
     "reasons": [
-     "成交額 US$24.73億（流動性高）",
-     "今日升 5.4%（動量強，追入風險高）",
+     "成交額 US$6.84億（流動性高）",
+     "今日升 7.1%（動量強，追入風險高）",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "RBLX",
+    "name": "Roblox",
+    "price": 79.31,
+    "changePct": 10.38,
+    "volume": 9108051,
+    "amount": 722359524.8100001,
+    "high": 79.62,
+    "low": 72.79,
+    "prevClose": 71.85,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 76.1,
+    "scoreParts": {
+     "liquidity": 18.6,
+     "momentum": 30,
+     "position": 19.1,
+     "risk": 8.5
+    },
+    "reasons": [
+     "成交額 US$7.22億（流動性高）",
+     "今日升 10.4%（動量強，追入風險高）",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "NET",
+    "name": "Cloudflare, Inc.",
+    "price": 393.33,
+    "changePct": 4.94,
+    "volume": 2329214,
+    "amount": 916149742.62,
+    "high": 393.78,
+    "low": 377.85,
+    "prevClose": 374.83,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 75.5,
+    "scoreParts": {
+     "liquidity": 19.6,
+     "momentum": 19.9,
+     "position": 19.4,
+     "risk": 16.5
+    },
+    "reasons": [
+     "成交額 US$9.16億（流動性高）",
+     "今日升 4.9%",
      "現價貼近今日高位"
     ]
    },
    {
     "code": "AAPL",
     "name": "苹果公司",
-    "price": 337.76,
-    "changePct": 2.75,
-    "volume": 146212032,
-    "amount": 49384575928.32,
-    "high": 338.8,
-    "low": 326.33,
-    "prevClose": 328.73,
+    "price": 340.94,
+    "changePct": 0.94,
+    "volume": 14169743,
+    "amount": 4831032178.42,
+    "high": 341.92,
+    "low": 336,
+    "prevClose": 337.76,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 81.1,
+    "score": 75.4,
     "scoreParts": {
-     "liquidity": 30,
-     "momentum": 15.5,
-     "position": 18.3,
-     "risk": 17.2
+     "liquidity": 26.8,
+     "momentum": 11.9,
+     "position": 16.7,
+     "risk": 20
     },
     "reasons": [
-     "成交額 US$493.85億（流動性高）",
-     "今日升 2.8%",
+     "成交額 US$48.31億（流動性高）",
+     "今日漲跌 +0.9%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "APP",
-    "name": "Applovin Corp",
-    "price": 491.71,
-    "changePct": 9.25,
-    "volume": 13341119,
-    "amount": 6559961623.49,
-    "high": 496.56,
-    "low": 447.16,
-    "prevClose": 450.08,
+    "code": "U",
+    "name": "Unity Software Inc.",
+    "price": 54.68,
+    "changePct": 9.49,
+    "volume": 10497850,
+    "amount": 574022438,
+    "high": 55.14,
+    "low": 50.44,
+    "prevClose": 49.94,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 80.9,
+    "score": 73.2,
     "scoreParts": {
-     "liquidity": 28.2,
-     "momentum": 28.5,
+     "liquidity": 17.6,
+     "momentum": 29,
      "position": 18,
-     "risk": 6.2
+     "risk": 8.6
     },
     "reasons": [
-     "成交額 US$65.60億（流動性高）",
-     "今日升 9.2%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 11.0%（波動大，扣風險分）"
+     "成交額 US$5.74億（流動性高）",
+     "今日升 9.5%（動量強，追入風險高）",
+     "現價貼近今日高位"
     ]
    },
    {
-    "code": "VZ",
-    "name": "威讯通信公司",
-    "price": 50.11,
-    "changePct": 3.38,
-    "volume": 71930052,
-    "amount": 3604414905.72,
-    "high": 50.11,
-    "low": 48.55,
-    "prevClose": 48.47,
+    "code": "BA",
+    "name": "波音公司",
+    "price": 160.62,
+    "changePct": 2.74,
+    "volume": 3787841,
+    "amount": 608403021.4200001,
+    "high": 160.68,
+    "low": 157.15,
+    "prevClose": 156.34,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 80.5,
+    "score": 72.6,
     "scoreParts": {
-     "liquidity": 25.6,
-     "momentum": 16.8,
-     "position": 20,
-     "risk": 18.1
+     "liquidity": 17.8,
+     "momentum": 15.5,
+     "position": 19.7,
+     "risk": 19.6
     },
     "reasons": [
-     "成交額 US$36.04億（流動性高）",
-     "今日升 3.4%",
+     "成交額 US$6.08億（流動性高）",
+     "今日升 2.7%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "GM",
+    "name": "通用汽车公司",
+    "price": 89.55,
+    "changePct": 5.23,
+    "volume": 3471677,
+    "amount": 310888675.34999996,
+    "high": 89.59,
+    "low": 86.38,
+    "prevClose": 85.1,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 72.4,
+    "scoreParts": {
+     "liquidity": 14.9,
+     "momentum": 20.5,
+     "position": 19.8,
+     "risk": 17.3
+    },
+    "reasons": [
+     "成交額 US$3.11億",
+     "今日升 5.2%（動量強，追入風險高）",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "RIVN",
+    "name": "Rivian Automotive, Inc.",
+    "price": 13.64,
+    "changePct": 8.55,
+    "volume": 23896936,
+    "amount": 325954207.04,
+    "high": 13.7,
+    "low": 12.7,
+    "prevClose": 12.57,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 71.9,
+    "scoreParts": {
+     "liquidity": 15.1,
+     "momentum": 27.1,
+     "position": 18.8,
+     "risk": 10.8
+    },
+    "reasons": [
+     "成交額 US$3.26億",
+     "今日升 8.6%（動量強，追入風險高）",
      "現價貼近今日高位"
     ]
    },
    {
     "code": "CSCO",
     "name": "思科系统公司",
-    "price": 130.97,
-    "changePct": 4.59,
-    "volume": 83990763,
-    "amount": 11000270230.11,
-    "high": 132.32,
-    "low": 125.68,
-    "prevClose": 125.22,
+    "price": 131.8,
+    "changePct": 0.63,
+    "volume": 11346272,
+    "amount": 1495438649.6000001,
+    "high": 131.94,
+    "low": 129.01,
+    "prevClose": 130.97,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 80,
+    "score": 71.7,
     "scoreParts": {
-     "liquidity": 30,
-     "momentum": 19.2,
-     "position": 15.9,
-     "risk": 14.9
+     "liquidity": 21.7,
+     "momentum": 11.3,
+     "position": 19,
+     "risk": 19.6
     },
     "reasons": [
-     "成交額 US$110.00億（流動性高）",
-     "今日升 4.6%"
-    ]
-   },
-   {
-    "code": "RBRK",
-    "name": "Rubrik, Inc.",
-    "price": 131.25,
-    "changePct": 9.67,
-    "volume": 7282985,
-    "amount": 955891781.25,
-    "high": 131.38,
-    "low": 122.1,
-    "prevClose": 119.68,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 80,
-    "scoreParts": {
-     "liquidity": 19.8,
-     "momentum": 29.3,
-     "position": 19.7,
-     "risk": 11.1
-    },
-    "reasons": [
-     "成交額 US$9.56億（流動性高）",
-     "今日升 9.7%（動量強，追入風險高）",
+     "成交額 US$14.95億（流動性高）",
+     "今日漲跌 +0.6%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "ANT",
-    "name": "Anthropic",
-    "price": 155.07,
-    "changePct": 12.78,
-    "volume": 565757693,
-    "amount": 87732045453.51,
-    "high": 155.99,
-    "low": 136.09,
-    "prevClose": 137.5,
+    "code": "AMZN",
+    "name": "亚马逊公司",
+    "price": 268.62,
+    "changePct": 1.6,
+    "volume": 15697886,
+    "amount": 4216766137.32,
+    "high": 269.64,
+    "low": 267.03,
+    "prevClose": 264.38,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 79.9,
+    "score": 71.6,
     "scoreParts": {
-     "liquidity": 30,
-     "momentum": 30,
-     "position": 19.1,
-     "risk": 0.8
+     "liquidity": 26.2,
+     "momentum": 13.2,
+     "position": 12.2,
+     "risk": 20
     },
     "reasons": [
-     "成交額 US$877.32億（流動性高）",
-     "今日升 12.8%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 14.5%（波動大，扣風險分）"
+     "成交額 US$42.17億（流動性高）",
+     "今日升 1.6%"
     ]
    },
    {
-    "code": "TXN",
-    "name": "德州仪器公司",
-    "price": 299.9,
-    "changePct": 3.1,
-    "volume": 28978258,
-    "amount": 8690579574.199999,
-    "high": 300.34,
-    "low": 284.25,
-    "prevClose": 290.88,
+    "code": "NFLX",
+    "name": "奈飞公司",
+    "price": 63.08,
+    "changePct": 2.51,
+    "volume": 16879676,
+    "amount": 1064769962.0799999,
+    "high": 63.28,
+    "low": 61.28,
+    "prevClose": 61.53,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 79.6,
+    "score": 71.4,
     "scoreParts": {
-     "liquidity": 29.4,
-     "momentum": 16.2,
+     "liquidity": 20.3,
+     "momentum": 15,
+     "position": 18,
+     "risk": 18.1
+    },
+    "reasons": [
+     "成交額 US$10.65億（流動性高）",
+     "今日升 2.5%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "HOOD",
+    "name": "罗宾汉",
+    "price": 75.76,
+    "changePct": 3.58,
+    "volume": 8434555,
+    "amount": 639001886.8000001,
+    "high": 75.83,
+    "low": 72.75,
+    "prevClose": 73.14,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 71.4,
+    "scoreParts": {
+     "liquidity": 18.1,
+     "momentum": 17.2,
      "position": 19.5,
-     "risk": 14.6
+     "risk": 16.6
     },
     "reasons": [
-     "成交額 US$86.91億（流動性高）",
-     "今日升 3.1%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "GOOG",
-    "name": "谷歌",
-    "price": 278.61,
-    "changePct": 1.21,
-    "volume": 51154233,
-    "amount": 14252080856.130001,
-    "high": 279.26,
-    "low": 271.6,
-    "prevClose": 275.29,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 79.5,
-    "scoreParts": {
-     "liquidity": 30,
-     "momentum": 12.4,
-     "position": 18.3,
-     "risk": 18.8
-    },
-    "reasons": [
-     "成交額 US$142.52億（流動性高）",
-     "今日升 1.2%",
+     "成交額 US$6.39億（流動性高）",
+     "今日升 3.6%",
      "現價貼近今日高位"
     ]
    },
    {
     "code": "PLTR",
     "name": "Palantir Technologies Inc.",
-    "price": 204.26,
-    "changePct": 4.86,
-    "volume": 42233994,
-    "amount": 8626715614.44,
-    "high": 206.32,
-    "low": 194.15,
-    "prevClose": 194.8,
+    "price": 209.18,
+    "changePct": 2.41,
+    "volume": 11440777,
+    "amount": 2393181732.86,
+    "high": 210.97,
+    "low": 204.71,
+    "prevClose": 204.26,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 79.2,
+    "score": 71.3,
     "scoreParts": {
-     "liquidity": 29.4,
-     "momentum": 19.7,
-     "position": 16.6,
-     "risk": 13.5
+     "liquidity": 23.8,
+     "momentum": 14.8,
+     "position": 14.3,
+     "risk": 18.4
     },
     "reasons": [
-     "成交額 US$86.27億（流動性高）",
-     "今日升 4.9%",
+     "成交額 US$23.93億（流動性高）",
+     "今日升 2.4%"
+    ]
+   },
+   {
+    "code": "MSFT",
+    "name": "微软公司",
+    "price": 462.06,
+    "changePct": 2.19,
+    "volume": 12510390,
+    "amount": 5780550803.4,
+    "high": 465.74,
+    "low": 459.45,
+    "prevClose": 452.15,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 70.3,
+    "scoreParts": {
+     "liquidity": 27.6,
+     "momentum": 14.4,
+     "position": 8.3,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 US$57.81億（流動性高）",
+     "今日升 2.2%"
+    ]
+   },
+   {
+    "code": "FTNT",
+    "name": "飞塔信息公司",
+    "price": 195.43,
+    "changePct": 2.96,
+    "volume": 2165717,
+    "amount": 423246073.31,
+    "high": 195.5,
+    "low": 189.57,
+    "prevClose": 189.82,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 70.2,
+    "scoreParts": {
+     "liquidity": 16.3,
+     "momentum": 15.9,
+     "position": 19.8,
+     "risk": 18.3
+    },
+    "reasons": [
+     "成交額 US$4.23億",
+     "今日升 3.0%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "GOOGL",
-    "name": "谷歌A类股",
-    "price": 282.49,
-    "changePct": 0.92,
-    "volume": 59693567,
-    "amount": 16862835741.83,
-    "high": 283.27,
-    "low": 276.03,
-    "prevClose": 279.92,
+    "code": "SHOP",
+    "name": "Shopify Inc.",
+    "price": 171.08,
+    "changePct": 3.24,
+    "volume": 3707920,
+    "amount": 634350953.6,
+    "high": 171.38,
+    "low": 164.28,
+    "prevClose": 165.71,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 78.8,
+    "score": 70.1,
     "scoreParts": {
-     "liquidity": 30,
-     "momentum": 11.8,
-     "position": 17.8,
-     "risk": 19.1
+     "liquidity": 18,
+     "momentum": 16.5,
+     "position": 19.2,
+     "risk": 16.5
     },
     "reasons": [
-     "成交額 US$168.63億（流動性高）",
-     "今日漲跌 +0.9%",
+     "成交額 US$6.34億（流動性高）",
+     "今日升 3.2%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "NVDA",
-    "name": "英伟达公司",
-    "price": 141.22,
-    "changePct": 2.5,
-    "volume": 380979971,
-    "amount": 53801991504.62,
-    "high": 141.72,
-    "low": 134.57,
-    "prevClose": 137.77,
+    "code": "APP",
+    "name": "Applovin Corp",
+    "price": 500.2,
+    "changePct": 1.73,
+    "volume": 2236095,
+    "amount": 1118494719,
+    "high": 502.3,
+    "low": 490.29,
+    "prevClose": 491.71,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 78.7,
+    "score": 69.8,
     "scoreParts": {
-     "liquidity": 30,
-     "momentum": 15,
-     "position": 18.6,
-     "risk": 15.1
+     "liquidity": 20.5,
+     "momentum": 13.5,
+     "position": 16.5,
+     "risk": 19.3
     },
     "reasons": [
-     "成交額 US$538.02億（流動性高）",
-     "今日升 2.5%",
+     "成交額 US$11.18億（流動性高）",
+     "今日升 1.7%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "TQQQ",
-    "name": "纳斯达克指数ETF-ProShares三倍做多",
-    "price": 53.88,
-    "changePct": 4.6,
-    "volume": 82063151,
-    "amount": 4421562575.88,
-    "high": 53.9,
-    "low": 50.55,
-    "prevClose": 51.51,
+    "code": "DIS",
+    "name": "沃特迪士尼公司",
+    "price": 131.13,
+    "changePct": 1.56,
+    "volume": 3226621,
+    "amount": 423106811.72999996,
+    "high": 131.16,
+    "low": 128.78,
+    "prevClose": 129.12,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 78.6,
+    "score": 69.1,
     "scoreParts": {
-     "liquidity": 26.5,
-     "momentum": 19.2,
-     "position": 19.9,
-     "risk": 13.1
+     "liquidity": 16.3,
+     "momentum": 13.1,
+     "position": 19.7,
+     "risk": 20
     },
     "reasons": [
-     "成交額 US$44.22億（流動性高）",
-     "今日升 4.6%",
+     "成交額 US$4.23億",
+     "今日升 1.6%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "COST",
-    "name": "开市客公司",
-    "price": 1041.02,
-    "changePct": 2.09,
-    "volume": 5271179,
-    "amount": 5487402762.58,
-    "high": 1044.6,
-    "low": 1020.33,
-    "prevClose": 1019.7,
+    "code": "F",
+    "name": "福特汽车公司",
+    "price": 12.29,
+    "changePct": 3.64,
+    "volume": 31520148,
+    "amount": 387382618.91999996,
+    "high": 12.33,
+    "low": 11.94,
+    "prevClose": 11.86,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 78,
+    "score": 69.1,
     "scoreParts": {
-     "liquidity": 27.4,
-     "momentum": 14.2,
-     "position": 17,
-     "risk": 19.4
+     "liquidity": 15.9,
+     "momentum": 17.3,
+     "position": 17.9,
+     "risk": 18
     },
     "reasons": [
-     "成交額 US$54.87億（流動性高）",
-     "今日升 2.1%",
+     "成交額 US$3.87億",
+     "今日升 3.6%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "T",
-    "name": "美国电话电报公司",
-    "price": 23.62,
-    "changePct": 3.78,
-    "volume": 94358568,
-    "amount": 2228749376.1600003,
-    "high": 23.64,
-    "low": 22.8,
-    "prevClose": 22.76,
+    "code": "INTC",
+    "name": "英特尔公司",
+    "price": 58.31,
+    "changePct": -0.83,
+    "volume": 40588726,
+    "amount": 2366728613.06,
+    "high": 58.4,
+    "low": 56.35,
+    "prevClose": 58.8,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 78,
+    "score": 68.9,
     "scoreParts": {
-     "liquidity": 23.5,
-     "momentum": 17.6,
-     "position": 19.5,
-     "risk": 17.4
+     "liquidity": 23.7,
+     "momentum": 8.3,
+     "position": 19.1,
+     "risk": 17.7
     },
     "reasons": [
-     "成交額 US$22.29億（流動性高）",
-     "今日升 3.8%",
+     "成交額 US$23.67億（流動性高）",
+     "今日漲跌 -0.8%",
      "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "CRWV",
-    "name": "CoreWeave, Inc.",
-    "price": 55.51,
-    "changePct": 7.56,
-    "volume": 95875075,
-    "amount": 5322025413.25,
-    "high": 55.84,
-    "low": 50.4,
-    "prevClose": 51.61,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 78,
-    "scoreParts": {
-     "liquidity": 27.3,
-     "momentum": 25.1,
-     "position": 18.8,
-     "risk": 6.9
-    },
-    "reasons": [
-     "成交額 US$53.22億（流動性高）",
-     "今日升 7.6%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 10.5%（波動大，扣風險分）"
     ]
    }
   ]
