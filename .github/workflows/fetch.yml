@@ -1,0 +1,60 @@
+name: 定時抓取港股＋美股行情
+
+# 三個時段（香港時間 HKT = UTC+8，星期一至五）：
+#   07:10 HKT = 前一日 23:10 UTC（星期日至四）→ morning：美股收市＋三大指數＋隔日預測
+#   16:00 HKT = 08:00 UTC                     → close：港股收市（期貨至 16:30 未收，卡上明示）
+#   21:00 HKT = 13:00 UTC                     → evening：資金面狀態＋美股開市狀態
+# 注意：GitHub Actions 排程唔保證準時，繁忙時（尤其整點）可延遲甚至被丟棄；
+# 亦可去 Actions 分頁㩒 Run workflow 手動抓一次。
+on:
+  schedule:
+    - cron: "10 23 * * 0-4"
+    - cron: "0 8 * * 1-5"
+    - cron: "0 13 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "抓取時段"
+        type: choice
+        options: [manual, morning, close, evening]
+        default: manual
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 按排程判斷時段並抓取
+        run: |
+          SLOT="${{ inputs.slot }}"
+          if [ -z "$SLOT" ]; then
+            case "${{ github.event.schedule }}" in
+              "10 23 * * 0-4") SLOT=morning ;;
+              "0 8 * * 1-5") SLOT=close ;;
+              "0 13 * * 1-5") SLOT=evening ;;
+              *) SLOT=manual ;;
+            esac
+          fi
+          echo "slot=$SLOT"
+          node scripts/fetch.mjs "$SLOT"
+      - name: 寫回 data 並 commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "數據無變化，唔 commit"
+          else
+            git commit -m "data: 定時抓取 $(TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M') HKT"
+            git push
+          fi
