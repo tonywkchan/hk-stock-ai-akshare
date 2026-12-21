@@ -1,7 +1,7 @@
 {
  "accounts": {
   "HK": {
-   "cash": 1000020,
+   "cash": 965100,
    "currency": "HKD",
    "initial": 1000000
   },
@@ -13,14 +13,14 @@
  },
  "disclaimer": "虛擬資金紙上交易，唔係投資建議，唔會執行任何真實買賣。",
  "lastCheck": {
-  "time": "2026-12-21T06:26:31.248Z",
+  "time": "2026-12-21T06:27:50.215Z",
   "mode": "normal",
   "status": "已執行 1 項",
-  "detail": "平倉 HK 0700 LONG 100 股 @ 348.8（手動平倉，盈虧 20）",
+  "detail": "成交 HK 0700 BUY 100 股 @ 349.2（實際報價，唔係限價本身）",
   "quotes": {
    "HK:0700": {
-    "price": 348.8,
-    "quoteTime": "2026-12-21T06:11:28.000Z",
+    "price": 349.2,
+    "quoteTime": "2026-12-21T06:12:49.000Z",
     "quoteDate": "2026-12-21"
    }
   },
@@ -92,7 +92,9 @@
    "shares": 100,
    "tp": 352,
    "sl": 340,
-   "status": "pending"
+   "status": "filled",
+   "filledAt": "2026-12-21T06:27:50.215Z",
+   "fillPrice": 349.2
   }
  ],
  "positions": [
@@ -113,6 +115,19 @@
    "closeTime": "2026-12-21T06:26:31.248Z",
    "closeReason": "手動平倉",
    "pnl": 20
+  },
+  {
+   "id": "p-mxww83jm-1",
+   "orderId": "o-mxww7o10",
+   "market": "HK",
+   "code": "0700",
+   "side": "LONG",
+   "shares": 100,
+   "entryPrice": 349.2,
+   "entryTime": "2026-12-21T06:27:50.215Z",
+   "tp": 352,
+   "sl": 340,
+   "status": "open"
   }
  ],
  "trades": [
@@ -146,6 +161,22 @@
    "reason": "手動平倉",
    "positionId": "p-mxww46h5-1",
    "quoteTime": "2026-12-21T06:11:28.000Z"
+  },
+  {
+   "id": "t-mxww83jm-2",
+   "time": "2026-12-21T06:27:50.215Z",
+   "market": "HK",
+   "code": "0700",
+   "side": "BUY",
+   "action": "OPEN",
+   "price": 349.2,
+   "shares": 100,
+   "amount": 34920,
+   "pnl": null,
+   "reason": "市價單成交",
+   "orderId": "o-mxww7o10",
+   "positionId": "p-mxww83jm-1",
+   "quoteTime": "2026-12-21T06:12:49.000Z"
   }
  ]
 }
