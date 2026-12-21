@@ -275,6 +275,20 @@
   "high": 246.021,
   "basePrice": 218.8,
   "outlook": "偏多（分數 72）：收市 218.80 vs MA20 155.35、MA5 210.04、20日 +113.7%、量比 1.09 倍",
+  "actualClose": 248.8000030517578,
+  "dirHit": 1,
+  "rangeHit": 0
+ },
+ {
+  "code": "0100",
+  "market": "HK",
+  "madeDate": "2026-12-21",
+  "targetDate": "2026-12-22",
+  "direction": "偏多",
+  "low": 219.793,
+  "high": 277.807,
+  "basePrice": 248.8000030517578,
+  "outlook": "偏多（分數 72）：收市 248.80 vs MA20 162.57、MA5 215.96、20日 +138.5%、量比 1.29 倍",
   "actualClose": null,
   "dirHit": null,
   "rangeHit": null
