@@ -321,12 +321,15 @@ const isPendingDeleted=(market,code)=>PENDING.deleted.some(x=>x.market===market&
 function reconcilePending(){
   if(!DASH)return;
   const inDash=new Set((DASH.watchlist||[]).map(w=>pKey(w.market,w.code)));
-  const dashAt=Date.parse(DASH.fetchedAt||"")||0;
   const before=JSON.stringify(PENDING);
-  // 刪除待確認：只有「抓取時間新過刪除時間、而且數據檔已冇嗰隻」先算確認完成；
-  // 數據檔未更新（fetchedAt 舊過刪除時間）就繼續隱藏，唔好因為任何原因提早清走記錄令張卡返生。
-  PENDING.deleted=PENDING.deleted.filter(x=>inDash.has(pKey(x.market,x.code))||!(dashAt>(Date.parse(x.at||"")||0)));
-  PENDING.added=PENDING.added.filter(x=>!inDash.has(pKey(x.market,x.code)));
+  // 刪除待確認：dashboard 已冇嗰隻 = 已確認刪除，即刻清除（唔理 fetchedAt 新舊，
+  // 否則 watchlist 一早刪空、dashboard 一早冇嗰隻，待確認會永遠堆積）；
+  // dashboard 仲有嗰隻就保留記錄繼續隱藏，唔好提早清走令張卡返生。
+  const seenDel=new Set(),seenAdd=new Set();
+  PENDING.deleted=PENDING.deleted.filter(x=>{const k=pKey(x.market,x.code);
+    if(seenDel.has(k))return false; seenDel.add(k); return inDash.has(k);});
+  PENDING.added=PENDING.added.filter(x=>{const k=pKey(x.market,x.code);
+    if(seenAdd.has(k))return false; seenAdd.add(k); return !inDash.has(k);});
   if(JSON.stringify(PENDING)!==before)savePending(PENDING);
 }
 function effectiveWatch(){return (DASH?.watchlist||[]).filter(w=>!isPendingDeleted(w.market,w.code));}
@@ -337,7 +340,8 @@ function renderPendingNote(){
   const el=$("pendingNote");if(!el)return;
   const fmtAt=at=>at?new Date(at).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}):"";
   const rows=[
-    ...PENDING.deleted.map(x=>`<div>已刪除 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待下次抓取確認${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`),
+    // confirmed=watchlist.json 已確認冇該股，唔再顯示待確認（記錄保留隱藏卡到 dashboard 確認消失，防返生）
+    ...PENDING.deleted.filter(x=>!x.confirmed).map(x=>`<div>已刪除 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待下次抓取確認${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`),
     ...PENDING.added.map(x=>`<div>已新增 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待抓取行情數據${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`)
   ];
   el.innerHTML=rows.length?`<div class="card dim"><b>待下次抓取確認：</b>${rows.join("")}<div>已自動觸發即刻抓取確認（約 1–5 分鐘）；失敗／超時可㩒「即刻抓取／Refresh」再試。</div></div>`:"";
@@ -369,7 +373,7 @@ function renderDash(){
     sel.disabled=!METRICS.length;
     sel.onchange=()=>{DASH_PICK=sel.value;try{localStorage.setItem(DASH_PICK_KEY,DASH_PICK);}catch(e){}renderDash();};
   }
-  if(!METRICS.length){if(msg)msg.textContent="觀察清單未有股票，儀表卡資料不足。";el.innerHTML=dashNoDataHtml("未有股票行情");return;}
+  if(!METRICS.length){if(msg)msg.textContent="觀察清單係空，儀表卡無股票顯示（唔用舊卡）。加入股票後自動抓取顯示。";el.innerHTML=dashNoDataHtml("觀察清單係空");return;}
   let m=METRICS.find(x=>dashKey(x)===DASH_PICK)||null,note="";
   if(DASH_PICK&&!m)note="之前揀嘅股票已刪除／唔喺清單，已切回第一隻可用股票。";
   if(!m)m=METRICS[0];
@@ -628,7 +632,7 @@ function strategies(m){
   ];
 }
 function renderTech(){
-  const sel=$("techSel");if(!METRICS.length){$("techBody").innerHTML='<div class="card dim">未有股票數據</div>';return;}
+  const sel=$("techSel");if(!METRICS.length){$("techBody").innerHTML='<div class="card dim">觀察清單係空，未有股票做技術分析。先加入股票再睇。</div>';return;}
   const m=METRICS[Number(sel.value||0)]||METRICS[0];
   const rows=strategies(m).map(([name,rule,pos])=>{const r=backtest(m,pos);
     return `<tr><td><b>${esc(name)}</b><br><span class="dim">${esc(rule)}</span></td><td class="${cls(r.total)}">${signPct(r.total)}</td><td>${r.trades}</td><td>${r.winRate==null?"無交易（樣本不足）":r.winRate.toFixed(1)+"%"}</td></tr>`;}).join("");
@@ -748,7 +752,7 @@ function renderAi(){
     ${rank.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(codeName(r.m.w.code,r.m.w.name))}</b>（${r.m.w.market==="US"?"美股":"港股"}）</td>
       <td><b>${r.score==null?"資料不足":fmt(r.score,1)}</b></td><td>${esc(r.verdict)}</td>
       <td>${curOf(r.m.w.market)}${fmt(r.entry)}</td><td>TP ${fmt(r.tp,3)}／SL ${fmt(r.sl,3)}</td>
-      <td class="dim">${esc(r.reasons.join("；"))}</td></tr>`).join("")||'<tr><td colspan="7">觀察清單未有足夠數據排名（資料不足）</td></tr>'}</table></div></div>
+      <td class="dim">${esc(r.reasons.join("；"))}</td></tr>`).join("")||`<tr><td colspan="7">${METRICS.length?"觀察清單未有足夠數據排名（資料不足）":"觀察清單係空，未有股票排名。先喺上面候選池加入股票。"}</td></tr>`}</table></div></div>
   <div class="card">
     <b>紙上自動交易（虛擬資金，唔係真錢）</b>
     <div class="warn">自動落單喺 GitHub Actions paper-monitor 執行（約每5分鐘檢查，閂咗網頁照跑，排程可能延遲/被丟棄）：開關開咗先會落，排名頭位過門檻（綜合分≥${AUTO_RULES.minScore}、風險&lt;${AUTO_RULES.maxRisk}、量比≥${AUTO_RULES.minVolRatio}、唔偏空、冇看空警示）自動落紙上 BUY 限價單（限價=入場參考、TP/SL跟建議位），每隻注碼上限港股 HK$${AUTO_RULES.stakeHK.toLocaleString()}／美股 US$${AUTO_RULES.stakeUS.toLocaleString()}，同時持倉上限 ${AUTO_RULES.maxPositions} 隻，同一隻唔重複落。成交/TP/SL平倉沿用紙上 monitor（Yahoo延遲價）。<b>預設關閉，你開先行，隨時停。</b></div>
@@ -906,6 +910,19 @@ async function load(){
     try{ CANDS=await (await fetch("data/candidates.json?t="+Date.now())).json(); }catch(e){ CANDS=null; }
   }catch(e){$("headLines").innerHTML='<span class="err">未有數據：請先去 repo 嘅 Actions 分頁㩒 Run workflow 抓一次。</span>';return;}
   renderAll();
+  checkPendingAgainstWatchlist();
+}
+// 舊版待確認記錄（未有 confirmed 標記）：用 watchlist.json 核對，已冇該股就清走提示唔堆積
+async function checkPendingAgainstWatchlist(){
+  try{
+    if(!PENDING.deleted.some(x=>!x.confirmed))return;
+    const c=ghCfg(); if(!c.owner||!c.repo||!c.token)return;
+    const wl=await fetchRepoJson("watchlist.json");
+    const inWl=new Set((wl.stocks||[]).map(w=>pKey(w.market,w.code)));
+    let changed=false;
+    for(const x of PENDING.deleted)if(!x.confirmed&&!inWl.has(pKey(x.market,x.code))){x.confirmed=true;changed=true;}
+    if(changed){savePending(PENDING);renderPendingNote();}
+  }catch(e){/* 核對唔到就保留提示，唔扮已確認 */}
 }
 $("sortSel").onchange=renderStocks;
 $("techSel").onchange=renderTech;
@@ -996,6 +1013,7 @@ async function watchlistApiUpdate(mutator,msg){
     const wl=JSON.parse(b64dec(meta.content));
     if(!Array.isArray(wl.stocks)) wl.stocks=[];
     const out=mutator(wl); if(out&&out.err) throw new Error(out.err);
+    if(out&&out.noop) return wl; // 冪等操作（如刪除已唔存在嘅股）：目標狀態已達成，唔使寫入/commit
     const w=await fetch(url,{method:"PUT",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},
       body:JSON.stringify({message:msg,branch:c.branch,sha:meta.sha,content:b64enc(JSON.stringify(wl,null,1)+"\n")})});
     if(w.ok) return wl;
@@ -1152,9 +1170,11 @@ function watchDelete(market,code,name){
   if(!confirm(`刪除觀察股票 ${code} ${name}（${market==="US"?"美股":"港股"}）？\n刪除會寫入 watchlist.json，頁面即刻隱藏，並自動即刻抓取確認（約 1–5 分鐘）；預測記錄會保留。`))return;
   return enqueueWatch(async()=>{
   try{
+    let alreadyGone=false;
     await watchlistApiUpdate(wl=>{
       const i=wl.stocks.findIndex(x=>x.market===market&&x.code===code);
-      if(i<0) return {err:`watchlist.json 入面搵唔到 ${market} ${code}（可能已經刪咗）`};
+      // 冪等：watchlist 已冇該股 = 已刪除成功（連續刪除/重複㩒/其他裝置已刪），唔係失敗
+      if(i<0){alreadyGone=true;return{noop:true};}
       wl.stocks.splice(i,1);
     },`watchlist: 刪除 ${market} ${code}`);
     // 成功先至即刻反映。先 reload pending 再 merge，避免舊 state 覆寫之前刪除嘅記錄。
@@ -1163,12 +1183,17 @@ function watchDelete(market,code,name){
     PENDING.added=PENDING.added.filter(x=>!(x.market===market&&x.code===code));
     // 無論數據檔而家有冇呢隻都記低待確認刪除（DASH 未載入／已更新都唔會漏）；
     // reconcilePending 會喺抓取時間新過刪除時間、數據確認消失後先清除。
-    if(!isPendingDeleted(market,code))PENDING.deleted.push({market,code,name,at:new Date().toISOString()});
+    // watchlist 寫入成功/已冇該股 = 已確認刪除，待確認提示即刻清走唔堆積；
+    // 記錄保留 confirmed 標記隱藏卡，dashboard 確認消失後 reconcilePending 先刪記錄
+    const existDel=PENDING.deleted.find(x=>x.market===market&&x.code===code);
+    if(existDel)existDel.confirmed=true;
+    else PENDING.deleted.push({market,code,name,at:new Date().toISOString(),confirmed:true});
     savePending(PENDING);
     if(DASH)renderAll();
     // 保險：直接移除 DOM 卡，確保連續刪除每隻都即刻消失，唔靠 render 一條路
     document.getElementById("stock-"+market+"-"+code)?.remove();
-    showWatchMsg(wasPendingAdded?`已刪除待抓取股票 ${code} ${name}（已寫入 watchlist.json），自動即刻抓取確認中。`
+    showWatchMsg(alreadyGone?`已刪除 ${code} ${name}：watchlist.json 入面已經冇呢隻，確認刪除完成，頁面已即刻隱藏，自動即刻抓取更新數據檔。`
+      :wasPendingAdded?`已刪除待抓取股票 ${code} ${name}（已寫入 watchlist.json），自動即刻抓取確認中。`
       :`已刪除 ${code} ${name}，頁面已即刻隱藏，自動即刻抓取確認中。抓取期間照樣可以刪其他股票。`);
     queueFetch({market,code,present:false},`刪除 ${code} 後即刻抓取`); // 唔 await：即刻隱藏唔俾抓取阻住
   }catch(e){ showWatchMsg("刪除 "+code+" 失敗："+e.message,true); }
