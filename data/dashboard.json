@@ -23425,7 +23425,7 @@
    "name": "TSLA",
    "longName": null,
    "shortName": null,
-   "price": 395.785,
+   "price": 391.54,
    "prevClose": 393.33000000000004,
    "currency": "USD",
    "marketTime": null,
@@ -25765,23 +25765,23 @@
      "d": "2026-12-21",
      "o": 401.605,
      "h": 406.2,
-     "l": 392.9121,
-     "c": 395.785,
-     "v": 16179720,
+     "l": 391.31,
+     "c": 391.54,
+     "v": 26283081,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 21 12:45PM EST"
+   "spotTime": "Dec 21 04:00PM EST"
   },
   "QQQ": {
    "symbol": "QQQ",
    "name": "QQQ",
    "longName": null,
    "shortName": null,
-   "price": 676.79,
+   "price": 677.99,
    "prevClose": 676.7188,
    "currency": "USD",
    "marketTime": null,
@@ -28122,23 +28122,23 @@
      "o": 679.905,
      "h": 681.6039,
      "l": 672.93,
-     "c": 676.79,
-     "v": 22376726,
+     "c": 677.99,
+     "v": 42688424,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 21 12:45PM EST"
+   "spotTime": "Dec 21 04:00PM EST"
   },
   "MSFT": {
    "symbol": "MSFT",
    "name": "MSFT",
    "longName": null,
    "shortName": null,
-   "price": 461.98,
-   "prevClose": 452.15000000000003,
+   "price": 458.76,
+   "prevClose": 452.15,
    "currency": "USD",
    "marketTime": null,
    "bars": [
@@ -30477,23 +30477,23 @@
      "d": "2026-12-21",
      "o": 460.55,
      "h": 465.7395,
-     "l": 459.4506,
-     "c": 461.98,
-     "v": 12512618,
+     "l": 458.32,
+     "c": 458.76,
+     "v": 26881463,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 21 12:45PM EST"
+   "spotTime": "Dec 21 04:00PM EST"
   },
   "XOM": {
    "symbol": "XOM",
    "name": "XOM",
    "longName": null,
    "shortName": null,
-   "price": 155.3851,
+   "price": 155.9,
    "prevClose": 154.31,
    "currency": "USD",
    "marketTime": null,
@@ -32832,24 +32832,24 @@
     {
      "d": "2026-12-21",
      "o": 154.98,
-     "h": 156.055,
+     "h": 156.35,
      "l": 154,
-     "c": 155.3851,
-     "v": 4804943,
+     "c": 155.9,
+     "v": 13435885,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 21 12:45PM EST"
+   "spotTime": "Dec 21 04:02PM EST"
   },
   "TMUS": {
    "symbol": "TMUS",
    "name": "TMUS",
    "longName": null,
    "shortName": null,
-   "price": 169.02,
+   "price": 168.55,
    "prevClose": 164.96,
    "currency": "USD",
    "marketTime": null,
@@ -35188,17 +35188,17 @@
     {
      "d": "2026-12-21",
      "o": 164.23,
-     "h": 169.43,
+     "h": 169.925,
      "l": 164.0009,
-     "c": 169.02,
-     "v": 1648599,
+     "c": 168.55,
+     "v": 5010868,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-21",
    "stale": false,
-   "spotTime": "Dec 21 12:45PM EST"
+   "spotTime": "Dec 21 04:00PM EST"
   },
   "0700.HK": {
    "symbol": "0700.HK",
@@ -37572,9 +37572,14 @@
    "status": "已更新",
    "detail": "港股證券 16:00 收市行情已抓（恒指 22,214.8（0.95%，2026-12-21））；恒指期貨日間時段去到 16:30，16:00 期貨未收，唔扮已有完整期貨數據。美股今日香港時間 22:30 開市（EST，夏令21:30／冬令22:30），16:00 未開市，美股顯示最後收市價。",
    "updatedAt": "2026-12-21T17:45:47.302Z"
+  },
+  "evening": {
+   "status": "已更新",
+   "detail": "港股資金面：南向資金全日總額/逐股淨買入免費官方結構化來源未核實，NOT_AVAILABLE（港股冇三大法人，唔扮）；披露易公告自動抓取未核實，逐股連結核對。美股休市（下一個交易日香港時間 22:30 開市，EST；顯示最後收市價）。沽空：港交所免費網頁報告尚未公布（待更新，翌朝 07:10 補）；官方結構化檔案約 23:30 派送兼收費，21:00 唔扮已有",
+   "updatedAt": "2026-12-21T21:26:25.462Z"
   }
  },
- "fetchedAt": "2026-12-21T17:45:47.302Z",
+ "fetchedAt": "2026-12-21T21:26:25.462Z",
  "source": "AKShare（東方財富／新浪源，延遲未明示，唔係實時保證；最後交易日見每卡日期）",
  "sourceKey": "akshare",
  "errors": []
