@@ -1,0 +1,61 @@
+name: 紙上交易 monitor（到價自動執行）
+
+# 背後監察紙上訂單同持倉 TP/SL，閂咗網頁照跑（GitHub 伺服器執行，完全分離 Muse）。
+# 每 5 分鐘檢查一次，cron 用 UTC，星期一至五：
+#   "*/5 1-8 * * 1-5"   = 09:00–16:55 HKT，涵蓋港股 09:30–12:00／13:00–16:00 HKT
+#   "*/5 13-21 * * 1-5" = 13:00–21:55 UTC，涵蓋美股美東 09:30–16:00
+#                          （夏令 EDT = 13:30–20:00 UTC = 21:30–04:00 HKT；
+#                            冬令 EST = 14:30–21:00 UTC = 22:30–05:00 HKT）
+# script 入面會再判斷係咪真係交易時段（連夏令冬令、報價日期），休市唔執行。
+# 真實限制：Actions 排程唔保證準時，繁忙時可延遲幾分鐘到幾十分鐘，極端情況會被跳過；
+# 報價係 Yahoo Finance 延遲價，唔係即時 tick；跳空時成交價係檢查嗰刻實際報價，唔係啱啱好 TP/SL 價。
+# Private repo 注意：每 5 分鐘跑一次會食 Actions 分鐘數（每次最少計 1 分鐘），
+# Free private 每月限額好快用完；public repo 標準 runner 免費。
+on:
+  schedule:
+    - cron: "*/5 1-8 * * 1-5"
+    - cron: "*/5 13-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      practice:
+        description: "休市練習模式（用最後收市價執行，成交標明練習）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 檢查紙上訂單同 TP/SL，到價自動執行
+        run: |
+          if [ "${{ inputs.practice }}" = "true" ]; then
+            node scripts/paper-monitor.mjs --practice
+          else
+            node scripts/paper-monitor.mjs
+          fi
+      - name: 寫回 data/paper.json 並 commit（無變化唔 commit）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/paper.json
+          if git diff --cached --quiet; then
+            echo "paper.json 無變化，唔 commit"
+          else
+            git commit -m "paper: monitor $(TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M') HKT"
+            for i in 1 2 3; do
+              git push && break
+              echo "push 失敗（可能同其他 workflow 撞），rebase 後重試 $i"
+              git pull --rebase
+            done
+          fi
