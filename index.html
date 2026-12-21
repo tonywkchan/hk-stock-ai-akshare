@@ -544,7 +544,7 @@ function stockCard(m){
       <div class="headright"><span class="dim">${m.last?esc(m.last.d):""}</span><button class="delbtn" data-del="${m.w.market}:${esc(m.w.code)}" onclick="event.stopPropagation();watchDelete('${m.w.market}','${esc(m.w.code)}','${esc(m.w.name)}')">刪除</button>
       <div class="price ${cls(m.pct)}">${cur}${fmt(m.s?.price)}<br><span style="font-size:14px">${signPct(m.pct)}</span></div></div>
     </div>
-    <div class="dim">${m.last?`最後交易日 ${esc(m.last.d)}${m.w.market==="US"?"（美東）":""}｜量 ${Number(m.last.v).toLocaleString()}｜來源 ${esc(sourceLabel())}${m.s?.sourceVia?"・"+esc(m.s.sourceVia):""}`:"資料不足（抓取失敗，唔用假 0）"}</div>
+    <div class="dim">${m.last?`價格日期 ${esc(m.s?.priceDate||m.last.d)}${m.w.market==="US"?"（美東）":""}${m.s?.stale?' <span class="alertbadge">⚠ 滯後：唔係今日價，實時報價未攞到</span>':""}｜量 ${Number(m.last.v).toLocaleString()}｜來源 ${esc(sourceLabel())}${m.s?.sourceVia?"・"+esc(m.s.sourceVia):""}`:"資料不足（抓取失敗，唔用假 0）"}</div>
     <div>${m.alerts.length?m.alerts.map(a=>`<span class="alertbadge">⚠ ${esc(a)}</span>`).join(""):'<span class="infobadge">無價量警示</span>'}</div>
     <div class="metrics">
       <div class="metric">MA20<b>${cur}${fmt(m.ma[20])}</b></div>
