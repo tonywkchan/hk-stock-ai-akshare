@@ -30,6 +30,11 @@
    "isExample": true,
    "market": "US",
    "name": "英偉達 NVIDIA"
+  },
+  {
+   "code": "00100",
+   "market": "HK",
+   "name": "00100"
   }
  ]
 }
