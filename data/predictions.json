@@ -250,5 +250,19 @@
   "actualClose": null,
   "dirHit": null,
   "rangeHit": null
+ },
+ {
+  "code": "00100",
+  "market": "HK",
+  "madeDate": "2026-12-21",
+  "targetDate": "2026-12-21",
+  "direction": "偏多",
+  "low": 191.579,
+  "high": 246.021,
+  "basePrice": 218.8,
+  "outlook": "偏多（分數 72）：收市 218.80 vs MA20 155.35、MA5 210.04、20日 +113.7%、量比 1.09 倍",
+  "actualClose": null,
+  "dirHit": null,
+  "rangeHit": null
  }
 ]
