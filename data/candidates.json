@@ -1,13 +1,13 @@
 {
  "date": "2026-12-21",
- "generatedAt": "2026-12-21T21:08:22.528727+08:00",
+ "generatedAt": "2026-12-21T21:17:57.300502+08:00",
  "source": "新浪港股列表（東財限流後備，AKShare spot 同源）",
  "rulesVersion": "v1",
  "rules": "成交額≥HK$5千萬、股價≥HK$1、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
  "scanned": 360,
  "qualified": 300,
  "fetchErrors": [
-  "東方財富失敗（ReadTimeout: HTTPSConnectionPool(host='72.push2.eastmoney.com', port=443): Read timed out. (read timeout=10)）"
+  "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
  ],
  "candidates": [
   {
@@ -535,14 +535,14 @@
  ],
  "hk": {
   "date": "2026-12-21",
-  "generatedAt": "2026-12-21T21:08:22.528727+08:00",
+  "generatedAt": "2026-12-21T21:17:57.300502+08:00",
   "source": "新浪港股列表（東財限流後備，AKShare spot 同源）",
   "rulesVersion": "v1",
   "rules": "成交額≥HK$5千萬、股價≥HK$1、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
   "scanned": 360,
   "qualified": 300,
   "fetchErrors": [
-   "東方財富失敗（ReadTimeout: HTTPSConnectionPool(host='72.push2.eastmoney.com', port=443): Read timed out. (read timeout=10)）"
+   "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
   ],
   "candidates": [
    {
@@ -1071,12 +1071,12 @@
  },
  "us": {
   "date": "2026-12-21",
-  "generatedAt": "2026-12-21T21:09:02.366311+08:00",
+  "generatedAt": "2026-12-21T21:18:21.600313+08:00",
   "source": "新浪美股列表（東財限流後備，成交額=價×量估算，延遲未明示）",
   "rulesVersion": "v1",
   "rules": "成交額≥US$5千萬、股價 US$5–10000、成交量>0（排除停牌/零成交/代號含./）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。東財美股延遲約15分鐘。動量篩選，唔係投資建議。",
   "scanned": 900,
-  "qualified": 804,
+  "qualified": 805,
   "fetchErrors": [
    "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
   ],
