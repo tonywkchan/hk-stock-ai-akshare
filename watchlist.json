@@ -2,12 +2,6 @@
  "note": "改觀察清單：直接改呢個檔（GitHub 網頁㩒鉛筆改都得），下一次 Actions 抓取（07:10/16:00/21:00 HKT）或手動 Run workflow 就會生效。港股 code 用 4 位數字（0700），美股用 ticker（NVDA）。範例股票可自由刪除，唔係持股。",
  "stocks": [
   {
-   "code": "9988",
-   "isExample": true,
-   "market": "HK",
-   "name": "阿里巴巴-W"
-  },
-  {
    "code": "1299",
    "isExample": true,
    "market": "HK",
