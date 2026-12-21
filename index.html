@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>港股股市AI智慧分析（GitHub 版）</title>
+<title>港股股市 Stock RADAR</title>
 <style>
 :root{--navy:#0a1f3d;--navy2:#122c52;--ink:#16233a;--dim:#5b6b82;--line:#d8e0ec;--bg:#eef2f8;--card:#fff;--gold:#c47f00;--goldbg:#d98a00;--teal:#0e7c86;--up:#e03131;--down:#1a9e54;--warn:#b7791f}
 *{box-sizing:border-box}html{overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overscroll-behavior:none}
@@ -103,7 +103,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
  body{padding-left:216px}
  nav.bottom{left:0;right:auto;top:0;bottom:0;width:216px;border-top:0;border-right:1px solid var(--line);background:linear-gradient(180deg,#0d1c36,#081426)}
  nav.bottom .inner{flex-direction:column;overflow:visible;padding:18px 14px;gap:6px}
- nav.bottom .inner::before{content:"港股 AI\A智慧分析・STOCK RADAR";white-space:pre-line;font-size:21px;font-weight:800;color:#7fb3ff;line-height:1.5;padding:6px 8px 16px}
+ nav.bottom .inner::before{content:"港股股市\AStock RADAR";white-space:pre-line;font-size:21px;font-weight:800;color:#7fb3ff;line-height:1.5;padding:6px 8px 16px}
  nav.bottom button{text-align:left;border-radius:12px;padding:11px 14px;font-size:15px}
  nav.bottom button:hover{background:#16294a}
  .stocks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:12px}
@@ -117,7 +117,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 </head>
 <body>
 <header><div class="wrap">
-<h1>港股股市AI智慧分析</h1>
+<h1>港股股市 Stock RADAR</h1>
 <div class="hline" id="headLines">載入緊 data/dashboard.json…（GitHub Actions 每日 07:10／16:00／21:00 HKT 定時抓取，完全分離 Muse）</div>
 <div class="stats" id="stats"></div>
 <div class="accuracy" id="accuracy">預測準確率載入中…</div>
@@ -139,6 +139,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <option value="yahoo">Yahoo Finance（延遲）</option>
 </select></label></div>
 <div class="dim" id="sourceMsg">目前數據源載入中…</div>
+<div id="sourceStatus" aria-live="polite"></div>
 <b>新增股票到觀察清單</b>
 <div class="dim" id="watchMode">未設定 token：加／刪唔到（唔扮加到）。Token 設定喺「紙上交易」分頁下方，共用同一個。</div>
 <div class="form">
@@ -150,7 +151,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <button id="fetchNow" disabled>即刻抓取／Refresh</button></p>
 <div class="dim" id="fetchMsg"></div>
 <div class="dim" id="wMsg"></div>
-<div class="dim">寫入成功後頁面即刻反映（刪除即刻隱藏、新增即刻顯示「待抓取」卡），並自動觸發 GitHub Actions 即刻抓取（約 1–3 分鐘，期間顯示「抓取中…」），新數據到咗自動變正常卡／確認刪除；亦可隨時㩒「即刻抓取／Refresh」。即刻抓取要 token 有 Actions Read and write 權限（見紙上交易分頁 token 設定）。<b>Public repo 嘅觀察清單任何人睇到。</b></div>
+<div class="dim">寫入成功後頁面即刻反映（刪除即刻隱藏、新增即刻顯示「待抓取」卡），並自動觸發 GitHub Actions 即刻抓取（約 1–5 分鐘，期間顯示「抓取中…」），新數據到咗自動變正常卡／確認刪除；亦可隨時㩒「即刻抓取／Refresh」。即刻抓取要 token 有 Actions Read and write 權限（見紙上交易分頁 token 設定）。<b>Public repo 嘅觀察清單任何人睇到。</b></div>
 </div>
 <div class="toolbar"><label>排序 <select id="sortSel">
 <option value="default">清單次序</option><option value="pctDesc">漲幅高→低</option><option value="pctAsc">跌幅大→小</option>
@@ -187,10 +188,10 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <section class="tab" id="tab-paper">
 <h2>紙上交易（虛擬資金，唔係真交易）</h2>
   <div class="warn">⚠ 紙上交易用虛擬資金（HK$1,000,000／US$100,000），唔會落真單、唔係投資建議。
-  訂單寫入 repo 嘅 <code>data/paper.json</code>；落單／取消／平倉寫入成功後，頁面會自動觸發 GitHub Actions monitor 即刻檢查（約 1–3 分鐘，唔使齋等排程），亦可㩒「即刻檢查紙上單」手動觸發；排程約每 5 分鐘背後 monitor 做後備（閂咗網頁照跑，排程可能延遲／被丟棄），到價自動執行 BUY／SELL／TP／SL。
+  訂單寫入 repo 嘅 <code>data/paper.json</code>；落單／取消／平倉寫入成功後，頁面會自動觸發 GitHub Actions monitor 即刻檢查（約 1–5 分鐘，唔使齋等排程），亦可㩒「即刻檢查紙上單」手動觸發；排程約每 5 分鐘背後 monitor 做後備（閂咗網頁照跑，排程可能延遲／被丟棄），到價自動執行 BUY／SELL／TP／SL。
   <b>Public repo 嘅話，訂單、持倉同成交紀錄任何人睇到。</b>注意：紙上監控暫時仍用 Yahoo 延遲價，唔跟上面數據源選擇（唔靜默不一致）。報價係 Yahoo 延遲價＋排程可能延遲，成交價係檢查嗰刻實際報價，跳空唔會啱啱好 TP/SL 價。</div>
   <p><button id="paperCheckNow" disabled>即刻檢查紙上單</button>
-  <span class="dim">取消／平倉申請卡住、或者想即刻知到價未，㩒呢個觸發 monitor 檢查（約 1–3 分鐘）。</span></p>
+  <span class="dim">取消／平倉申請卡住、或者想即刻知到價未，㩒呢個觸發 monitor 檢查（約 1–5 分鐘）。</span></p>
   <div id="paperMonitorMsg" class="dim" style="margin:6px 0"></div>
   <div id="paper"><div class="card dim">載入緊 data/paper.json…</div></div>
 
@@ -215,7 +216,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
       <div class="dim" style="margin-top:6px">
         1. 去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> 開 fine-grained token：Repository access 揀 <b>Only select repositories → 只揀呢個 repo</b>；Permissions → Contents 揀 <b>Read and write</b>、Actions 揀 <b>Read and write</b>（即刻抓取觸發 workflow 要用；舊 token 冇 Actions 權限嘅話，去 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a> 改權限或者開過新 token）；其他唔使俾。<br>
         2. 將 token 貼入下面，連同 repo 資料一齊儲存。Token 只存喺你瀏覽器 localStorage，唔入程式碼、唔傳去 GitHub 以外任何地方；唔好將 token 貼去聊天或 commit 入 repo。<br>
-        3. 之後落單／取消／平倉申請會經 GitHub Contents API 寫入 <code>data/paper.json</code>，並自動觸發 paper-monitor workflow 即刻檢查（約 1–3 分鐘，期間顯示「monitor 執行中…」）；排程約每 5 分鐘做後備，但排程可能延遲／被丟棄，唔好齋等。觸發 workflow 要 token 有 Actions Read and write。
+        3. 之後落單／取消／平倉申請會經 GitHub Contents API 寫入 <code>data/paper.json</code>，並自動觸發 paper-monitor workflow 即刻檢查（約 1–5 分鐘，期間顯示「monitor 執行中…」）；排程約每 5 分鐘做後備，但排程可能延遲／被丟棄，唔好齋等。觸發 workflow 要 token 有 Actions Read and write。
       </div>
       <div class="form">
         <label>GitHub 帳戶 owner<input id="ghOwner" placeholder="tonywkchan"></label>
@@ -228,7 +229,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
     </details>
   </div>
   
-<p class="dim">改觀察清單：喺「觀察清單」分頁頂部新增、每張卡右上角刪除（寫入 <code>watchlist.json</code>），或者直接改 repo 個檔；頁面即刻反映並自動觸發即刻抓取（約 1–3 分鐘）更新數據，亦可㩒「即刻抓取／Refresh」；定時抓取照常每日三時段。範例股票唔係持股，可自由刪除。</p>
+<p class="dim">改觀察清單：喺「觀察清單」分頁頂部新增、每張卡右上角刪除（寫入 <code>watchlist.json</code>），或者直接改 repo 個檔；頁面即刻反映並自動觸發即刻抓取（約 1–5 分鐘）更新數據，亦可㩒「即刻抓取／Refresh」；定時抓取照常每日三時段。範例股票唔係持股，可自由刪除。</p>
 </section>
 
 <section class="tab" id="tab-discipline">
@@ -250,7 +251,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <p><b>預測：</b>隔日參考按偏多→盤整→偏空分組；看空警示成立時保留偏空，不降盤整。命中率只計已評估真記錄，樣本不足明示，唔用假數。</p>
 <p><b>指標公式：</b>MA＝簡單移動平均；MACD＝EMA12−EMA26，訊號線 EMA9；KD＝9 日 RSV 平滑 K/D（1/3）；RSI＝14 日 Wilder 平滑；量比＝最後量 ÷ 前 20 日平均量。</p>
 <p><b>攞唔到嘅數據：</b>恒指期貨夜盤、南向逐股淨買入、官方現金流、披露易自動公告、沽空官方數據，免費來源未核實，一律明示 NOT_AVAILABLE／資料不足，唔扮有、唔估算。</p>
-<p><b>GitHub 版限制：</b>加／刪觀察股票寫入 <code>watchlist.json</code> 後頁面即刻反映並自動觸發即刻抓取，新股行情數據約 1–3 分鐘後有（token 要有 Actions Read and write，冇嘅話頁面會明示，唔扮觸發到）；Actions 排程可能延遲；public repo 嘅清單、預測、紙上訂單任何人睇到；報價延遲，唔係即時盤中報價。</p>
+<p><b>GitHub 版限制：</b>加／刪觀察股票寫入 <code>watchlist.json</code> 後頁面即刻反映並自動觸發即刻抓取，新股行情數據約 1–5 分鐘後有（token 要有 Actions Read and write，冇嘅話頁面會明示，唔扮觸發到）；Actions 排程可能延遲；public repo 嘅清單、預測、紙上訂單任何人睇到；報價延遲，唔係即時盤中報價。</p>
 <p><b>貨幣：</b>HK$／US$ 分開顯示同計算，金額唔混合加總；清單平均只計漲跌 %。</p>
 <p>本頁係試算分析，唔係投資建議。</p>
 </div>
@@ -318,13 +319,13 @@ function renderPendingNote(){
     ...PENDING.deleted.map(x=>`<div>已刪除 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待下次抓取確認${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`),
     ...PENDING.added.map(x=>`<div>已新增 ${esc(codeName(x.code,x.name))}（${x.market==="US"?"美股":"港股"}），待抓取行情數據${x.at?"（"+esc(fmtAt(x.at))+"）":""}。</div>`)
   ];
-  el.innerHTML=rows.length?`<div class="card dim"><b>待下次抓取確認：</b>${rows.join("")}<div>已自動觸發即刻抓取確認（約 1–3 分鐘）；失敗／超時可㩒「即刻抓取／Refresh」再試。</div></div>`:"";
+  el.innerHTML=rows.length?`<div class="card dim"><b>待下次抓取確認：</b>${rows.join("")}<div>已自動觸發即刻抓取確認（約 1–5 分鐘）；失敗／超時可㩒「即刻抓取／Refresh」再試。</div></div>`:"";
 }
 function pendingCard(x){
   return `<div class="card stock" id="stock-${x.market}-${esc(x.code)}">
     <div class="head"><div class="name">${esc(codeName(x.code,x.name))} <span class="badge">${x.market==="US"?"美股":"港股"}・待抓取</span></div>
     <div class="headright"><button class="delbtn" data-del="${x.market}:${esc(x.code)}" onclick="event.stopPropagation();watchDelete('${x.market}','${esc(x.code)}','${esc(x.name||x.code)}')">刪除</button></div></div>
-    <div class="dim">已新增，待抓取：未有行情數據（唔扮有價格）。已自動觸發即刻抓取（約 1–3 分鐘），完成後呢張卡會自動變正常行情卡；如果抓取失敗／超時，可㩒上面「即刻抓取／Refresh」再試。</div>
+    <div class="dim">已新增，待抓取：未有行情數據（唔扮有價格）。已自動觸發即刻抓取（約 1–5 分鐘），完成後呢張卡會自動變正常行情卡；如果抓取失敗／超時，可㩒上面「即刻抓取／Refresh」再試。</div>
   </div>`;
 }
 
@@ -754,7 +755,7 @@ function refreshPaperMode(){
   const c=ghCfg(), ok=c.owner&&c.repo&&c.token;
   $("pSubmit").disabled=!ok;
   const pc=$("paperCheckNow"); if(pc) pc.disabled=!ok||paperMonitorBusy;
-  $("paperMode").textContent=ok?`已設定 token（${c.owner}/${c.repo}・${c.branch}），落單／取消／平倉寫入 data/paper.json 後會自動觸發 monitor 即刻檢查（約 1–3 分鐘）。`
+  $("paperMode").textContent=ok?`已設定 token（${c.owner}/${c.repo}・${c.branch}），落單／取消／平倉寫入 data/paper.json 後會自動觸發 monitor 即刻檢查（約 1–5 分鐘）。`
     :"未設定 token：唯讀模式，落唔到單（唔扮落到）。設定方法見下方「設定 token」。";
   if(typeof refreshWatchMode==="function") refreshWatchMode();
   return ok;
@@ -803,7 +804,15 @@ async function watchlistApiUpdate(mutator,msg){
 // ===== 即刻抓取：觸發 GitHub Actions fetch workflow + 輪詢新數據 =====
 // 新增／刪除成功後自動觸發；「即刻抓取／Refresh」掣手動觸發。只觸發 fetch.yml，唔掂紙上 monitor。
 let fetchBusy=false;
-const FETCH_TIMEOUT_MS=globalThis.__FETCH_TIMEOUT_MS||3*60*1000; // 超時 3 分鐘明示，唔無限等
+let pendingSource=null,sourceSwitchBusy=false; // 切換中/已寫入待抓取確認嘅源：select 唔好被 refresh 靜默 revert 返舊源
+function sourceStatus(msg,kind,retrySource){
+  const el=$("sourceStatus"); if(!el)return;
+  const color=kind==="err"?"#c0392b":kind==="ok"?"#1a7f4b":"#b7791f";
+  el.innerHTML=msg?'<div class="card" style="border:2px solid '+color+';font-weight:700;margin:8px 0">'+esc(msg)
+    +(retrySource?' <button class="ghost" onclick="switchSource(\''+retrySource+'\')">重試切換</button>':"")+'</div>':"";
+  if(kind==="err"&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+const FETCH_TIMEOUT_MS=globalThis.__FETCH_TIMEOUT_MS||5*60*1000; // 超時 5 分鐘明示（Actions 排隊+首次安裝+抓取可超過 120 秒），唔無限等
 const FETCH_POLL_MS=globalThis.__FETCH_POLL_MS||8000;
 function fetchStatus(msg,isErr){
   const el=$("fetchMsg"); if(!el)return;
@@ -833,8 +842,10 @@ async function fetchRepoJson(path){
 }
 function dashReady(dash,triggeredAt,expect){
   const at=Date.parse(dash?.fetchedAt||"")||0;
+  // 數據源切換：dashboard sourceKey 已係目標源就係完成（容忍用戶時鐘快過 GitHub 幾分鐘，
+  // 唔好因為 fetchedAt 早過本機 triggeredAt 而等到超時；舊源數據 sourceKey 唔會誤判）
+  if(expect?.source) return dash.sourceKey===expect.source&&at>triggeredAt-10*60*1000;
   if(!(at>triggeredAt)) return false;
-  if(expect?.source) return dash.sourceKey===expect.source;
   if(!expect) return true;
   const inWatch=(dash.watchlist||[]).some(w=>w.market===expect.market&&w.code===expect.code);
   if(expect.present){
@@ -858,7 +869,9 @@ async function pollDashboard(triggeredAt,expect,reason){
     }catch(e){ lastErr=e; }
     const remain=deadline-Date.now();
     if(remain<=0) break;
-    fetchStatus(`抓取中…（${esc(reason)}）GitHub Actions 運行緊，已等約 ${Math.round((Date.now()-triggeredAt)/1000)} 秒，唔好重複㩒；完成後頁面自動更新。`);
+    const waited=Math.round((Date.now()-triggeredAt)/1000);
+    fetchStatus(`抓取中…（${esc(reason)}）GitHub Actions 運行緊，已等約 ${waited} 秒（最長等 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒），唔好重複㩒；完成後頁面自動更新。`);
+    if(expect?.source)sourceStatus(`③ 抓取中：已觸發 GitHub Actions，等緊 ${SOURCE_LABELS[expect.source]} 新數據，已等約 ${waited} 秒（最長 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒，Actions 排隊可超過 120 秒）。`,"wait");
     await new Promise(res=>setTimeout(res,Math.min(FETCH_POLL_MS,remain)));
   }
   const c=ghCfg();
@@ -871,12 +884,16 @@ function queueFetch(expect,reason){
     fetchBusy=true; refreshWatchMode();
     try{
       fetchStatus(`抓取中…（${esc(reason)}）觸發緊 GitHub Actions…`);
+      if(expect?.source)sourceStatus(`② 已寫入 data/settings.json，觸發緊 GitHub Actions 抓取 ${SOURCE_LABELS[expect.source]}…`,"wait");
       const triggeredAt=await dispatchFetch();
+      if(expect?.source)sourceStatus(`③ 已觸發 GitHub Actions，等緊 ${SOURCE_LABELS[expect.source]} 新數據（最長等 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒）…`,"wait");
       const dash=await pollDashboard(triggeredAt,expect,reason);
       fetchStatus(`抓取完成，數據已更新（最後抓取 ${new Date(dash.fetchedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT）。`);
+      if(expect?.source){pendingSource=null;sourceStatus(`④ 完成：數據源已切換做 ${SOURCE_LABELS[expect.source]}，新數據已載入。`,"ok");}
       return dash;
     }catch(e){
       fetchStatus(esc(e.message),true);
+      if(expect?.source)sourceStatus(`切換未完成：${e.message} 設定檔已寫入 ${SOURCE_LABELS[expect.source]}（下次定時/手動抓取會用新源），頁面而家仍顯示舊數據；可㩒「即刻抓取／Refresh」再試。`,"err",expect.source);
       return null;
     }finally{ fetchBusy=false; refreshWatchMode(); }
   };
@@ -900,14 +917,14 @@ function showWatchMsg(msg,isErr){
 }
 function refreshWatchMode(){
   const c=ghCfg(), hasToken=!!(c.owner&&c.repo&&c.token);
-  // 抓取輪詢（約1-3分鐘）唔可以 disable 加/刪：用戶刪完第一隻要即刻刪第二隻。
+  // 抓取輪詢（約1-5分鐘）唔可以 disable 加/刪：用戶刪完第一隻要即刻刪第二隻。
   // 加/刪只喺寫入 watchlist.json 嗰幾秒（watchBusy）暫停防並發；刪除掣冇 token 時都保持可㩒，
   // 㩒落去會當眼顯示原因，唔好靜默 disable 令用戶以為壞咗。
   const okWrite=hasToken&&!watchBusy;
   const add=$("wAdd"); if(add) add.disabled=!okWrite;
   const fn=$("fetchNow"); if(fn) fn.disabled=!hasToken||fetchBusy;
-  const ss=$("sourceSel"); if(ss){ ss.disabled=!hasToken||watchBusy; if(DASH) ss.value=sourceKey(); }
-  const sm=$("sourceMsg"); if(sm&&DASH) sm.textContent=`目前數據源：${sourceLabel()}。`+(!hasToken?"未設定 token，改唔到數據源（去紙上交易分頁下方設定）。":"揀完即寫入 data/settings.json 並自動即刻抓取（約 1–3 分鐘）。紙上監控仍用 Yahoo 延遲價。");
+  const ss=$("sourceSel"); if(ss){ ss.disabled=!hasToken||watchBusy||sourceSwitchBusy; ss.value=pendingSource||sourceKey(); }
+  const sm=$("sourceMsg"); if(sm&&DASH) sm.textContent=`目前數據源：${sourceLabel()}。`+(!hasToken?"未設定 token，改唔到數據源（去紙上交易分頁下方設定）。":"揀完即寫入 data/settings.json 並自動即刻抓取（約 1–5 分鐘，狀態喺下面當眼顯示）。紙上監控仍用 Yahoo 延遲價。");
   document.querySelectorAll("[data-del]").forEach(b=>{b.disabled=watchBusy;
     b.title=hasToken?"刪除呢隻觀察股票":"未設定 token：㩒落去睇點設定";});
   const wm=$("watchMode");
@@ -922,7 +939,7 @@ function watchDelete(market,code,name){
   const c=ghCfg();
   if(!(c.owner&&c.repo&&c.token)){showWatchMsg("未設定 token，刪唔到 "+code+"。請去「紙上交易」分頁下方設定 token（owner、repo、token 要齊，Contents + Actions Read and write），儲存後刪除掣即刻可用。",true);return;}
   if(watchBusy){showWatchMsg("寫入 watchlist.json 中，幾秒後再㩒刪除 "+code+"。",true);return;}
-  if(!confirm(`刪除觀察股票 ${code} ${name}（${market==="US"?"美股":"港股"}）？\n刪除會寫入 watchlist.json，頁面即刻隱藏，並自動即刻抓取確認（約 1–3 分鐘）；預測記錄會保留。`))return;
+  if(!confirm(`刪除觀察股票 ${code} ${name}（${market==="US"?"美股":"港股"}）？\n刪除會寫入 watchlist.json，頁面即刻隱藏，並自動即刻抓取確認（約 1–5 分鐘）；預測記錄會保留。`))return;
   return enqueueWatch(async()=>{
   try{
     await watchlistApiUpdate(wl=>{
@@ -952,7 +969,7 @@ $("wAdd").onclick=async()=>{
   const n=normalizeCode($("wCode").value,market);
   if(n.err){ $("wMsg").innerHTML='<span class="err">'+esc(n.err)+"</span>"; return; }
   const name=$("wName").value.trim()||n.code;
-  if(!confirm(`新增觀察股票：${market==="US"?"美股":"港股"} ${n.code} ${name}，寫入 watchlist.json？頁面即刻顯示待抓取卡，並自動即刻抓取（約 1–3 分鐘）攞行情數據。`))return;
+  if(!confirm(`新增觀察股票：${market==="US"?"美股":"港股"} ${n.code} ${name}，寫入 watchlist.json？頁面即刻顯示待抓取卡，並自動即刻抓取（約 1–5 分鐘）攞行情數據。`))return;
   return enqueueWatch(async()=>{
   try{
     await watchlistApiUpdate(wl=>{
@@ -982,25 +999,37 @@ async function settingsApiUpdate(source){
     const r=await fetchTimeout(`${url}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`,{headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json"}});
     let sha=null;
     if(r.ok) sha=(await r.json()).sha;
-    else if(r.status!==404) throw new Error(`讀取 data/settings.json 失敗 HTTP ${r.status}`);
+    else if(r.status!==404) throw new Error(`讀取 data/settings.json 失敗 HTTP ${r.status}${r.status===403||r.status===404?"：token 可能未授權呢個 repo（Repository access 要加入 hk-stock-ai-akshare，Contents Read and write）":""}`);
     const body={message:`數據源改做 ${source}`,branch:c.branch,content:b64enc(JSON.stringify({source},null,1)+"\n")};
     if(sha) body.sha=sha;
-    const w=await fetch(url,{method:"PUT",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});
+    const w=await fetchTimeout(url,{method:"PUT",headers:{Authorization:`Bearer ${c.token}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});
     if(w.ok) return;
     if(w.status===409&&attempt<3){ await new Promise(res=>setTimeout(res,600*(attempt+1))); continue; }
-    throw new Error(`寫入 data/settings.json 失敗 HTTP ${w.status}`);
+    throw new Error(`寫入 data/settings.json 失敗 HTTP ${w.status}${w.status===403||w.status===404?"：token 可能未授權呢個 repo（去 https://github.com/settings/personal-access-tokens 將 Repository access 加入 hk-stock-ai-akshare，Contents + Actions Read and write，再貼返入頁面）":""}`);
   }
   throw new Error("寫入衝突，請再試一次");
 }
-$("sourceSel").onchange=async e=>{
-  const source=e.target.value;
-  if(source===sourceKey()) return;
-  if(!confirm(`數據源改做「${SOURCE_LABELS[source]}」？寫入 data/settings.json 後自動即刻抓取（約 1–3 分鐘）。紙上監控仍用 Yahoo 延遲價。`)){ e.target.value=sourceKey(); return; }
+async function switchSource(source){
+  if(sourceSwitchBusy)return;
+  if(source===sourceKey()&&!pendingSource){sourceStatus("","");return;}
+  pendingSource=source; sourceSwitchBusy=true; refreshWatchMode();
+  sourceStatus(`① 寫入中：將數據源 ${SOURCE_LABELS[source]} 寫入 data/settings.json…`,"wait");
   try{
     await settingsApiUpdate(source);
-    showWatchMsg(`數據源已改做 ${SOURCE_LABELS[source]}（已寫入 data/settings.json），自動即刻抓取中。`);
-    queueFetch({source},`切換數據源 ${source} 後即刻抓取`);
-  }catch(err){ e.target.value=sourceKey(); showWatchMsg(err.message,true); }
+  }catch(err){
+    // 寫入失敗：select 保留用戶揀嘅源並當眼講明實際仍係舊源，唔靜默 revert 令人困惑；有重試掣
+    sourceStatus(`切換失敗（未寫入）：${err.message} 實際數據源仍係 ${SOURCE_LABELS[sourceKey()]}，上面選擇器保留你揀嘅 ${SOURCE_LABELS[source]} 方便重試。`,"err",source);
+    showWatchMsg(err.message,true);
+    return;
+  }finally{ sourceSwitchBusy=false; refreshWatchMode(); }
+  showWatchMsg(`數據源已改做 ${SOURCE_LABELS[source]}（已寫入 data/settings.json），自動即刻抓取中。`);
+  await queueFetch({source},`切換數據源 ${source} 後即刻抓取`);
+}
+$("sourceSel").onchange=e=>{
+  const source=e.target.value;
+  if(source===sourceKey()&&!pendingSource) return;
+  if(!confirm(`數據源改做「${SOURCE_LABELS[source]}」？寫入 data/settings.json 後自動即刻抓取（約 1–5 分鐘）。紙上監控仍用 Yahoo 延遲價。`)){ e.target.value=pendingSource||sourceKey(); return; }
+  switchSource(source);
 };
 $("fetchNow").onclick=()=>{ queueFetch(null,"手動即刻抓取／Refresh"); };
 let paperData=null;
@@ -1133,7 +1162,7 @@ function queuePaperMonitor(expect,reason){
   return paperMonitorChain;
 }
 async function paperCancel(id){
-  if(!confirm("申請取消呢張紙上訂單？寫入後會自動觸發 monitor 即刻檢查取消（約 1–3 分鐘；如果已經到價成交就取消唔到）。"))return;
+  if(!confirm("申請取消呢張紙上訂單？寫入後會自動觸發 monitor 即刻檢查取消（約 1–5 分鐘；如果已經到價成交就取消唔到）。"))return;
   try{ paperData=await paperApiUpdate(p=>{const o=p.orders.find(x=>x.id===id&&x.status==="pending");
     if(!o)return{err:"訂單已經唔係待成交狀態"}; o.cancelRequested=true;},"paper: 申請取消訂單");
     renderPaper(); showPaperMsg("已寫入取消申請，自動觸發 monitor 即刻檢查取消中…");

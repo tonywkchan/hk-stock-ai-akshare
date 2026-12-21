@@ -42,8 +42,18 @@ function usMarketStatus(now = new Date()) {
 
 async function fetchYahoo(symbol) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=2y&interval=1d&events=div%2Csplit`;
-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-  if (!res.ok) throw new Error(`Yahoo Finance HTTP ${res.status}`);
+  // 每隻 15 秒 timeout + 失敗重試一次：一隻 hang 住唔可以拖死成批並行抓取令頁面等到超時
+  let res, lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(15000) });
+      if (res.ok) break;
+      lastErr = new Error(`Yahoo Finance HTTP ${res.status}`);
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (e) { lastErr = e; }
+    if (attempt === 0) await new Promise(r => setTimeout(r, 2000));
+  }
+  if (!res?.ok) throw lastErr ?? new Error("Yahoo Finance 抓取失敗");
   const j = await res.json();
   const r = j?.chart?.result?.[0];
   if (!r) throw new Error("Yahoo Finance 無此代號資料");
@@ -201,6 +211,8 @@ async function main() {
   writeFileSync(predPath, JSON.stringify(predictions, null, 1));
   console.log(`[${slot}] 抓到 ${Object.keys(snaps).length}/${symbols.length}，預測記錄 ${predictions.length} 條`);
   console.log(detail);
-  if (Object.keys(snaps).length === 0 && source === "yahoo") { console.error("全部抓取失敗"); process.exit(1); }
+  // 全部失敗都唔 exit(1)：dashboard 已寫入錯誤+sourceKey，workflow 要 commit 到，
+  // 頁面先睇到失敗原因同新數據源，唔會輪詢等到超時以為冇反應。
+  if (Object.keys(snaps).length === 0) console.error("全部抓取失敗（已寫入 dashboard 錯誤狀態，照 commit）");
 }
 main();
