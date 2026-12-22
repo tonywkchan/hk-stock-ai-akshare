@@ -84,7 +84,7 @@
    "name": "^HSI",
    "longName": null,
    "shortName": null,
-   "price": 22292.23,
+   "price": 22283.119,
    "prevClose": 22214.801,
    "currency": "HKD",
    "marketTime": null,
@@ -2425,22 +2425,22 @@
      "o": 22196.64,
      "h": 22342.33,
      "l": 22154.74,
-     "c": 22292.23,
-     "v": 4238170624,
+     "c": 22283.119,
+     "v": 4824527768,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:12"
+   "spotTime": "11:34"
   },
   "^HSCE": {
    "symbol": "^HSCE",
    "name": "^HSCE",
    "longName": null,
    "shortName": null,
-   "price": 7611.7,
+   "price": 7609.44,
    "prevClose": 7603.5,
    "currency": "HKD",
    "marketTime": null,
@@ -4781,15 +4781,15 @@
      "o": 7584.59,
      "h": 7630.39,
      "l": 7558.76,
-     "c": 7611.7,
-     "v": 771546676,
+     "c": 7609.44,
+     "v": 858082460,
      "adj": null
     }
    ],
    "sourceVia": "新浪+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:12"
+   "spotTime": "11:34"
   },
   "^DJI": {
    "symbol": "^DJI",
@@ -11861,7 +11861,7 @@
    "name": "2513.HK",
    "longName": null,
    "shortName": null,
-   "price": 525.5,
+   "price": 537,
    "prevClose": 565,
    "currency": "HKD",
    "marketTime": null,
@@ -13995,22 +13995,22 @@
      "o": 545,
      "h": 561,
      "l": 510.5,
-     "c": 525.5,
-     "v": 7278273,
+     "c": 537,
+     "v": 7955958,
      "adj": null
     }
    ],
    "sourceVia": "東方財富+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:09"
+   "spotTime": "11:31"
   },
   "9992.HK": {
    "symbol": "9992.HK",
    "name": "9992.HK",
    "longName": null,
    "shortName": null,
-   "price": 143.1,
+   "price": 143.2,
    "prevClose": 144.2,
    "currency": "HKD",
    "marketTime": null,
@@ -16350,23 +16350,23 @@
      "d": "2026-12-22",
      "o": 144.1,
      "h": 145.9,
-     "l": 143.1,
-     "c": 143.1,
-     "v": 3237724,
+     "l": 142.6,
+     "c": 143.2,
+     "v": 3781324,
      "adj": null
     }
    ],
    "sourceVia": "東方財富+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:09"
+   "spotTime": "11:31"
   },
   "9988.HK": {
    "symbol": "9988.HK",
    "name": "9988.HK",
    "longName": null,
    "shortName": null,
-   "price": 82.65,
+   "price": 82.75,
    "prevClose": 84.45,
    "currency": "HKD",
    "marketTime": null,
@@ -18707,22 +18707,22 @@
      "o": 83.05,
      "h": 83.4,
      "l": 82.35,
-     "c": 82.65,
-     "v": 19162199,
+     "c": 82.75,
+     "v": 20009599,
      "adj": null
     }
    ],
    "sourceVia": "東方財富+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:09"
+   "spotTime": "11:31"
   },
   "9866.HK": {
    "symbol": "9866.HK",
    "name": "9866.HK",
    "longName": null,
    "shortName": null,
-   "price": 21.66,
+   "price": 21.6,
    "prevClose": 21.78,
    "currency": "HKD",
    "marketTime": null,
@@ -21063,22 +21063,22 @@
      "o": 21.78,
      "h": 22,
      "l": 21.52,
-     "c": 21.66,
-     "v": 786512,
+     "c": 21.6,
+     "v": 896672,
      "adj": null
     }
    ],
    "sourceVia": "東方財富+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:09"
+   "spotTime": "11:31"
   },
   "9868.HK": {
    "symbol": "9868.HK",
    "name": "9868.HK",
    "longName": null,
    "shortName": null,
-   "price": 39.14,
+   "price": 39.08,
    "prevClose": 39.72,
    "currency": "HKD",
    "marketTime": null,
@@ -23419,15 +23419,15 @@
      "o": 39.64,
      "h": 39.78,
      "l": 38.92,
-     "c": 39.14,
-     "v": 5119692,
+     "c": 39.08,
+     "v": 5535192,
      "adj": null
     }
    ],
    "sourceVia": "東方財富+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:09"
+   "spotTime": "11:31"
   },
   "TSLA": {
    "symbol": "TSLA",
@@ -35214,7 +35214,7 @@
    "name": "0700.HK",
    "longName": null,
    "shortName": null,
-   "price": 349.6,
+   "price": 349.2,
    "prevClose": 349.4,
    "currency": "HKD",
    "marketTime": null,
@@ -37555,15 +37555,15 @@
      "o": 352.2,
      "h": 352.4,
      "l": 348,
-     "c": 349.6,
-     "v": 6096962,
+     "c": 349.2,
+     "v": 6622331,
      "adj": null
     }
    ],
    "sourceVia": "東方財富+新浪實時",
    "priceDate": "2026-12-22",
    "stale": false,
-   "spotTime": "11:09"
+   "spotTime": "11:31"
   }
  },
  "slots": {
@@ -37574,8 +37574,8 @@
   },
   "morning": {
    "status": "已更新",
-   "detail": "美股收市（美東 16:00 EST = 香港清晨 05:00）：三大指數 道指 49,574.63（1.23%，2026-12-18）、標普 7,301.33（1.46%，2026-12-18）、納指 24,888.18（1.92%，2026-12-18）；美股觀察 NVDA US$141.22（2026-12-18 美東收市）。恒指上日收市 22,209.87（0.92%，2026-12-21）；恒指期貨夜盤（17:00–翌日03:00）免費來源未核實，NOT_AVAILABLE（唔用現貨扮期貨）。港股＋美股隔日預測已更新。沽空：港交所免費網頁報告尚未公布（待更新，翌朝 07:10 補）；官方結構化檔案約 23:30 派送兼收費，21:00 唔扮已有",
-   "updatedAt": "2026-12-21T01:58:34.074Z"
+   "detail": "美股收市（美東 16:00 EST = 香港清晨 05:00）：三大指數 道指 49,799.83（0.45%，2026-12-21）、標普 7,349.16（0.66%，2026-12-21）、納指 25,017.28（0.52%，2026-12-21）；美股觀察 TSLA US$391.54（2026-12-21 美東收市）、QQQ US$677.99（2026-12-21 美東收市）、MSFT US$458.76（2026-12-21 美東收市）、XOM US$155.90（2026-12-21 美東收市）、TMUS US$168.55（2026-12-21 美東收市）。恒指上日收市 22,283.12（0.31%，2026-12-22）；恒指期貨夜盤（17:00–翌日03:00）免費來源未核實，NOT_AVAILABLE（唔用現貨扮期貨）。港股＋美股隔日預測已更新。沽空：港交所免費網頁報告尚未公布（待更新，翌朝 07:10 補）；官方結構化檔案約 23:30 派送兼收費，21:00 唔扮已有",
+   "updatedAt": "2026-12-22T03:51:58.156Z"
   },
   "close": {
    "status": "已更新",
@@ -37588,7 +37588,7 @@
    "updatedAt": "2026-12-21T21:26:25.462Z"
   }
  },
- "fetchedAt": "2026-12-22T03:31:06.605Z",
+ "fetchedAt": "2026-12-22T03:51:58.156Z",
  "source": "AKShare（東方財富／新浪源，延遲未明示，唔係實時保證；最後交易日見每卡日期）",
  "sourceKey": "akshare",
  "errors": []
