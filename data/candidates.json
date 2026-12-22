@@ -1,1082 +1,1068 @@
 {
  "date": "2026-12-22",
- "generatedAt": "2026-12-22T05:26:35.585870+08:00",
+ "generatedAt": "2026-12-22T09:52:39.718932+08:00",
  "source": "新浪港股列表（東財限流後備，AKShare spot 同源）",
  "rulesVersion": "v1",
  "rules": "成交額≥HK$5千萬、股價≥HK$1、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
- "scanned": 360,
- "qualified": 300,
+ "scanned": 60,
+ "qualified": 44,
  "fetchErrors": [
   "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
  ],
  "candidates": [
   {
-   "code": "2513",
-   "name": "智谱",
-   "price": 565,
-   "changePct": 10.78431,
-   "volume": 14721630,
-   "amount": 8069325610,
-   "high": 569.5,
-   "low": 522.5,
-   "prevClose": 510,
+   "code": "1299",
+   "name": "友邦保险",
+   "price": 71.6,
+   "changePct": 2.21271,
+   "volume": 10100983,
+   "amount": 712661783,
+   "high": 71.65,
+   "low": 70.4,
+   "prevClose": 70.05,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:07",
+   "tickTime": "2026/12/22 09:37:13",
    "market": "HK",
-   "score": 86.1,
+   "score": 72.2,
    "scoreParts": {
-    "liquidity": 29.1,
-    "momentum": 30,
-    "position": 18.1,
-    "risk": 8.9
+    "liquidity": 18.5,
+    "momentum": 14.4,
+    "position": 19.2,
+    "risk": 20
    },
    "reasons": [
-    "成交額 HK$80.69億（流動性高）",
-    "今日升 10.8%（動量強，追入風險高）",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "0700",
-   "name": "腾讯控股",
-   "price": 349.39999,
-   "changePct": 2.46334,
-   "volume": 23621470,
-   "amount": 8225707501,
-   "high": 351,
-   "low": 341,
-   "prevClose": 341,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:10",
-   "market": "HK",
-   "score": 79.4,
-   "scoreParts": {
-    "liquidity": 29.2,
-    "momentum": 14.9,
-    "position": 16.8,
-    "risk": 18.6
-   },
-   "reasons": [
-    "成交額 HK$82.26億（流動性高）",
-    "今日升 2.5%",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "9992",
-   "name": "泡泡玛特",
-   "price": 144.2,
-   "changePct": 5.25547,
-   "volume": 14100226,
-   "amount": 2004959678,
-   "high": 144.7,
-   "low": 138.1,
-   "prevClose": 137,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 77.7,
-   "scoreParts": {
-    "liquidity": 23,
-    "momentum": 20.5,
-    "position": 18.5,
-    "risk": 15.7
-   },
-   "reasons": [
-    "成交額 HK$20.05億（流動性高）",
-    "今日升 5.3%（動量強，追入風險高）",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "9988",
-   "name": "阿里巴巴－Ｗ",
-   "price": 84.45,
-   "changePct": 3.68324,
-   "volume": 76754214,
-   "amount": 6450369722,
-   "high": 85.2,
-   "low": 81.45,
-   "prevClose": 81.45,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 77.5,
-   "scoreParts": {
-    "liquidity": 28.1,
-    "momentum": 17.4,
-    "position": 16,
-    "risk": 16
-   },
-   "reasons": [
-    "成交額 HK$64.50億（流動性高）",
-    "今日升 3.7%",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "9866",
-   "name": "蔚来－ＳＷ",
-   "price": 21.78,
-   "changePct": 9.94448,
-   "volume": 8972558,
-   "amount": 193265123,
-   "high": 21.86,
-   "low": 21,
-   "prevClose": 19.81,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:08",
-   "market": "HK",
-   "score": 77.3,
-   "scoreParts": {
-    "liquidity": 12.9,
-    "momentum": 29.9,
-    "position": 18.1,
-    "risk": 16.4
-   },
-   "reasons": [
-    "成交額 HK$1.93億",
-    "今日升 9.9%（動量強，追入風險高）",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "9868",
-   "name": "小鹏集团－Ｗ",
-   "price": 39.72,
-   "changePct": 13.22691,
-   "volume": 41017198,
-   "amount": 1598911044,
-   "high": 40.2,
-   "low": 36.62,
-   "prevClose": 35.08,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 76.7,
-   "scoreParts": {
-    "liquidity": 22,
-    "momentum": 30,
-    "position": 17.3,
-    "risk": 7.4
-   },
-   "reasons": [
-    "成交額 HK$15.99億（流動性高）",
-    "今日升 13.2%（動量強，追入風險高）",
-    "現價貼近今日高位",
-    "今日波幅 10.2%（波動大，扣風險分）"
-   ]
-  },
-  {
-   "code": "0100",
-   "name": "MINIMAX-W",
-   "price": 247.60001,
-   "changePct": 13.16271,
-   "volume": 39383845,
-   "amount": 9447375622,
-   "high": 256.4,
-   "low": 224.4,
-   "prevClose": 218.8,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:08",
-   "market": "HK",
-   "score": 74.8,
-   "scoreParts": {
-    "liquidity": 29.8,
-    "momentum": 30,
-    "position": 14.5,
-    "risk": 0.6
-   },
-   "reasons": [
-    "成交額 HK$94.47億（流動性高）",
-    "今日升 13.2%（動量強，追入風險高）",
-    "今日波幅 14.6%（波動大，扣風險分）"
-   ]
-  },
-  {
-   "code": "1810",
-   "name": "小米集团－Ｗ",
-   "price": 24.7,
-   "changePct": 1.98184,
-   "volume": 105218376,
-   "amount": 2589427161,
-   "high": 24.78,
-   "low": 24.26,
-   "prevClose": 24.22,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 74.8,
-   "scoreParts": {
-    "liquidity": 24.1,
-    "momentum": 14,
-    "position": 16.9,
-    "risk": 19.8
-   },
-   "reasons": [
-    "成交額 HK$25.89億（流動性高）",
-    "今日升 2.0%",
+    "成交額 HK$7.13億（流動性高）",
+    "今日升 2.2%",
     "現價貼近今日高位"
    ]
   },
   {
    "code": "1548",
    "name": "金斯瑞生物科技",
-   "price": 39,
-   "changePct": 12.39193,
-   "volume": 42932674,
-   "amount": 1637832786,
-   "high": 39.44,
-   "low": 35.28,
-   "prevClose": 34.7,
+   "price": 40.2,
+   "changePct": 3.07692,
+   "volume": 5370838,
+   "amount": 213575574,
+   "high": 40.2,
+   "low": 39.2,
+   "prevClose": 39,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
+   "tickTime": "2026/12/22 09:37:15",
    "market": "HK",
-   "score": 74.7,
+   "score": 68.6,
    "scoreParts": {
-    "liquidity": 22.1,
-    "momentum": 30,
-    "position": 17.9,
-    "risk": 4.6
-   },
-   "reasons": [
-    "成交額 HK$16.38億（流動性高）",
-    "今日升 12.4%（動量強，追入風險高）",
-    "現價貼近今日高位",
-    "今日波幅 12.0%（波動大，扣風險分）"
-   ]
-  },
-  {
-   "code": "1024",
-   "name": "快手－Ｗ",
-   "price": 23.96,
-   "changePct": 12.38274,
-   "volume": 138989538,
-   "amount": 3260341805,
-   "high": 24.38,
-   "low": 21.46,
-   "prevClose": 21.32,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 74.3,
-   "scoreParts": {
-    "liquidity": 25.1,
-    "momentum": 30,
-    "position": 17.1,
-    "risk": 2
-   },
-   "reasons": [
-    "成交額 HK$32.60億（流動性高）",
-    "今日升 12.4%（動量強，追入風險高）",
-    "現價貼近今日高位",
-    "今日波幅 13.7%（波動大，扣風險分）"
-   ]
-  },
-  {
-   "code": "9888",
-   "name": "百度集团－Ｗ",
-   "price": 62.75,
-   "changePct": 4.23588,
-   "volume": 11577210,
-   "amount": 722579093,
-   "high": 63,
-   "low": 60.8,
-   "prevClose": 60.2,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 72.2,
-   "scoreParts": {
-    "liquidity": 18.6,
-    "momentum": 18.5,
-    "position": 17.7,
-    "risk": 17.5
-   },
-   "reasons": [
-    "成交額 HK$7.23億（流動性高）",
-    "今日升 4.2%",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "2015",
-   "name": "理想汽车－Ｗ",
-   "price": 46.9,
-   "changePct": 5.48808,
-   "volume": 12326731,
-   "amount": 575450548,
-   "high": 47.24,
-   "low": 45.3,
-   "prevClose": 44.46,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 71.4,
-   "scoreParts": {
-    "liquidity": 17.6,
-    "momentum": 21,
-    "position": 16.5,
-    "risk": 16.4
-   },
-   "reasons": [
-    "成交額 HK$5.75億（流動性高）",
-    "今日升 5.5%（動量強，追入風險高）",
-    "現價貼近今日高位"
-   ]
-  },
-  {
-   "code": "3317",
-   "name": "迅策",
-   "price": 66.4,
-   "changePct": 42.18416,
-   "volume": 20594495,
-   "amount": 1213584395,
-   "high": 66.4,
-   "low": 47.58,
-   "prevClose": 46.7,
-   "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
-   "market": "HK",
-   "score": 70.8,
-   "scoreParts": {
-    "liquidity": 20.8,
-    "momentum": 30,
+    "liquidity": 13.3,
+    "momentum": 16.2,
     "position": 20,
-    "risk": 0
+    "risk": 19.1
    },
    "reasons": [
-    "成交額 HK$12.14億（流動性高）",
-    "今日升 42.2%（動量強，追入風險高）",
-    "現價貼近今日高位",
-    "今日波幅 40.3%（波動大，扣風險分）"
+    "成交額 HK$2.14億",
+    "今日升 3.1%",
+    "現價貼近今日高位"
    ]
   },
   {
-   "code": "0020",
-   "name": "商汤－Ｗ",
-   "price": 1.03,
-   "changePct": 6.18556,
-   "volume": 512394558,
-   "amount": 519944812,
-   "high": 1.035,
-   "low": 0.97,
-   "prevClose": 0.97,
+   "code": "2269",
+   "name": "药明生物",
+   "price": 51.15,
+   "changePct": 2.62841,
+   "volume": 1940476,
+   "amount": 98173906,
+   "high": 51.2,
+   "low": 50,
+   "prevClose": 49.84,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
+   "tickTime": "2026/12/22 09:37:15",
    "market": "HK",
-   "score": 70.8,
+   "score": 63.7,
    "scoreParts": {
-    "liquidity": 17.2,
-    "momentum": 22.4,
-    "position": 18.5,
-    "risk": 12.8
+    "liquidity": 9.9,
+    "momentum": 15.3,
+    "position": 19.2,
+    "risk": 19.4
    },
    "reasons": [
-    "成交額 HK$5.20億（流動性高）",
-    "今日升 6.2%（動量強，追入風險高）",
+    "成交額 HK$0.98億",
+    "今日升 2.6%",
+    "現價貼近今日高位"
+   ]
+  },
+  {
+   "code": "6160",
+   "name": "百济神州",
+   "price": 274.4,
+   "changePct": 1.5544,
+   "volume": 385797,
+   "amount": 104493324,
+   "high": 274.4,
+   "low": 269.4,
+   "prevClose": 270.2,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 63.3,
+   "scoreParts": {
+    "liquidity": 10.2,
+    "momentum": 13.1,
+    "position": 20,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$1.04億",
+    "今日升 1.6%",
+    "現價貼近今日高位"
+   ]
+  },
+  {
+   "code": "0100",
+   "name": "MINIMAX-W",
+   "price": 247.6,
+   "changePct": 0,
+   "volume": 3850403,
+   "amount": 928741370,
+   "high": 248.8,
+   "low": 235.2,
+   "prevClose": 247.6,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 62.5,
+   "scoreParts": {
+    "liquidity": 19.7,
+    "momentum": 10,
+    "position": 18.2,
+    "risk": 14.6
+   },
+   "reasons": [
+    "成交額 HK$9.29億（流動性高）",
+    "今日漲跌 +0.0%",
+    "現價貼近今日高位"
+   ]
+  },
+  {
+   "code": "9880",
+   "name": "优必选",
+   "price": 79.85,
+   "changePct": 1.71975,
+   "volume": 1190114,
+   "amount": 94333130,
+   "high": 79.9,
+   "low": 78.5,
+   "prevClose": 78.5,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 62.5,
+   "scoreParts": {
+    "liquidity": 9.7,
+    "momentum": 13.4,
+    "position": 19.3,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$0.94億",
+    "今日升 1.7%",
     "現價貼近今日高位"
    ]
   },
   {
    "code": "2359",
    "name": "药明康德",
-   "price": 198.10001,
-   "changePct": 3.55463,
-   "volume": 4839069,
-   "amount": 951718864,
-   "high": 199.5,
-   "low": 190.2,
-   "prevClose": 191.3,
+   "price": 200.8,
+   "changePct": 1.36295,
+   "volume": 556082,
+   "amount": 110651032,
+   "high": 201,
+   "low": 197.9,
+   "prevClose": 198.1,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:10",
+   "tickTime": "2026/12/22 09:37:15",
    "market": "HK",
-   "score": 69.5,
+   "score": 61.9,
    "scoreParts": {
-    "liquidity": 19.8,
-    "momentum": 17.1,
-    "position": 17,
-    "risk": 15.6
+    "liquidity": 10.4,
+    "momentum": 12.7,
+    "position": 18.7,
+    "risk": 20
    },
    "reasons": [
-    "成交額 HK$9.52億（流動性高）",
-    "今日升 3.6%",
+    "成交額 HK$1.11億",
+    "今日升 1.4%",
     "現價貼近今日高位"
    ]
   },
   {
-   "code": "1211",
-   "name": "比亚迪股份",
-   "price": 56.3,
-   "changePct": 2.45678,
-   "volume": 21891341,
-   "amount": 1230337195,
-   "high": 56.7,
-   "low": 55,
-   "prevClose": 54.95,
+   "code": "2318",
+   "name": "中国平安",
+   "price": 49.88,
+   "changePct": 0.56452,
+   "volume": 2193909,
+   "amount": 109006972,
+   "high": 49.88,
+   "low": 49.6,
+   "prevClose": 49.6,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
+   "tickTime": "2026/12/22 09:37:12",
    "market": "HK",
-   "score": 69.4,
+   "score": 61.5,
    "scoreParts": {
-    "liquidity": 20.9,
-    "momentum": 14.9,
-    "position": 15.3,
-    "risk": 18.3
+    "liquidity": 10.4,
+    "momentum": 11.1,
+    "position": 20,
+    "risk": 20
    },
    "reasons": [
-    "成交額 HK$12.30億（流動性高）",
-    "今日升 2.5%"
+    "成交額 HK$1.09億",
+    "今日漲跌 +0.6%",
+    "現價貼近今日高位"
    ]
   },
   {
-   "code": "2400",
-   "name": "心动公司",
-   "price": 44.98,
-   "changePct": 9.76086,
-   "volume": 8118314,
-   "amount": 362297202,
-   "high": 45.5,
-   "low": 41.14,
-   "prevClose": 40.98,
+   "code": "2692",
+   "name": "兆威机电",
+   "price": 41.98,
+   "changePct": 7.1465,
+   "volume": 1292200,
+   "amount": 53879924,
+   "high": 42.6,
+   "low": 40.1,
+   "prevClose": 39.18,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:07",
+   "tickTime": "2026/12/22 09:37:15",
    "market": "HK",
-   "score": 69.4,
+   "score": 59.9,
    "scoreParts": {
-    "liquidity": 15.6,
-    "momentum": 29.5,
-    "position": 17.6,
-    "risk": 6.7
+    "liquidity": 7.3,
+    "momentum": 24.3,
+    "position": 15,
+    "risk": 13.3
    },
    "reasons": [
-    "成交額 HK$3.62億",
-    "今日升 9.8%（動量強，追入風險高）",
+    "成交額 HK$0.54億",
+    "今日升 7.1%（動量強，追入風險高）"
+   ]
+  },
+  {
+   "code": "0939",
+   "name": "建设银行",
+   "price": 10.12,
+   "changePct": 0.49652,
+   "volume": 10319542,
+   "amount": 104017163,
+   "high": 10.13,
+   "low": 10.03,
+   "prevClose": 10.07,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:12",
+   "market": "HK",
+   "score": 59.2,
+   "scoreParts": {
+    "liquidity": 10.2,
+    "momentum": 11,
+    "position": 18,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$1.04億",
+    "今日漲跌 +0.5%",
+    "現價貼近今日高位"
+   ]
+  },
+  {
+   "code": "0005",
+   "name": "汇丰控股",
+   "price": 120.3,
+   "changePct": 0.58528,
+   "volume": 434410,
+   "amount": 52148839,
+   "high": 120.3,
+   "low": 119.8,
+   "prevClose": 119.6,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:13",
+   "market": "HK",
+   "score": 58.3,
+   "scoreParts": {
+    "liquidity": 7.2,
+    "momentum": 11.2,
+    "position": 20,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$0.52億",
+    "今日漲跌 +0.6%",
+    "現價貼近今日高位"
+   ]
+  },
+  {
+   "code": "2513",
+   "name": "智谱",
+   "price": 549,
+   "changePct": -2.83186,
+   "volume": 1495834,
+   "amount": 817762821,
+   "high": 552.5,
+   "low": 538,
+   "prevClose": 565,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 57.8,
+   "scoreParts": {
+    "liquidity": 19.1,
+    "momentum": 4.3,
+    "position": 15.2,
+    "risk": 19.1
+   },
+   "reasons": [
+    "成交額 HK$8.18億（流動性高）",
+    "今日漲跌 -2.8%"
+   ]
+  },
+  {
+   "code": "3625",
+   "name": "傅里叶",
+   "price": 40,
+   "changePct": 8.10811,
+   "volume": 1368000,
+   "amount": 53839650,
+   "high": 40.66,
+   "low": 36.68,
+   "prevClose": 37,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 56.7,
+   "scoreParts": {
+    "liquidity": 7.3,
+    "momentum": 26.2,
+    "position": 16.7,
+    "risk": 6.5
+   },
+   "reasons": [
+    "成交額 HK$0.54億",
+    "今日升 8.1%（動量強，追入風險高）",
     "現價貼近今日高位",
-    "今日波幅 10.6%（波動大，扣風險分）"
+    "今日波幅 10.8%（波動大，扣風險分）"
    ]
   },
   {
-   "code": "2018",
-   "name": "瑞声科技",
-   "price": 36.32,
-   "changePct": 7.20189,
-   "volume": 7853251,
-   "amount": 279949411,
-   "high": 36.5,
-   "low": 33.9,
-   "prevClose": 33.88,
+   "code": "1398",
+   "name": "工商银行",
+   "price": 7.72,
+   "changePct": 0.19468,
+   "volume": 8548616,
+   "amount": 65867423,
+   "high": 7.73,
+   "low": 7.67,
+   "prevClose": 7.705,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
+   "tickTime": "2026/12/22 09:37:15",
    "market": "HK",
-   "score": 68.8,
+   "score": 55.2,
    "scoreParts": {
-    "liquidity": 14.5,
-    "momentum": 24.4,
-    "position": 18.6,
-    "risk": 11.3
+    "liquidity": 8.2,
+    "momentum": 10.4,
+    "position": 16.7,
+    "risk": 20
    },
    "reasons": [
-    "成交額 HK$2.80億",
-    "今日升 7.2%（動量強，追入風險高）",
+    "成交額 HK$0.66億",
+    "今日漲跌 +0.2%",
     "現價貼近今日高位"
    ]
   },
   {
-   "code": "3690",
-   "name": "美团－Ｗ",
-   "price": 69.25,
-   "changePct": 2.82108,
-   "volume": 28004514,
-   "amount": 1938063060,
-   "high": 70.2,
-   "low": 67.35,
-   "prevClose": 67.35,
+   "code": "9992",
+   "name": "泡泡玛特",
+   "price": 144.7,
+   "changePct": 0.34674,
+   "volume": 416600,
+   "amount": 60126830,
+   "high": 144.9,
+   "low": 143.7,
+   "prevClose": 144.2,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:09",
+   "tickTime": "2026/12/22 09:37:12",
    "market": "HK",
-   "score": 68.4,
+   "score": 55.2,
    "scoreParts": {
-    "liquidity": 22.9,
-    "momentum": 15.6,
-    "position": 13.3,
-    "risk": 16.6
+    "liquidity": 7.8,
+    "momentum": 10.7,
+    "position": 16.7,
+    "risk": 20
    },
    "reasons": [
-    "成交額 HK$19.38億（流動性高）",
-    "今日升 2.8%"
+    "成交額 HK$0.60億",
+    "今日漲跌 +0.3%",
+    "現價貼近今日高位"
    ]
   },
   {
-   "code": "1288",
-   "name": "农业银行",
-   "price": 6.7,
-   "changePct": 1.51515,
-   "volume": 195805155,
-   "amount": 1312087222,
-   "high": 6.745,
-   "low": 6.57,
-   "prevClose": 6.6,
+   "code": "0857",
+   "name": "中国石油股份",
+   "price": 9.465,
+   "changePct": 1.1218,
+   "volume": 6418194,
+   "amount": 60480587,
+   "high": 9.495,
+   "low": 9.375,
+   "prevClose": 9.36,
    "turnover": null,
-   "tickTime": "2026/12/21 16:08:05",
+   "tickTime": "2026/12/22 09:37:11",
    "market": "HK",
-   "score": 68.1,
+   "score": 55.1,
    "scoreParts": {
-    "liquidity": 21.2,
-    "momentum": 13,
-    "position": 14.9,
-    "risk": 19
+    "liquidity": 7.8,
+    "momentum": 12.2,
+    "position": 15,
+    "risk": 20
    },
    "reasons": [
-    "成交額 HK$13.12億（流動性高）",
-    "今日升 1.5%"
+    "成交額 HK$0.60億",
+    "今日升 1.1%"
+   ]
+  },
+  {
+   "code": "0981",
+   "name": "中芯国际",
+   "price": 48.72,
+   "changePct": -0.93534,
+   "volume": 3688768,
+   "amount": 178455882,
+   "high": 48.94,
+   "low": 48.2,
+   "prevClose": 49.18,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 54.7,
+   "scoreParts": {
+    "liquidity": 12.5,
+    "momentum": 8.1,
+    "position": 14.1,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$1.78億",
+    "今日漲跌 -0.9%"
+   ]
+  },
+  {
+   "code": "1810",
+   "name": "小米集团－Ｗ",
+   "price": 24.5,
+   "changePct": -0.80972,
+   "volume": 8583929,
+   "amount": 208987477,
+   "high": 24.66,
+   "low": 24.2,
+   "prevClose": 24.7,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:15",
+   "market": "HK",
+   "score": 54.6,
+   "scoreParts": {
+    "liquidity": 13.2,
+    "momentum": 8.4,
+    "position": 13,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$2.09億",
+    "今日漲跌 -0.8%"
+   ]
+  },
+  {
+   "code": "0992",
+   "name": "联想集团",
+   "price": 18.93,
+   "changePct": -0.62992,
+   "volume": 3175530,
+   "amount": 59576025,
+   "high": 18.98,
+   "low": 18.58,
+   "prevClose": 19.05,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:14",
+   "market": "HK",
+   "score": 53.8,
+   "scoreParts": {
+    "liquidity": 7.8,
+    "momentum": 8.7,
+    "position": 17.5,
+    "risk": 19.8
+   },
+   "reasons": [
+    "成交額 HK$0.60億",
+    "今日漲跌 -0.6%",
+    "現價貼近今日高位"
+   ]
+  },
+  {
+   "code": "0388",
+   "name": "香港交易所",
+   "price": 355,
+   "changePct": 0.50963,
+   "volume": 303076,
+   "amount": 107440682,
+   "high": 355.8,
+   "low": 353.8,
+   "prevClose": 353.2,
+   "turnover": null,
+   "tickTime": "2026/12/22 09:37:11",
+   "market": "HK",
+   "score": 53.3,
+   "scoreParts": {
+    "liquidity": 10.3,
+    "momentum": 11,
+    "position": 12,
+    "risk": 20
+   },
+   "reasons": [
+    "成交額 HK$1.07億",
+    "今日漲跌 +0.5%"
    ]
   }
  ],
  "hk": {
   "date": "2026-12-22",
-  "generatedAt": "2026-12-22T05:26:35.585870+08:00",
+  "generatedAt": "2026-12-22T09:52:39.718932+08:00",
   "source": "新浪港股列表（東財限流後備，AKShare spot 同源）",
   "rulesVersion": "v1",
   "rules": "成交額≥HK$5千萬、股價≥HK$1、成交量>0（排除停牌/零成交）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。動量篩選，唔係投資建議。",
-  "scanned": 360,
-  "qualified": 300,
+  "scanned": 60,
+  "qualified": 44,
   "fetchErrors": [
    "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
   ],
   "candidates": [
    {
-    "code": "2513",
-    "name": "智谱",
-    "price": 565,
-    "changePct": 10.78431,
-    "volume": 14721630,
-    "amount": 8069325610,
-    "high": 569.5,
-    "low": 522.5,
-    "prevClose": 510,
+    "code": "1299",
+    "name": "友邦保险",
+    "price": 71.6,
+    "changePct": 2.21271,
+    "volume": 10100983,
+    "amount": 712661783,
+    "high": 71.65,
+    "low": 70.4,
+    "prevClose": 70.05,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:07",
+    "tickTime": "2026/12/22 09:37:13",
     "market": "HK",
-    "score": 86.1,
+    "score": 72.2,
     "scoreParts": {
-     "liquidity": 29.1,
-     "momentum": 30,
-     "position": 18.1,
-     "risk": 8.9
+     "liquidity": 18.5,
+     "momentum": 14.4,
+     "position": 19.2,
+     "risk": 20
     },
     "reasons": [
-     "成交額 HK$80.69億（流動性高）",
-     "今日升 10.8%（動量強，追入風險高）",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "0700",
-    "name": "腾讯控股",
-    "price": 349.39999,
-    "changePct": 2.46334,
-    "volume": 23621470,
-    "amount": 8225707501,
-    "high": 351,
-    "low": 341,
-    "prevClose": 341,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:10",
-    "market": "HK",
-    "score": 79.4,
-    "scoreParts": {
-     "liquidity": 29.2,
-     "momentum": 14.9,
-     "position": 16.8,
-     "risk": 18.6
-    },
-    "reasons": [
-     "成交額 HK$82.26億（流動性高）",
-     "今日升 2.5%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "9992",
-    "name": "泡泡玛特",
-    "price": 144.2,
-    "changePct": 5.25547,
-    "volume": 14100226,
-    "amount": 2004959678,
-    "high": 144.7,
-    "low": 138.1,
-    "prevClose": 137,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 77.7,
-    "scoreParts": {
-     "liquidity": 23,
-     "momentum": 20.5,
-     "position": 18.5,
-     "risk": 15.7
-    },
-    "reasons": [
-     "成交額 HK$20.05億（流動性高）",
-     "今日升 5.3%（動量強，追入風險高）",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "9988",
-    "name": "阿里巴巴－Ｗ",
-    "price": 84.45,
-    "changePct": 3.68324,
-    "volume": 76754214,
-    "amount": 6450369722,
-    "high": 85.2,
-    "low": 81.45,
-    "prevClose": 81.45,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 77.5,
-    "scoreParts": {
-     "liquidity": 28.1,
-     "momentum": 17.4,
-     "position": 16,
-     "risk": 16
-    },
-    "reasons": [
-     "成交額 HK$64.50億（流動性高）",
-     "今日升 3.7%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "9866",
-    "name": "蔚来－ＳＷ",
-    "price": 21.78,
-    "changePct": 9.94448,
-    "volume": 8972558,
-    "amount": 193265123,
-    "high": 21.86,
-    "low": 21,
-    "prevClose": 19.81,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:08",
-    "market": "HK",
-    "score": 77.3,
-    "scoreParts": {
-     "liquidity": 12.9,
-     "momentum": 29.9,
-     "position": 18.1,
-     "risk": 16.4
-    },
-    "reasons": [
-     "成交額 HK$1.93億",
-     "今日升 9.9%（動量強，追入風險高）",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "9868",
-    "name": "小鹏集团－Ｗ",
-    "price": 39.72,
-    "changePct": 13.22691,
-    "volume": 41017198,
-    "amount": 1598911044,
-    "high": 40.2,
-    "low": 36.62,
-    "prevClose": 35.08,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 76.7,
-    "scoreParts": {
-     "liquidity": 22,
-     "momentum": 30,
-     "position": 17.3,
-     "risk": 7.4
-    },
-    "reasons": [
-     "成交額 HK$15.99億（流動性高）",
-     "今日升 13.2%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 10.2%（波動大，扣風險分）"
-    ]
-   },
-   {
-    "code": "0100",
-    "name": "MINIMAX-W",
-    "price": 247.60001,
-    "changePct": 13.16271,
-    "volume": 39383845,
-    "amount": 9447375622,
-    "high": 256.4,
-    "low": 224.4,
-    "prevClose": 218.8,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:08",
-    "market": "HK",
-    "score": 74.8,
-    "scoreParts": {
-     "liquidity": 29.8,
-     "momentum": 30,
-     "position": 14.5,
-     "risk": 0.6
-    },
-    "reasons": [
-     "成交額 HK$94.47億（流動性高）",
-     "今日升 13.2%（動量強，追入風險高）",
-     "今日波幅 14.6%（波動大，扣風險分）"
-    ]
-   },
-   {
-    "code": "1810",
-    "name": "小米集团－Ｗ",
-    "price": 24.7,
-    "changePct": 1.98184,
-    "volume": 105218376,
-    "amount": 2589427161,
-    "high": 24.78,
-    "low": 24.26,
-    "prevClose": 24.22,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 74.8,
-    "scoreParts": {
-     "liquidity": 24.1,
-     "momentum": 14,
-     "position": 16.9,
-     "risk": 19.8
-    },
-    "reasons": [
-     "成交額 HK$25.89億（流動性高）",
-     "今日升 2.0%",
+     "成交額 HK$7.13億（流動性高）",
+     "今日升 2.2%",
      "現價貼近今日高位"
     ]
    },
    {
     "code": "1548",
     "name": "金斯瑞生物科技",
-    "price": 39,
-    "changePct": 12.39193,
-    "volume": 42932674,
-    "amount": 1637832786,
-    "high": 39.44,
-    "low": 35.28,
-    "prevClose": 34.7,
+    "price": 40.2,
+    "changePct": 3.07692,
+    "volume": 5370838,
+    "amount": 213575574,
+    "high": 40.2,
+    "low": 39.2,
+    "prevClose": 39,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
+    "tickTime": "2026/12/22 09:37:15",
     "market": "HK",
-    "score": 74.7,
+    "score": 68.6,
     "scoreParts": {
-     "liquidity": 22.1,
-     "momentum": 30,
-     "position": 17.9,
-     "risk": 4.6
-    },
-    "reasons": [
-     "成交額 HK$16.38億（流動性高）",
-     "今日升 12.4%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 12.0%（波動大，扣風險分）"
-    ]
-   },
-   {
-    "code": "1024",
-    "name": "快手－Ｗ",
-    "price": 23.96,
-    "changePct": 12.38274,
-    "volume": 138989538,
-    "amount": 3260341805,
-    "high": 24.38,
-    "low": 21.46,
-    "prevClose": 21.32,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 74.3,
-    "scoreParts": {
-     "liquidity": 25.1,
-     "momentum": 30,
-     "position": 17.1,
-     "risk": 2
-    },
-    "reasons": [
-     "成交額 HK$32.60億（流動性高）",
-     "今日升 12.4%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 13.7%（波動大，扣風險分）"
-    ]
-   },
-   {
-    "code": "9888",
-    "name": "百度集团－Ｗ",
-    "price": 62.75,
-    "changePct": 4.23588,
-    "volume": 11577210,
-    "amount": 722579093,
-    "high": 63,
-    "low": 60.8,
-    "prevClose": 60.2,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 72.2,
-    "scoreParts": {
-     "liquidity": 18.6,
-     "momentum": 18.5,
-     "position": 17.7,
-     "risk": 17.5
-    },
-    "reasons": [
-     "成交額 HK$7.23億（流動性高）",
-     "今日升 4.2%",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "2015",
-    "name": "理想汽车－Ｗ",
-    "price": 46.9,
-    "changePct": 5.48808,
-    "volume": 12326731,
-    "amount": 575450548,
-    "high": 47.24,
-    "low": 45.3,
-    "prevClose": 44.46,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 71.4,
-    "scoreParts": {
-     "liquidity": 17.6,
-     "momentum": 21,
-     "position": 16.5,
-     "risk": 16.4
-    },
-    "reasons": [
-     "成交額 HK$5.75億（流動性高）",
-     "今日升 5.5%（動量強，追入風險高）",
-     "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "3317",
-    "name": "迅策",
-    "price": 66.4,
-    "changePct": 42.18416,
-    "volume": 20594495,
-    "amount": 1213584395,
-    "high": 66.4,
-    "low": 47.58,
-    "prevClose": 46.7,
-    "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
-    "market": "HK",
-    "score": 70.8,
-    "scoreParts": {
-     "liquidity": 20.8,
-     "momentum": 30,
+     "liquidity": 13.3,
+     "momentum": 16.2,
      "position": 20,
-     "risk": 0
+     "risk": 19.1
     },
     "reasons": [
-     "成交額 HK$12.14億（流動性高）",
-     "今日升 42.2%（動量強，追入風險高）",
-     "現價貼近今日高位",
-     "今日波幅 40.3%（波動大，扣風險分）"
+     "成交額 HK$2.14億",
+     "今日升 3.1%",
+     "現價貼近今日高位"
     ]
    },
    {
-    "code": "0020",
-    "name": "商汤－Ｗ",
-    "price": 1.03,
-    "changePct": 6.18556,
-    "volume": 512394558,
-    "amount": 519944812,
-    "high": 1.035,
-    "low": 0.97,
-    "prevClose": 0.97,
+    "code": "2269",
+    "name": "药明生物",
+    "price": 51.15,
+    "changePct": 2.62841,
+    "volume": 1940476,
+    "amount": 98173906,
+    "high": 51.2,
+    "low": 50,
+    "prevClose": 49.84,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
+    "tickTime": "2026/12/22 09:37:15",
     "market": "HK",
-    "score": 70.8,
+    "score": 63.7,
     "scoreParts": {
-     "liquidity": 17.2,
-     "momentum": 22.4,
-     "position": 18.5,
-     "risk": 12.8
+     "liquidity": 9.9,
+     "momentum": 15.3,
+     "position": 19.2,
+     "risk": 19.4
     },
     "reasons": [
-     "成交額 HK$5.20億（流動性高）",
-     "今日升 6.2%（動量強，追入風險高）",
+     "成交額 HK$0.98億",
+     "今日升 2.6%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "6160",
+    "name": "百济神州",
+    "price": 274.4,
+    "changePct": 1.5544,
+    "volume": 385797,
+    "amount": 104493324,
+    "high": 274.4,
+    "low": 269.4,
+    "prevClose": 270.2,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 63.3,
+    "scoreParts": {
+     "liquidity": 10.2,
+     "momentum": 13.1,
+     "position": 20,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$1.04億",
+     "今日升 1.6%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "0100",
+    "name": "MINIMAX-W",
+    "price": 247.6,
+    "changePct": 0,
+    "volume": 3850403,
+    "amount": 928741370,
+    "high": 248.8,
+    "low": 235.2,
+    "prevClose": 247.6,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 62.5,
+    "scoreParts": {
+     "liquidity": 19.7,
+     "momentum": 10,
+     "position": 18.2,
+     "risk": 14.6
+    },
+    "reasons": [
+     "成交額 HK$9.29億（流動性高）",
+     "今日漲跌 +0.0%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "9880",
+    "name": "优必选",
+    "price": 79.85,
+    "changePct": 1.71975,
+    "volume": 1190114,
+    "amount": 94333130,
+    "high": 79.9,
+    "low": 78.5,
+    "prevClose": 78.5,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 62.5,
+    "scoreParts": {
+     "liquidity": 9.7,
+     "momentum": 13.4,
+     "position": 19.3,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$0.94億",
+     "今日升 1.7%",
      "現價貼近今日高位"
     ]
    },
    {
     "code": "2359",
     "name": "药明康德",
-    "price": 198.10001,
-    "changePct": 3.55463,
-    "volume": 4839069,
-    "amount": 951718864,
-    "high": 199.5,
-    "low": 190.2,
-    "prevClose": 191.3,
+    "price": 200.8,
+    "changePct": 1.36295,
+    "volume": 556082,
+    "amount": 110651032,
+    "high": 201,
+    "low": 197.9,
+    "prevClose": 198.1,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:10",
+    "tickTime": "2026/12/22 09:37:15",
     "market": "HK",
-    "score": 69.5,
+    "score": 61.9,
     "scoreParts": {
-     "liquidity": 19.8,
-     "momentum": 17.1,
-     "position": 17,
-     "risk": 15.6
+     "liquidity": 10.4,
+     "momentum": 12.7,
+     "position": 18.7,
+     "risk": 20
     },
     "reasons": [
-     "成交額 HK$9.52億（流動性高）",
-     "今日升 3.6%",
+     "成交額 HK$1.11億",
+     "今日升 1.4%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "1211",
-    "name": "比亚迪股份",
-    "price": 56.3,
-    "changePct": 2.45678,
-    "volume": 21891341,
-    "amount": 1230337195,
-    "high": 56.7,
-    "low": 55,
-    "prevClose": 54.95,
+    "code": "2318",
+    "name": "中国平安",
+    "price": 49.88,
+    "changePct": 0.56452,
+    "volume": 2193909,
+    "amount": 109006972,
+    "high": 49.88,
+    "low": 49.6,
+    "prevClose": 49.6,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
+    "tickTime": "2026/12/22 09:37:12",
     "market": "HK",
-    "score": 69.4,
+    "score": 61.5,
     "scoreParts": {
-     "liquidity": 20.9,
-     "momentum": 14.9,
-     "position": 15.3,
-     "risk": 18.3
+     "liquidity": 10.4,
+     "momentum": 11.1,
+     "position": 20,
+     "risk": 20
     },
     "reasons": [
-     "成交額 HK$12.30億（流動性高）",
-     "今日升 2.5%"
+     "成交額 HK$1.09億",
+     "今日漲跌 +0.6%",
+     "現價貼近今日高位"
     ]
    },
    {
-    "code": "2400",
-    "name": "心动公司",
-    "price": 44.98,
-    "changePct": 9.76086,
-    "volume": 8118314,
-    "amount": 362297202,
-    "high": 45.5,
-    "low": 41.14,
-    "prevClose": 40.98,
+    "code": "2692",
+    "name": "兆威机电",
+    "price": 41.98,
+    "changePct": 7.1465,
+    "volume": 1292200,
+    "amount": 53879924,
+    "high": 42.6,
+    "low": 40.1,
+    "prevClose": 39.18,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:07",
+    "tickTime": "2026/12/22 09:37:15",
     "market": "HK",
-    "score": 69.4,
+    "score": 59.9,
     "scoreParts": {
-     "liquidity": 15.6,
-     "momentum": 29.5,
-     "position": 17.6,
-     "risk": 6.7
+     "liquidity": 7.3,
+     "momentum": 24.3,
+     "position": 15,
+     "risk": 13.3
     },
     "reasons": [
-     "成交額 HK$3.62億",
-     "今日升 9.8%（動量強，追入風險高）",
+     "成交額 HK$0.54億",
+     "今日升 7.1%（動量強，追入風險高）"
+    ]
+   },
+   {
+    "code": "0939",
+    "name": "建设银行",
+    "price": 10.12,
+    "changePct": 0.49652,
+    "volume": 10319542,
+    "amount": 104017163,
+    "high": 10.13,
+    "low": 10.03,
+    "prevClose": 10.07,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:12",
+    "market": "HK",
+    "score": 59.2,
+    "scoreParts": {
+     "liquidity": 10.2,
+     "momentum": 11,
+     "position": 18,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$1.04億",
+     "今日漲跌 +0.5%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "0005",
+    "name": "汇丰控股",
+    "price": 120.3,
+    "changePct": 0.58528,
+    "volume": 434410,
+    "amount": 52148839,
+    "high": 120.3,
+    "low": 119.8,
+    "prevClose": 119.6,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:13",
+    "market": "HK",
+    "score": 58.3,
+    "scoreParts": {
+     "liquidity": 7.2,
+     "momentum": 11.2,
+     "position": 20,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$0.52億",
+     "今日漲跌 +0.6%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "2513",
+    "name": "智谱",
+    "price": 549,
+    "changePct": -2.83186,
+    "volume": 1495834,
+    "amount": 817762821,
+    "high": 552.5,
+    "low": 538,
+    "prevClose": 565,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 57.8,
+    "scoreParts": {
+     "liquidity": 19.1,
+     "momentum": 4.3,
+     "position": 15.2,
+     "risk": 19.1
+    },
+    "reasons": [
+     "成交額 HK$8.18億（流動性高）",
+     "今日漲跌 -2.8%"
+    ]
+   },
+   {
+    "code": "3625",
+    "name": "傅里叶",
+    "price": 40,
+    "changePct": 8.10811,
+    "volume": 1368000,
+    "amount": 53839650,
+    "high": 40.66,
+    "low": 36.68,
+    "prevClose": 37,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 56.7,
+    "scoreParts": {
+     "liquidity": 7.3,
+     "momentum": 26.2,
+     "position": 16.7,
+     "risk": 6.5
+    },
+    "reasons": [
+     "成交額 HK$0.54億",
+     "今日升 8.1%（動量強，追入風險高）",
      "現價貼近今日高位",
-     "今日波幅 10.6%（波動大，扣風險分）"
+     "今日波幅 10.8%（波動大，扣風險分）"
     ]
    },
    {
-    "code": "2018",
-    "name": "瑞声科技",
-    "price": 36.32,
-    "changePct": 7.20189,
-    "volume": 7853251,
-    "amount": 279949411,
-    "high": 36.5,
-    "low": 33.9,
-    "prevClose": 33.88,
+    "code": "1398",
+    "name": "工商银行",
+    "price": 7.72,
+    "changePct": 0.19468,
+    "volume": 8548616,
+    "amount": 65867423,
+    "high": 7.73,
+    "low": 7.67,
+    "prevClose": 7.705,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
+    "tickTime": "2026/12/22 09:37:15",
     "market": "HK",
-    "score": 68.8,
+    "score": 55.2,
     "scoreParts": {
-     "liquidity": 14.5,
-     "momentum": 24.4,
-     "position": 18.6,
-     "risk": 11.3
+     "liquidity": 8.2,
+     "momentum": 10.4,
+     "position": 16.7,
+     "risk": 20
     },
     "reasons": [
-     "成交額 HK$2.80億",
-     "今日升 7.2%（動量強，追入風險高）",
+     "成交額 HK$0.66億",
+     "今日漲跌 +0.2%",
      "現價貼近今日高位"
     ]
    },
    {
-    "code": "3690",
-    "name": "美团－Ｗ",
-    "price": 69.25,
-    "changePct": 2.82108,
-    "volume": 28004514,
-    "amount": 1938063060,
-    "high": 70.2,
-    "low": 67.35,
-    "prevClose": 67.35,
+    "code": "9992",
+    "name": "泡泡玛特",
+    "price": 144.7,
+    "changePct": 0.34674,
+    "volume": 416600,
+    "amount": 60126830,
+    "high": 144.9,
+    "low": 143.7,
+    "prevClose": 144.2,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:09",
+    "tickTime": "2026/12/22 09:37:12",
     "market": "HK",
-    "score": 68.4,
+    "score": 55.2,
     "scoreParts": {
-     "liquidity": 22.9,
-     "momentum": 15.6,
-     "position": 13.3,
-     "risk": 16.6
+     "liquidity": 7.8,
+     "momentum": 10.7,
+     "position": 16.7,
+     "risk": 20
     },
     "reasons": [
-     "成交額 HK$19.38億（流動性高）",
-     "今日升 2.8%"
+     "成交額 HK$0.60億",
+     "今日漲跌 +0.3%",
+     "現價貼近今日高位"
     ]
    },
    {
-    "code": "1288",
-    "name": "农业银行",
-    "price": 6.7,
-    "changePct": 1.51515,
-    "volume": 195805155,
-    "amount": 1312087222,
-    "high": 6.745,
-    "low": 6.57,
-    "prevClose": 6.6,
+    "code": "0857",
+    "name": "中国石油股份",
+    "price": 9.465,
+    "changePct": 1.1218,
+    "volume": 6418194,
+    "amount": 60480587,
+    "high": 9.495,
+    "low": 9.375,
+    "prevClose": 9.36,
     "turnover": null,
-    "tickTime": "2026/12/21 16:08:05",
+    "tickTime": "2026/12/22 09:37:11",
     "market": "HK",
-    "score": 68.1,
+    "score": 55.1,
     "scoreParts": {
-     "liquidity": 21.2,
-     "momentum": 13,
-     "position": 14.9,
-     "risk": 19
+     "liquidity": 7.8,
+     "momentum": 12.2,
+     "position": 15,
+     "risk": 20
     },
     "reasons": [
-     "成交額 HK$13.12億（流動性高）",
-     "今日升 1.5%"
+     "成交額 HK$0.60億",
+     "今日升 1.1%"
+    ]
+   },
+   {
+    "code": "0981",
+    "name": "中芯国际",
+    "price": 48.72,
+    "changePct": -0.93534,
+    "volume": 3688768,
+    "amount": 178455882,
+    "high": 48.94,
+    "low": 48.2,
+    "prevClose": 49.18,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 54.7,
+    "scoreParts": {
+     "liquidity": 12.5,
+     "momentum": 8.1,
+     "position": 14.1,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$1.78億",
+     "今日漲跌 -0.9%"
+    ]
+   },
+   {
+    "code": "1810",
+    "name": "小米集团－Ｗ",
+    "price": 24.5,
+    "changePct": -0.80972,
+    "volume": 8583929,
+    "amount": 208987477,
+    "high": 24.66,
+    "low": 24.2,
+    "prevClose": 24.7,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:15",
+    "market": "HK",
+    "score": 54.6,
+    "scoreParts": {
+     "liquidity": 13.2,
+     "momentum": 8.4,
+     "position": 13,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$2.09億",
+     "今日漲跌 -0.8%"
+    ]
+   },
+   {
+    "code": "0992",
+    "name": "联想集团",
+    "price": 18.93,
+    "changePct": -0.62992,
+    "volume": 3175530,
+    "amount": 59576025,
+    "high": 18.98,
+    "low": 18.58,
+    "prevClose": 19.05,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:14",
+    "market": "HK",
+    "score": 53.8,
+    "scoreParts": {
+     "liquidity": 7.8,
+     "momentum": 8.7,
+     "position": 17.5,
+     "risk": 19.8
+    },
+    "reasons": [
+     "成交額 HK$0.60億",
+     "今日漲跌 -0.6%",
+     "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "0388",
+    "name": "香港交易所",
+    "price": 355,
+    "changePct": 0.50963,
+    "volume": 303076,
+    "amount": 107440682,
+    "high": 355.8,
+    "low": 353.8,
+    "prevClose": 353.2,
+    "turnover": null,
+    "tickTime": "2026/12/22 09:37:11",
+    "market": "HK",
+    "score": 53.3,
+    "scoreParts": {
+     "liquidity": 10.3,
+     "momentum": 11,
+     "position": 12,
+     "risk": 20
+    },
+    "reasons": [
+     "成交額 HK$1.07億",
+     "今日漲跌 +0.5%"
     ]
    }
   ]
  },
  "us": {
   "date": "2026-12-22",
-  "generatedAt": "2026-12-22T05:26:59.613384+08:00",
+  "generatedAt": "2026-12-22T09:53:01.668421+08:00",
   "source": "新浪美股列表（東財限流後備，成交額=價×量估算，延遲未明示）",
   "rulesVersion": "v1",
   "rules": "成交額≥US$5千萬、股價 US$5–10000、成交量>0（排除停牌/零成交/代號含./）；綜合分=流動性30+動能30+強勢位置20+波幅風險20。東財美股延遲約15分鐘。動量篩選，唔係投資建議。",
   "scanned": 900,
-  "qualified": 788,
+  "qualified": 790,
   "fetchErrors": [
    "東方財富失敗（Push2RateLimitError: 东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，）"
   ],
@@ -1086,8 +1072,8 @@
     "name": "苹果公司",
     "price": 342.01,
     "changePct": 1.26,
-    "volume": 37691479,
-    "amount": 12890862732.789999,
+    "volume": 39085296,
+    "amount": 13367562084.96,
     "high": 342.59,
     "low": 336,
     "prevClose": 337.76,
@@ -1102,7 +1088,7 @@
      "risk": 20
     },
     "reasons": [
-     "成交額 US$128.91億（流動性高）",
+     "成交額 US$133.68億（流動性高）",
      "今日升 1.3%",
      "現價貼近今日高位"
     ]
@@ -1112,8 +1098,8 @@
     "name": "亚马逊公司",
     "price": 269.62,
     "changePct": 1.98,
-    "volume": 39476702,
-    "amount": 10643708393.24,
+    "volume": 42075877,
+    "amount": 11344497956.74,
     "high": 270.2,
     "low": 267.03,
     "prevClose": 264.38,
@@ -1128,7 +1114,7 @@
      "risk": 20
     },
     "reasons": [
-     "成交額 US$106.44億（流動性高）",
+     "成交額 US$113.44億（流動性高）",
      "今日升 2.0%",
      "現價貼近今日高位"
     ]
@@ -1138,15 +1124,15 @@
     "name": "Cloudflare, Inc.",
     "price": 398,
     "changePct": 6.18,
-    "volume": 4442347,
-    "amount": 1768054106,
+    "volume": 4473313,
+    "amount": 1780378574,
     "high": 398,
     "low": 377.85,
     "prevClose": 374.83,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 79.6,
+    "score": 79.7,
     "scoreParts": {
      "liquidity": 22.5,
      "momentum": 22.4,
@@ -1154,9 +1140,34 @@
      "risk": 14.8
     },
     "reasons": [
-     "成交額 US$17.68億（流動性高）",
+     "成交額 US$17.80億（流動性高）",
      "今日升 6.2%（動量強，追入風險高）",
      "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "AVGO",
+    "name": "博通",
+    "price": 399.79,
+    "changePct": 2.42,
+    "volume": 28993753,
+    "amount": 11591412511.87,
+    "high": 403,
+    "low": 389.83,
+    "prevClose": 390.33,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 77.9,
+    "scoreParts": {
+     "liquidity": 30,
+     "momentum": 14.8,
+     "position": 15.1,
+     "risk": 17.9
+    },
+    "reasons": [
+     "成交額 US$115.91億（流動性高）",
+     "今日升 2.4%"
     ]
    },
    {
@@ -1164,8 +1175,8 @@
     "name": "Shopify Inc.",
     "price": 173.65,
     "changePct": 4.79,
-    "volume": 22234117,
-    "amount": 3860954417.05,
+    "volume": 22328635,
+    "amount": 3877367467.75,
     "high": 174.32,
     "low": 164.28,
     "prevClose": 165.71,
@@ -1180,34 +1191,9 @@
      "risk": 13.8
     },
     "reasons": [
-     "成交額 US$38.61億（流動性高）",
+     "成交額 US$38.77億（流動性高）",
      "今日升 4.8%",
      "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "AVGO",
-    "name": "博通",
-    "price": 399.79,
-    "changePct": 2.24,
-    "volume": 27538103,
-    "amount": 11009458198.37,
-    "high": 403,
-    "low": 389.83,
-    "prevClose": 391.05,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 77.5,
-    "scoreParts": {
-     "liquidity": 30,
-     "momentum": 14.5,
-     "position": 15.1,
-     "risk": 17.9
-    },
-    "reasons": [
-     "成交額 US$110.09億（流動性高）",
-     "今日升 2.2%"
     ]
    },
    {
@@ -1215,8 +1201,8 @@
     "name": "Vistra Corp.",
     "price": 148.9,
     "changePct": 6.46,
-    "volume": 8865089,
-    "amount": 1320011752.1000001,
+    "volume": 8889269,
+    "amount": 1323612154.1000001,
     "high": 150.01,
     "low": 144.51,
     "prevClose": 139.86,
@@ -1231,7 +1217,7 @@
      "risk": 17
     },
     "reasons": [
-     "成交額 US$13.20億（流動性高）",
+     "成交額 US$13.24億（流動性高）",
      "今日升 6.5%（動量強，追入風險高）"
     ]
    },
@@ -1240,23 +1226,23 @@
     "name": "通用汽车公司",
     "price": 91.43,
     "changePct": 7.44,
-    "volume": 13769953,
-    "amount": 1258986802.7900002,
+    "volume": 14464537,
+    "amount": 1322492617.91,
     "high": 92,
     "low": 86.38,
     "prevClose": 85.1,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 76.8,
+    "score": 77,
     "scoreParts": {
-     "liquidity": 21,
+     "liquidity": 21.2,
      "momentum": 24.9,
      "position": 18,
      "risk": 12.9
     },
     "reasons": [
-     "成交額 US$12.59億（流動性高）",
+     "成交額 US$13.22億（流動性高）",
      "今日升 7.4%（動量強，追入風險高）",
      "現價貼近今日高位"
     ]
@@ -1266,15 +1252,15 @@
     "name": "波音公司",
     "price": 161.18,
     "changePct": 3.1,
-    "volume": 8690711,
-    "amount": 1400768798.98,
+    "volume": 8717385,
+    "amount": 1405068114.3,
     "high": 161.27,
     "low": 157.15,
     "prevClose": 156.34,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 76.2,
+    "score": 76.3,
     "scoreParts": {
      "liquidity": 21.5,
      "momentum": 16.2,
@@ -1282,7 +1268,7 @@
      "risk": 19
     },
     "reasons": [
-     "成交額 US$14.01億（流動性高）",
+     "成交額 US$14.05億（流動性高）",
      "今日升 3.1%",
      "現價貼近今日高位"
     ]
@@ -1292,23 +1278,23 @@
     "name": "GE航空航天",
     "price": 349.22,
     "changePct": 2.88,
-    "volume": 4754170,
-    "amount": 1660251247.4,
+    "volume": 5517340,
+    "amount": 1926765474.8000002,
     "high": 349.88,
     "low": 340,
     "prevClose": 339.44,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 75.2,
+    "score": 75.9,
     "scoreParts": {
-     "liquidity": 22.2,
+     "liquidity": 22.8,
      "momentum": 15.8,
      "position": 18.7,
      "risk": 18.6
     },
     "reasons": [
-     "成交額 US$16.60億（流動性高）",
+     "成交額 US$19.27億（流動性高）",
      "今日升 2.9%",
      "現價貼近今日高位"
     ]
@@ -1318,23 +1304,23 @@
     "name": "奈飞公司",
     "price": 63.07,
     "changePct": 2.5,
-    "volume": 39268801,
-    "amount": 2476683279.07,
+    "volume": 46017378,
+    "amount": 2902316030.46,
     "high": 63.28,
     "low": 61.28,
     "prevClose": 61.53,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 74.9,
+    "score": 75.6,
     "scoreParts": {
-     "liquidity": 23.9,
+     "liquidity": 24.6,
      "momentum": 15,
      "position": 17.9,
      "risk": 18.1
     },
     "reasons": [
-     "成交額 US$24.77億（流動性高）",
+     "成交額 US$29.02億（流動性高）",
      "今日升 2.5%",
      "現價貼近今日高位"
     ]
@@ -1344,8 +1330,8 @@
     "name": "Rubrik, Inc.",
     "price": 139.4,
     "changePct": 6.21,
-    "volume": 5301305,
-    "amount": 739001917,
+    "volume": 5311413,
+    "amount": 740410972.2,
     "high": 139.83,
     "low": 133.02,
     "prevClose": 131.25,
@@ -1360,7 +1346,7 @@
      "risk": 15.1
     },
     "reasons": [
-     "成交額 US$7.39億（流動性高）",
+     "成交額 US$7.40億（流動性高）",
      "今日升 6.2%（動量強，追入風險高）",
      "現價貼近今日高位"
     ]
@@ -1370,23 +1356,23 @@
     "name": "卡特彼勒公司",
     "price": 581.44,
     "changePct": 1.81,
-    "volume": 2338371,
-    "amount": 1359622434.24,
+    "volume": 2390440,
+    "amount": 1389897433.6000001,
     "high": 581.61,
     "low": 572,
     "prevClose": 571.11,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 74.6,
+    "score": 74.7,
     "scoreParts": {
-     "liquidity": 21.3,
+     "liquidity": 21.4,
      "momentum": 13.6,
      "position": 19.6,
      "risk": 20
     },
     "reasons": [
-     "成交額 US$13.60億（流動性高）",
+     "成交額 US$13.90億（流動性高）",
      "今日升 1.8%",
      "現價貼近今日高位"
     ]
@@ -1396,23 +1382,23 @@
     "name": "iShares 0-3 Month Treasury Bond ETF",
     "price": 100.3,
     "changePct": 0.01,
-    "volume": 26632723,
-    "amount": 2671262116.9,
+    "volume": 27278970,
+    "amount": 2736080691,
     "high": 100.3,
     "low": 100.29,
     "prevClose": 100.29,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 74.3,
+    "score": 74.4,
     "scoreParts": {
-     "liquidity": 24.3,
+     "liquidity": 24.4,
      "momentum": 10,
      "position": 20,
      "risk": 20
     },
     "reasons": [
-     "成交額 US$26.71億（流動性高）",
+     "成交額 US$27.36億（流動性高）",
      "今日漲跌 +0.0%",
      "現價貼近今日高位"
     ]
@@ -1422,23 +1408,23 @@
     "name": "雪佛龙公司",
     "price": 204.29,
     "changePct": 1.85,
-    "volume": 6432848,
-    "amount": 1314166517.9199998,
+    "volume": 6579012,
+    "amount": 1344026361.48,
     "high": 204.44,
     "low": 200.41,
     "prevClose": 200.57,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 74.1,
+    "score": 74.2,
     "scoreParts": {
-     "liquidity": 21.2,
+     "liquidity": 21.3,
      "momentum": 13.7,
      "position": 19.3,
      "risk": 20
     },
     "reasons": [
-     "成交額 US$13.14億（流動性高）",
+     "成交額 US$13.44億（流動性高）",
      "今日升 1.9%",
      "現價貼近今日高位"
     ]
@@ -1448,15 +1434,15 @@
     "name": "Rivian Automotive, Inc.",
     "price": 13.86,
     "changePct": 10.26,
-    "volume": 45303024,
-    "amount": 627899912.64,
+    "volume": 45583268,
+    "amount": 631784094.48,
     "high": 13.96,
     "low": 12.7,
     "prevClose": 12.57,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 74,
+    "score": 74.1,
     "scoreParts": {
      "liquidity": 18,
      "momentum": 30,
@@ -1464,7 +1450,7 @@
      "risk": 7.7
     },
     "reasons": [
-     "成交額 US$6.28億（流動性高）",
+     "成交額 US$6.32億（流動性高）",
      "今日升 10.3%（動量強，追入風險高）",
      "現價貼近今日高位",
      "今日波幅 10.0%（波動大，扣風險分）"
@@ -1475,25 +1461,50 @@
     "name": "美国联合健康集团",
     "price": 348.73,
     "changePct": 0.42,
-    "volume": 5718082,
-    "amount": 1994066735.8600001,
+    "volume": 5846345,
+    "amount": 2038795891.8500001,
     "high": 348.81,
     "low": 341.01,
     "prevClose": 347.28,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 73.3,
+    "score": 73.4,
     "scoreParts": {
-     "liquidity": 23,
+     "liquidity": 23.1,
      "momentum": 10.8,
      "position": 19.8,
      "risk": 19.6
     },
     "reasons": [
-     "成交額 US$19.94億（流動性高）",
+     "成交額 US$20.39億（流動性高）",
      "今日漲跌 +0.4%",
      "現價貼近今日高位"
+    ]
+   },
+   {
+    "code": "RBLX",
+    "name": "Roblox",
+    "price": 78.08,
+    "changePct": 8.67,
+    "volume": 19866832,
+    "amount": 1551202242.56,
+    "high": 79.62,
+    "low": 72.79,
+    "prevClose": 71.85,
+    "turnover": null,
+    "tickTime": null,
+    "market": "US",
+    "score": 73.2,
+    "scoreParts": {
+     "liquidity": 21.9,
+     "momentum": 27.3,
+     "position": 15.5,
+     "risk": 8.5
+    },
+    "reasons": [
+     "成交額 US$15.51億（流動性高）",
+     "今日升 8.7%（動量強，追入風險高）"
     ]
    },
    {
@@ -1501,8 +1512,8 @@
     "name": "福特汽车公司",
     "price": 12.5,
     "changePct": 5.4,
-    "volume": 67412095,
-    "amount": 842651187.5,
+    "volume": 67915073,
+    "amount": 848938412.5,
     "high": 12.56,
     "low": 11.94,
     "prevClose": 11.86,
@@ -1517,34 +1528,9 @@
      "risk": 15
     },
     "reasons": [
-     "成交額 US$8.43億（流動性高）",
+     "成交額 US$8.49億（流動性高）",
      "今日升 5.4%（動量強，追入風險高）",
      "現價貼近今日高位"
-    ]
-   },
-   {
-    "code": "RBLX",
-    "name": "Roblox",
-    "price": 78.08,
-    "changePct": 8.67,
-    "volume": 19602784,
-    "amount": 1530585374.72,
-    "high": 79.62,
-    "low": 72.79,
-    "prevClose": 71.85,
-    "turnover": null,
-    "tickTime": null,
-    "market": "US",
-    "score": 73.1,
-    "scoreParts": {
-     "liquidity": 21.8,
-     "momentum": 27.3,
-     "position": 15.5,
-     "risk": 8.5
-    },
-    "reasons": [
-     "成交額 US$15.31億（流動性高）",
-     "今日升 8.7%（動量強，追入風險高）"
     ]
    },
    {
@@ -1552,8 +1538,8 @@
     "name": "Twilio Inc.",
     "price": 178.33,
     "changePct": 5.58,
-    "volume": 3573549,
-    "amount": 637270993.1700001,
+    "volume": 3575128,
+    "amount": 637552576.24,
     "high": 178.56,
     "low": 169.06,
     "prevClose": 168.91,
@@ -1568,7 +1554,7 @@
      "risk": 14.4
     },
     "reasons": [
-     "成交額 US$6.37億（流動性高）",
+     "成交額 US$6.38億（流動性高）",
      "今日升 5.6%（動量強，追入風險高）",
      "現價貼近今日高位"
     ]
@@ -1578,15 +1564,15 @@
     "name": "Reddit, Inc.",
     "price": 113.44,
     "changePct": 5.19,
-    "volume": 5582198,
-    "amount": 633244541.12,
+    "volume": 5618947,
+    "amount": 637413347.68,
     "high": 114.02,
     "low": 110.11,
     "prevClose": 107.84,
     "turnover": null,
     "tickTime": null,
     "market": "US",
-    "score": 72.9,
+    "score": 73,
     "scoreParts": {
      "liquidity": 18,
      "momentum": 20.4,
@@ -1594,7 +1580,7 @@
      "risk": 17.5
     },
     "reasons": [
-     "成交額 US$6.33億（流動性高）",
+     "成交額 US$6.37億（流動性高）",
      "今日升 5.2%（動量強，追入風險高）",
      "現價貼近今日高位"
     ]
