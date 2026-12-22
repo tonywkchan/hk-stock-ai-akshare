@@ -70,6 +70,19 @@ def score_row(r, currency="HK$", min_amount=MIN_AMOUNT, min_price=MIN_PRICE):
     return total, reasons, {"liquidity": round(liq, 1), "momentum": round(mom, 1),
                              "position": round(pos_score, 1), "risk": round(risk_score, 1)}
 
+def clean_error(label, e):
+    """錯誤只出簡短中文原因，原始例外長文/進度條唔入 candidates.json 唔上頁面。"""
+    raw = f"{type(e).__name__}: {e}"
+    if re.search(r"Push2RateLimit|限流|429|Too Many Requests", raw, re.I):
+        return f"{label}限流"
+    if re.search(r"timeout|timed out|Timeout", raw, re.I):
+        return f"{label}抓取逾時"
+    if re.search(r"Connection|URLError|RemoteDisconnected|ConnectionError", raw, re.I):
+        return f"{label}連接失敗"
+    if "無數據" in raw:
+        return f"{label}無數據"
+    return f"{label}抓取失敗"
+
 def norm_code(sym):
     s = str(sym).strip()
     if s.isdigit():
@@ -98,10 +111,11 @@ def from_eastmoney():
             "turnover": fnum(pick(row, "换手率", "換手率")),
             "tickTime": None,
         })
-    return rows, "AKShare 東方財富 stock_hk_spot_em"
+    return rows, "AKShare 東方財富 stock_hk_spot_em", {"partialScan": False, "scanNote": "東財全市場列表"}
 
 def from_sina():
-    rows, tick = [], None
+    rows, tick, seen = [], None, set()
+    stop_reason = "page_cap"
     # 按成交額降序分頁（每頁60），攞到成交額跌穿門檻或最多10頁（600隻）為止
     for page in range(1, 11):
         params = {"page": str(page), "num": "60", "sort": "amount", "asc": "0",
@@ -111,10 +125,14 @@ def from_sina():
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0",
                                                     "Referer": "https://finance.sina.com.cn"})
         data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace"))
-        if not data: break
+        if not data:
+            stop_reason = "empty_page"; break
         for d in data:
+            code = norm_code(d.get("symbol"))
+            if code in seen: continue
+            seen.add(code)
             rows.append({
-                "code": norm_code(d.get("symbol")), "name": d.get("name") or "",
+                "code": code, "name": d.get("name") or "",
                 "price": fnum(d.get("lasttrade")), "changePct": fnum(d.get("changepercent")),
                 "volume": fnum(d.get("volume")), "amount": fnum(d.get("amount")),
                 "high": fnum(d.get("high")), "low": fnum(d.get("low")),
@@ -122,10 +140,20 @@ def from_sina():
                 "tickTime": d.get("ticktime"),
             })
             tick = d.get("ticktime") or tick
+        # 按成交額降序：頁尾已跌穿門檻，之後嘅股成交額更低、唔會合資格，
+        # 早停唔漏合資格股；但 scanned 只係掃到嗰度，唔係全市場隻數，要明示。
         if fnum(data[-1].get("amount")) is not None and fnum(data[-1].get("amount")) < MIN_AMOUNT:
-            break
+            stop_reason = "amount_threshold"; break
     if not rows: raise ValueError("新浪港股列表無數據")
-    return rows, "新浪港股列表（東財限流後備，AKShare spot 同源）"
+    if stop_reason == "amount_threshold":
+        meta = {"partialScan": False,
+                "scanNote": f"新浪按成交額降序掃到第 {len(rows)} 隻已跌穿 HK$5,000萬門檻即停（之後成交額更低唔合資格）；掃描數唔係全市場隻數，朝早成交額未累積時掃描/合資格會明顯較少"}
+    elif stop_reason == "empty_page":
+        meta = {"partialScan": False, "scanNote": "新浪列表掃到尾頁"}
+    else:
+        meta = {"partialScan": True,
+                "scanNote": f"部分掃描：新浪按成交額降序只掃頭 {len(rows)} 隻（頁數上限），唔係全市場，排名可能漏股"}
+    return rows, "新浪港股列表（東財限流後備，AKShare spot 同源）", meta
 
 def us_from_eastmoney():
     import akshare as ak
@@ -152,10 +180,10 @@ def us_from_eastmoney():
             "tickTime": None,
         })
     if not rows: raise ValueError("東財美股列表無數據")
-    return rows, "AKShare 東方財富 stock_us_spot_em（美股延遲約15分鐘）"
+    return rows, "AKShare 東方財富 stock_us_spot_em（美股延遲約15分鐘）", {"partialScan": False, "scanNote": "東財全市場列表"}
 
 def us_from_sina():
-    rows = []
+    rows, seen = [], set()
     # 按市值降序分頁（每頁20），掃頭15頁（300隻大市值）足夠篩流動性候選
     for page in range(1, 16):
         url = ("https://stock.finance.sina.com.cn/usstock/api/jsonp.php/var%20t=/"
@@ -168,9 +196,12 @@ def us_from_sina():
         data = json.loads(m.group(1)).get("data") or []
         if not data: break
         for d in data:
+            code = str(d.get("symbol") or "").strip().upper()
+            if code in seen: continue
+            seen.add(code)
             price, vol = fnum(d.get("price")), fnum(d.get("volume"))
             rows.append({
-                "code": str(d.get("symbol") or "").strip().upper(),
+                "code": code,
                 "name": d.get("cname") or d.get("name") or "",
                 "price": price, "changePct": fnum(d.get("chg")),
                 "volume": vol,
@@ -180,22 +211,25 @@ def us_from_sina():
                 "tickTime": None,
             })
     if not rows: raise ValueError("新浪美股列表無數據")
-    return rows, "新浪美股列表（東財限流後備，成交額=價×量估算，延遲未明示）"
+    return rows, "新浪美股列表（東財限流後備，成交額=價×量估算，延遲未明示）", {
+        "partialScan": True,
+        "scanNote": f"部分掃描：新浪按成交額降序只掃頭 {len(rows)} 隻，唔係全市場，排名可能漏股"}
 
 def build_pool(market, primary, fallback, currency, min_amount, min_price, rules):
     errors = []
     try:
-        rows, source = primary()
+        rows, source, meta = primary()
     except Exception as e:
-        errors.append(f"東方財富失敗（{type(e).__name__}: {str(e)[:100]}）")
+        errors.append(clean_error("東方財富", e) + "，已轉新浪後備")
         try:
-            rows, source = fallback()
+            rows, source, meta = fallback()
         except Exception as e2:
-            errors.append(f"新浪後備亦失敗（{type(e2).__name__}: {str(e2)[:100]}）")
+            errors.append(clean_error("新浪後備", e2))
             now = datetime.now(HKT)
             return {"date": None, "generatedAt": None, "source": None,
                     "rulesVersion": RULES_VERSION, "rules": rules,
-                    "scanned": 0, "qualified": 0, "fetchErrors": errors, "candidates": []}
+                    "scanned": 0, "qualified": 0, "partialScan": False, "scanNote": None,
+                    "fetchErrors": errors, "candidates": []}
     scored = []
     for r in rows:
         code = str(r["code"] or "")
@@ -218,6 +252,8 @@ def build_pool(market, primary, fallback, currency, min_amount, min_price, rules
         "rules": rules,
         "scanned": len(rows),
         "qualified": len(scored),
+        "partialScan": bool(meta.get("partialScan")),
+        "scanNote": meta.get("scanNote"),
         "fetchErrors": errors,
         "candidates": scored[:TOP_N],
     }

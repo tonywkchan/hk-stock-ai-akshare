@@ -885,6 +885,21 @@ function renderFlow(){
   el.querySelectorAll("[data-flow-add]").forEach(b=>b.onclick=()=>addCandidatesToWatch([{code:b.dataset.flowAdd,name:b.dataset.flowName,market:b.dataset.flowMarket}]));
 }
 
+// 候選池錯誤清洗（連舊數據檔入面嘅原始長文都清）：只顯示簡短中文原因，
+// tqdm 進度條字元/例外長文唔上畫面。
+function cleanPoolError(raw){
+  const text=String(raw??"").replace(/\x1b\[[0-9;]*m/g,"")
+    .split(/\r|\n/).filter(l=>!/(it\/s|s\/it|%\||█|▏|▎|▍|▌|▋|▊|▉)/.test(l)).join(" ");
+  if(/Push2RateLimit|限流|429|Too Many Requests/i.test(text))return "東方財富限流，已轉新浪後備";
+  if(/timeout|timed out/i.test(text))return "抓取逾時";
+  if(/Connection|URLError|ECONNRESET|fetch failed/i.test(text))return "連接失敗";
+  const brief=text.replace(/\s+/g," ").trim();
+  return brief?brief.slice(0,120):"抓取失敗";
+}
+function fmtAttemptAt(v){
+  if(!v)return "時間資料不足";
+  const d=new Date(v);return isNaN(d)?String(v).slice(0,19):d.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})+" HKT";
+}
 function renderAi(){
   renderFlow();
   const cb=$("candBody"),rb=$("tradeRankBody");if(!cb||!rb)return;
@@ -912,8 +927,9 @@ function renderAi(){
         <b>${label}（頭 ${pool.candidates.length}）</b>${market==="US"?' <span class="dim">東財美股源延遲約15分鐘；新浪後備源延遲未明示，來源見下。</span>':""}
         <div>${stale?`<span class="err">⚠ 候選池日期 ${esc(pool.date)}，唔係今日（${todayHkt}），已過期，唔好當今日數據。</span><br>`:""}
         池日期 ${esc(pool.date??"資料不足")}｜生成 ${pool.generatedAt?esc(new Date(pool.generatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}))+" HKT":"資料不足"}｜來源 ${esc(pool.source??"資料不足")}｜掃 ${pool.scanned??"資料不足"} 隻、合資格 ${pool.qualified??"資料不足"} 隻
-        ${pool.fetchErrors?.length?`<br><span class="dim">${esc(pool.fetchErrors.join("；"))}</span>`:""}
-        ${pool.lastError?`<br><span class="err">最近一次更新失敗（${esc(pool.lastAttemptAt??"")}）：${esc(pool.lastError)}。上面係保留嘅舊池，唔係新數據。</span>`:""}
+        ${pool.scanNote?`<br><span class="${pool.partialScan?"err":"dim"}">${pool.partialScan?"⚠ ":""}${esc(pool.scanNote)}</span>`:""}
+        ${pool.fetchErrors?.length?`<br><span class="dim">${esc(pool.fetchErrors.map(cleanPoolError).join("；"))}</span>`:""}
+        ${pool.lastError?`<br><span class="err">最近一次更新未採用（${esc(fmtAttemptAt(pool.lastAttemptAt))}）：${esc(cleanPoolError(pool.lastError))}。上面係保留嘅舊池，唔係新數據。</span>`:""}
         <br><span class="dim">規則 ${esc(pool.rulesVersion??"")}：${esc(pool.rules??"")}</span></div>
         <p><label>一鍵加入頭 <select id="candTopN-${key}"><option>3</option><option selected>5</option><option>10</option></select> 隻（未喺清單嘅）</label>
         <button id="candAddTop-${key}">加入觀察清單</button> <span class="dim" id="candMsg-${key}"></span></p>

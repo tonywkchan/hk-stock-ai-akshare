@@ -116,16 +116,31 @@ const SOURCE_LABELS = {
   yahoo: "Yahoo Finance（可能延遲，休市顯示最後收市價）",
   akshare: "AKShare（東方財富／新浪源，延遲未明示，唔係實時保證；最後交易日見每卡日期）",
 };
+// 錯誤清洗：tqdm 進度條/ANSI/原始例外長文唔入數據檔唔上頁面，只出簡短中文原因。
+function sanitizeError(raw) {
+  const text = String(raw ?? "")
+    .replace(/\x1b\[[0-9;]*m/g, "")
+    .split(/\r|\n/)
+    .filter(l => !/(it\/s|s\/it|%\||█|▏|▎|▍|▌|▋|▊|▉)/.test(l))
+    .join(" ");
+  if (/Push2RateLimit|限流|429|Too Many Requests/i.test(text)) return "東方財富限流";
+  if (/timeout|timed out/i.test(text)) return "抓取逾時";
+  if (/No module named|ModuleNotFoundError/i.test(text)) return "AKShare 未安裝";
+  if (/Connection|URLError|ECONNRESET|fetch failed/i.test(text)) return "連接失敗";
+  const brief = text.replace(/\s+/g, " ").trim();
+  return brief ? brief.slice(0, 80) : "抓取失敗";
+}
 function runPythonScript(script, input) {
-  const run = () => spawnSync("python3", [join(ROOT, "scripts", script)], { input, encoding: "utf8", timeout: 240000, maxBuffer: 64 * 1024 * 1024 });
+  const env = { ...process.env, TQDM_DISABLE: "1", PYTHONWARNINGS: "ignore" };
+  const run = () => spawnSync("python3", [join(ROOT, "scripts", script)], { input, encoding: "utf8", timeout: 240000, maxBuffer: 64 * 1024 * 1024, env });
   let r = run();
   if (r.status !== 0 && /No module named|ModuleNotFoundError/.test(r.stderr || "")) {
     console.log("AKShare 未安裝，pip install akshare 中…");
     const pip = spawnSync("python3", ["-m", "pip", "install", "-q", "akshare"], { encoding: "utf8", timeout: 300000 });
-    if (pip.status !== 0) throw new Error(`pip install akshare 失敗：${(pip.stderr || "").slice(-300)}`);
+    if (pip.status !== 0) throw new Error(`pip install akshare 失敗：${sanitizeError(pip.stderr)}`);
     r = run();
   }
-  if (r.status !== 0) throw new Error(`${script} 失敗：${(r.stderr || r.stdout || "").slice(-300)}`);
+  if (r.status !== 0) throw new Error(`${script} 抓取失敗（${sanitizeError(r.stderr || r.stdout)}）`);
   return JSON.parse(r.stdout);
 }
 function fetchAkshare(watch) {
@@ -135,8 +150,22 @@ function fetchAkshare(watch) {
 // 每池獨立空池保護：開市前成交額可能係 0／未更新，合資格跌到近乎 0 嘅「成功但空池」
 // 唔可以洗走舊好池；該池合資格 <20 或候選 <20 就保留該池舊數據 + lastError 明示，
 // 另一池正常照更新。兩池都唔得先保留成份舊檔。
+// 跌幅保護（2026-12-22 實例）：朝早 09:52 新浪按成交額早停，掃 60 合資格 44，
+// 舊保護只睇 >=20 就俾佢覆寫掃 360 合資格 300 嘅舊好池。而家舊池合資格 >=80
+// 而新池跌到舊池一半以下，當部分/未累積掃描保留舊池；舊池已過 3 日先接受新池
+// （避免市場轉勢後永遠卡住舊池），接受時 partialScan/scanNote 照明示。
 function poolOk(pool) {
   return pool && Array.isArray(pool.candidates) && pool.candidates.length >= 20 && pool.qualified >= 20;
+}
+function poolRejectReason(fresh, old) {
+  if (!poolOk(fresh)) return `合資格只有 ${fresh?.qualified ?? 0} 隻（可能開市前成交額未更新或抓取失敗）`;
+  const oldQ = old?.qualified ?? 0;
+  if (oldQ >= 80 && fresh.qualified < oldQ * 0.5) {
+    const ageDays = old?.date && fresh?.date
+      ? Math.round((Date.parse(fresh.date) - Date.parse(old.date)) / 86400000) : 0;
+    if (!(ageDays > 3)) return `新池合資格 ${fresh.qualified} 隻，跌到舊池 ${oldQ} 隻嘅一半以下（可能朝早成交額未累積／部分掃描）`;
+  }
+  return null;
 }
 function updateCandidates() {
   const candPath = join(ROOT, "data", "candidates.json");
@@ -147,13 +176,14 @@ function updateCandidates() {
     const merged = {};
     for (const key of ["hk", "us"]) {
       const fresh = out[key] ?? (key === "hk" ? out : null);
-      if (poolOk(fresh)) {
+      const reject = poolRejectReason(fresh, oldPool(key));
+      if (!reject) {
         merged[key] = fresh;
         console.log(`候選池[${key}]更新：${fresh.date} 掃 ${fresh.scanned} 隻、合資格 ${fresh.qualified} 隻、頭 ${fresh.candidates.length} 隻（${fresh.source}）`);
       } else {
         const kept = oldPool(key);
-        const msg = `候選池[${key}]合資格只有 ${fresh?.qualified ?? 0} 隻（可能開市前成交額未更新或抓取失敗），保留舊池唔覆寫` +
-          (fresh?.fetchErrors?.length ? `；${fresh.fetchErrors.join("；")}` : "");
+        const msg = `候選池[${key}]${reject}，保留舊池唔覆寫` +
+          (fresh?.fetchErrors?.length ? `；${fresh.fetchErrors.map(sanitizeError).join("；")}` : "");
         merged[key] = kept && Array.isArray(kept.candidates) && kept.candidates.length
           ? { ...kept, lastError: msg, lastAttemptAt: new Date().toISOString() }
           : { date: null, generatedAt: null, source: null, rulesVersion: "v1", scanned: 0, qualified: 0, candidates: [], fetchErrors: fresh?.fetchErrors ?? [], lastError: msg, lastAttemptAt: new Date().toISOString() };
@@ -165,7 +195,7 @@ function updateCandidates() {
     writeFileSync(candPath, JSON.stringify(final, null, 1));
     return final;
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "候選池抓取失敗";
+    const msg = `候選池抓取失敗（${sanitizeError(e instanceof Error ? e.message : e)}），保留舊池`;
     const keptHk = oldPool("hk"), keptUs = oldPool("us");
     const empty = { date: null, generatedAt: null, source: null, rulesVersion: "v1", scanned: 0, qualified: 0, candidates: [] };
     const hk = keptHk && Array.isArray(keptHk.candidates) ? { ...keptHk, lastError: msg, lastAttemptAt: new Date().toISOString() } : { ...empty, lastError: msg, lastAttemptAt: new Date().toISOString() };
