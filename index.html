@@ -166,7 +166,9 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 
 <section class="tab" id="tab-ai">
 <h2>AI 選股</h2>
-<div class="warn">流程：① 每日喺港股／美股全市場各篩一批候選放入候選池（美股東財源延遲約15分鐘） → ② 你揀加入觀察清單 → ③ 系統喺觀察清單入面排名搵可能交易嘅股。呢個係動量＋流動性篩選，升幅大嘅股追入風險高，唔係投資建議；先紙上試，唔好直接真錢跟。</div>
+<div class="warn">一條龍流程（下面一版睇晒，唔使跳分頁）：① 縮窄名單 → ② 分析走勢 → ③ 加入觀察清單／紙上自動交易 → ④ 持倉監察留意變化。詳細候選池同排名喺流程區下面。呢個係動量＋流動性篩選，升幅大嘅股追入風險高，唔係投資建議；先紙上試，唔好直接真錢跟。</div>
+<div id="flowBody"><div class="card dim">一條龍流程載入中…</div></div>
+<h3>詳細區塊（候選池全名單＋排名＋自動交易開關）</h3>
 <h3>第一步：每日候選池（港股頭 20＋美股頭 20）</h3>
 <div id="candBody"><div class="card dim">載入緊 data/candidates.json…</div></div>
 <h3>第二步：觀察清單可能交易排名</h3>
@@ -752,7 +754,139 @@ function tradeRankOf(m){
   return{m,score,risk,radar,pred,predScore,bollPos,vwap,entry,tp,sl,atr,pass,open,verdict,reasons};
 }
 function tradeRanking(){return METRICS.map(tradeRankOf).filter(Boolean).sort((a,b)=>(b.score??-1)-(a.score??-1));}
+
+// ===== 一條龍流程：縮窄名單 → 分析走勢 → 持倉監察（AI選股分頁頂部一版睇晒）=====
+// 縮窄規則（公開）：每池頭20入面，波幅風險分≥5（滿分20，分高=波幅細=較安全）先合資格，
+// 按綜合分取頭5做短名單；唔夠5隻就顯示實際數目，唔湊數。候選池冇量比（冇平均量基準），
+// 量比要加入觀察清單抓取後先有，唔扮有。
+const SHORTLIST_N=5,SHORTLIST_MIN_RISKPART=5;
+function shortlistOf(pool){
+  const all=(pool?.candidates||[]).map((c,i)=>({...c,poolRank:i+1}));
+  const pass=all.filter(c=>(c.scoreParts?.risk??0)>=SHORTLIST_MIN_RISKPART)
+    .sort((a,b)=>(b.score??0)-(a.score??0));
+  const short=pass.slice(0,SHORTLIST_N);
+  const inShort=new Set(short.map(c=>c.code));
+  const elimRisk=all.filter(c=>(c.scoreParts?.risk??0)<SHORTLIST_MIN_RISKPART);
+  const elimRank=pass.slice(SHORTLIST_N);
+  return{all,short,elimRisk,elimRank};
+}
+function trendText(m,r){
+  if(!m.last)return"資料不足（未有行情）";
+  const maTxt=[5,20,60].map(n=>m.ma[n]==null?`MA${n} 資料不足`:`${m.last.c>=m.ma[n]?"企上":"跌破"} MA${n}`).join("、");
+  const align=(m.ma[5]!=null&&m.ma[20]!=null)?(m.ma[5]>m.ma[20]?"MA5>MA20（短線偏強）":"MA5≤MA20（短線偏弱）"):"MA排列資料不足";
+  const macdTxt=m.macd?(m.macd.dif.at(-1)>m.macd.dea.at(-1)?"MACD DIF>DEA":"MACD DIF≤DEA"):"MACD 資料不足";
+  return`趨勢：${maTxt}；${align}｜動能：RSI ${m.rsi==null?"資料不足":m.rsi.toFixed(1)}、${macdTxt}`
+    +`｜量能：量比 ${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)}`
+    +`｜布林位置 ${r?r.bollPos.toFixed(0)+"%":"資料不足"}`
+    +`｜隔日參考 ${r?.pred?r.pred.direction+" "+(r.predScore??"資料不足")+"分":"資料不足"}`;
+}
+function holdingAlerts(x,m,r,price){
+  const alerts=[];
+  if(price==null)alerts.push("未有報價，TP/SL距離資料不足");
+  else{
+    const long=x.side!=="SHORT";
+    if(x.tp!=null){const d=(long?(x.tp-price)/price:(price-x.tp)/price)*100;
+      if(d<=0)alerts.push(`已到/穿 TP ${fmt(x.tp,3)}（monitor 應平倉）`);
+      else if(d<=2)alerts.push(`接近 TP ${fmt(x.tp,3)}（仲差 ${d.toFixed(2)}%）`);}
+    if(x.sl!=null){const d=(long?(price-x.sl)/price:(x.sl-price)/price)*100;
+      if(d<=0)alerts.push(`已到/穿 SL ${fmt(x.sl,3)}（monitor 應平倉）`);
+      else if(d<=2)alerts.push(`接近 SL ${fmt(x.sl,3)}（仲差 ${d.toFixed(2)}%）`);}
+  }
+  if(!m||!m.last)alerts.push("走勢資料不足（唔喺觀察清單或未抓取，趨勢/量能警示計唔到）");
+  else{
+    if(m.ma[20]!=null&&m.last.c<m.ma[20])alerts.push("趨勢轉弱：跌破 MA20（看空警示保留）");
+    if(r?.pred?.direction==="偏空")alerts.push("隔日參考轉偏空");
+    if(r&&r.risk>=70)alerts.push(`風險評分高 ${r.risk}（≥70；冇歷史紀錄，升跌變化資料不足）`);
+    if(m.volRatio!=null&&m.volRatio>=2)alerts.push(`量能異常放大 ${m.volRatio.toFixed(2)} 倍`);
+    if(m.s?.stale)alerts.push("⚠ 價格滯後，唔係今日價");
+  }
+  return alerts;
+}
+function renderFlow(){
+  const el=$("flowBody");if(!el)return;
+  const inWatch=new Set(effectiveWatch().map(w=>w.market+":"+w.code));
+  const pendingSet=new Set(PENDING.added.map(x=>x.market+":"+x.code));
+  const metricOf=(market,code)=>METRICS.find(m=>m.w.market===market&&m.w.code===code);
+  const rankOf=(market,code)=>{const m=metricOf(market,code);return m?tradeRankOf(m):null;};
+  const pools=[["hk","港股","HK"],["us","美股","US"]];
+  const poolOf=(key)=>CANDS?.[key]??(key==="hk"&&CANDS&&Array.isArray(CANDS.candidates)?CANDS:null);
+  // ① 縮窄名單 + ② 分析走勢
+  let shortHtml="",trendHtml="";
+  if(!CANDS||(!poolOf("hk")&&!poolOf("us"))){
+    shortHtml='<div class="dim">未有候選池數據（data/candidates.json 未生成），縮窄唔到，唔扮有。下次抓取自動生成。</div>';
+    trendHtml='<div class="dim">未有短名單，走勢分析資料不足。</div>';
+  }else{
+    for(const [key,label,market] of pools){
+      const pool=poolOf(key);
+      if(!pool||!Array.isArray(pool.candidates)){
+        shortHtml+=`<div><b>${label}</b>：未有候選池數據，資料不足。</div>`;continue;}
+      const {all,short,elimRisk,elimRank}=shortlistOf(pool);
+      shortHtml+=`<div><b>${label}短名單（${short.length} 隻）</b>：${short.length?short.map(c=>`<span class="badge">${esc(c.code)} ${esc(c.name)}・綜合分 ${fmt(c.score,1)}・風險分 ${c.scoreParts?.risk??"資料不足"}</span>`).join(" "):"無合資格（唔湊數）"}`
+        +`<div class="dim">由頭 ${all.length} 隻縮窄：淘汰 ${all.length-short.length} 隻（波幅風險分&lt;${SHORTLIST_MIN_RISKPART} 淘汰 ${elimRisk.length} 隻${elimRisk.length?"："+elimRisk.map(c=>esc(c.code)).join("、"):""}；合資格但排名 ${SHORTLIST_N} 以外 ${elimRank.length} 隻）。池日期 ${esc(pool.date??"資料不足")}。</div></div>`;
+      trendHtml+=short.map(c=>{
+        const m=metricOf(market,c.code),r=m?tradeRankOf(m):null;
+        const already=inWatch.has(market+":"+c.code)||pendingSet.has(market+":"+c.code);
+        const autoState=!already?"未入觀察清單，自動交易唔會落"
+          :!r?"已入清單，數據未齊，自動狀態資料不足"
+          :r.pass?(paperData?.autoTrade?.enabled?"過門檻＋自動交易已開（開市市場頭位先落）":"過門檻，但自動交易未開")
+          :r.open?"已入清單，未過自動門檻":"已入清單，市場休市唔落單";
+        return `<div class="card" style="margin:6px 0"><b>${esc(c.code)} ${esc(c.name)}</b> <span class="badge">${label}</span> ${curOf(market)}${fmt(c.price)} <span class="${cls(c.changePct)}">${signPct(c.changePct)}</span> 綜合分 ${fmt(c.score,1)}`
+          +(m&&m.last?`<div class="dim">${esc(trendText(m,r))}</div>
+            <div>結論：<b>${esc(r?.verdict??"資料不足")}</b>${r?`｜入場參考 ${curOf(market)}${fmt(r.entry)}｜TP ${fmt(r.tp,3)}／SL ${fmt(r.sl,3)}｜風險 ${r.risk}`:""}</div>`
+            :`<div class="dim">走勢分析資料不足：未入觀察清單／未抓取歷史數據，MA/RSI/MACD/量比計唔到，唔扮有。候選理由：${esc((c.reasons||[]).join("；"))}</div>`)
+          +`<div class="dim">觀察清單：${already?"已加入":"未加入"}｜紙上自動：${esc(autoState)} `
+          +(already?"":`<button class="ghost" data-flow-add="${esc(c.code)}" data-flow-name="${esc(c.name)}" data-flow-market="${market}">加入觀察清單</button>`)
+          +`</div></div>`;
+      }).join("")||`<div class="dim">${label}短名單係空，走勢分析無對象。</div>`;
+    }
+  }
+  // ③ 持倉監察
+  let holdHtml="";
+  if(!paperData){
+    holdHtml='<div class="dim">紙上持倉載入中／讀唔到 data/paper.json，持倉監察資料不足，唔扮空倉。</div>';
+  }else{
+    const pos=(paperData.positions||[]).filter(x=>x.status==="open");
+    const ord=(paperData.orders||[]).filter(x=>x.status==="pending");
+    const quotes=paperData.lastCheck?.quotes||{};
+    const hb=monitorHeartbeat(paperData);
+    holdHtml+=`<div class="dim">自動交易：${paperData.autoTrade?.enabled?"已開啟":"已關閉"}｜monitor 上次檢查：${hb.time?esc(new Date(hb.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}))+" HKT（"+hb.minsAgo+" 分鐘前）":"未有記錄"}${hb.stale?' <span class="err">⚠ 超過20分鐘未更新，排程可能延遲</span>':""}</div>`;
+    if(!pos.length&&!ord.length)holdHtml+='<div>空倉，無持倉、無待成交單（真實狀態，唔扮有）。短名單過門檻＋自動交易開咗先會落紙上單。</div>';
+    holdHtml+=pos.map(x=>{
+      const m=metricOf(x.market,x.code),r=m?tradeRankOf(m):null;
+      const price=quotes[`${x.market}:${x.code}`]?.price??m?.s?.price??null;
+      const pnl=price==null?null:(x.side==="SHORT"?x.entryPrice-price:price-x.entryPrice)*x.shares;
+      const alerts=holdingAlerts(x,m,r,price);
+      return `<div class="card" style="margin:6px 0"><b>${esc(x.code)}</b> <span class="badge">${x.market==="US"?"美股":"港股"}・${x.side==="SHORT"?"淡倉":"好倉"}${x.auto?"・自動":""}</span> ${x.shares} 股｜入場 ${curOf(x.market)}${fmt(x.entryPrice)}｜現價 ${price==null?"資料不足":curOf(x.market)+fmt(price)}｜未實現盈虧 ${pnl==null?"資料不足":`<span class="${cls(pnl)}">${pnl>=0?"+":""}${fmt(pnl)}</span>`}｜TP ${x.tp??"—"}／SL ${x.sl??"—"}`
+        +`<div>${alerts.length?alerts.map(a=>`<span class="alertbadge">${esc(a)}</span>`).join(""):'<span class="infobadge">暫無變化警示</span>'}</div>`
+        +(m&&m.last?`<div class="dim">${esc(trendText(m,r))}</div>`:"")+`</div>`;
+    }).join("");
+    holdHtml+=ord.map(o=>{
+      const m=metricOf(o.market,o.code),r=m?tradeRankOf(m):null;
+      const price=quotes[`${o.market}:${o.code}`]?.price??m?.s?.price??null;
+      const dist=(price!=null&&o.limitPrice)?((o.side==="BUY"?(price-o.limitPrice)/o.limitPrice:(o.limitPrice-price)/o.limitPrice)*100):null;
+      const alerts=[];
+      if(dist!=null&&dist<=0)alerts.push("已到限價，monitor 應成交（開市時）");
+      else if(dist!=null&&dist<=2)alerts.push(`接近限價（仲差 ${dist.toFixed(2)}%）`);
+      if(m?.s?.stale)alerts.push("⚠ 價格滯後");
+      if(m?.last&&m.ma[20]!=null&&m.last.c<m.ma[20])alerts.push("趨勢轉弱：跌破 MA20");
+      if(r?.pred?.direction==="偏空")alerts.push("隔日參考轉偏空");
+      return `<div class="card" style="margin:6px 0"><b>${esc(o.code)}</b> <span class="badge">${o.market==="US"?"美股":"港股"}・待成交 ${esc(o.side)}${o.auto?"・自動":""}</span> ${o.shares} 股｜${o.orderType==="market"?"市價":"限價 "+fmt(o.limitPrice)}｜現價 ${price==null?"資料不足":curOf(o.market)+fmt(price)}${dist==null?"":"｜距限價 "+dist.toFixed(2)+"%"}｜TP ${o.tp??"—"}／SL ${o.sl??"—"}`
+        +`<div>${alerts.length?alerts.map(a=>`<span class="alertbadge">${esc(a)}</span>`).join(""):'<span class="infobadge">暫無變化警示</span>'}</div></div>`;
+    }).join("");
+  }
+  el.innerHTML=`<div class="card"><b>一條龍：縮窄名單 → 分析走勢 → 持倉監察</b>
+    <div class="dim">唔使跳分頁，候選→短名單→走勢→持倉一版睇晒；詳細候選池、排名、自動交易開關喺下面。唔係投資建議，紙上先試。</div>
+    <h3>① 縮窄名單（每池頭20 → 短名單頭${SHORTLIST_N}）</h3>
+    <div class="dim">規則公開：波幅風險分≥${SHORTLIST_MIN_RISKPART}（滿分20，分高=波幅細）先合資格，再按綜合分取頭${SHORTLIST_N}；唔夠就顯示實際數目唔湊數。候選池冇量比（冇平均量基準），入清單抓取後先有。</div>
+    ${shortHtml}
+    <h3>② 分析走勢（短名單）</h3>${trendHtml}
+    <h3>③ 持倉監察（紙上持倉＋待成交）</h3>${holdHtml}
+  </div>`;
+  el.querySelectorAll("[data-flow-add]").forEach(b=>b.onclick=()=>addCandidatesToWatch([{code:b.dataset.flowAdd,name:b.dataset.flowName,market:b.dataset.flowMarket}]));
+}
+
 function renderAi(){
+  renderFlow();
   const cb=$("candBody"),rb=$("tradeRankBody");if(!cb||!rb)return;
   const inWatch=new Set(effectiveWatch().map(w=>w.market+":"+w.code));
   const pendingSet=new Set(PENDING.added.map(x=>x.market+":"+x.code));
