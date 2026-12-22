@@ -11,7 +11,9 @@
 # 綜合分 100 = 流動性30（log成交額）+ 動能30（漲跌幅，-5%→0分、+10%→滿分）
 #              + 強勢位置20（現價喺今日波幅位置）+ 波幅風險20（今日波幅越大扣越多）
 # 呢個係動量篩選，唔係投資建議；升幅大嘅股追入風險高，頁面有明示。
-import sys, json, math, re, urllib.request, urllib.parse
+import sys, json, math, re, socket, time, urllib.request, urllib.parse
+socket.setdefaulttimeout(10)  # 東財限流時每請求快速失敗，唔好逐頁等到天荒地老
+DEADLINE = time.time() + 80  # 總預算 80 秒（fetch.mjs 90 秒硬逾時兜底），超時保留舊池
 from datetime import datetime, timezone, timedelta
 
 HKT = timezone(timedelta(hours=8))
@@ -118,6 +120,7 @@ def from_sina():
     stop_reason = "page_cap"
     # 按成交額降序分頁（每頁60），攞到成交額跌穿門檻或最多10頁（600隻）為止
     for page in range(1, 11):
+        if time.time() > DEADLINE: break
         params = {"page": str(page), "num": "60", "sort": "amount", "asc": "0",
                   "node": "qbgg_hk", "_s_r_a": "page"}
         url = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
@@ -186,6 +189,7 @@ def us_from_sina():
     rows, seen = [], set()
     # 按市值降序分頁（每頁20），掃頭15頁（300隻大市值）足夠篩流動性候選
     for page in range(1, 16):
+        if time.time() > DEADLINE: break
         url = ("https://stock.finance.sina.com.cn/usstock/api/jsonp.php/var%20t=/"
                f"US_CategoryService.getList?page={page}&num=60&sort=amount&asc=0&market=&id=")
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0",

@@ -135,8 +135,8 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <div class="card">
 <b>數據源</b>
 <div class="form"><label>行情來源<select id="sourceSel" disabled>
-<option value="akshare" selected>AKShare（預設・東方財富／新浪源，延遲未明示）</option>
-<option value="yahoo">Yahoo Finance（延遲）</option>
+<option value="split" selected>分工（預設）：清單 Yahoo＋候選池 AKShare 定時</option>
+<option value="akshare">清單都用 AKShare（東財／新浪，較慢）＋候選池 AKShare</option>
 </select></label></div>
 <div class="dim" id="sourceMsg">目前數據源載入中…</div>
 <div id="repoTarget" style="font-weight:700;margin:4px 0"></div>
@@ -201,7 +201,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <h2>紙上交易（虛擬資金，唔係真交易）</h2>
   <div class="warn">⚠ 紙上交易用虛擬資金（HK$1,000,000／US$100,000），唔會落真單、唔係投資建議。
   訂單寫入 repo 嘅 <code>data/paper.json</code>；落單／取消／平倉寫入成功後，頁面會自動觸發 GitHub Actions monitor 即刻檢查（約 1–5 分鐘，唔使齋等排程），亦可㩒「即刻檢查紙上單」手動觸發；排程約每 5 分鐘背後 monitor 做後備（閂咗網頁照跑，排程可能延遲／被丟棄），到價自動執行 BUY／SELL／TP／SL。
-  <b>Public repo 嘅話，訂單、持倉同成交紀錄任何人睇到。</b>注意：紙上監控暫時仍用 Yahoo 延遲價，唔跟上面數據源選擇（唔靜默不一致）。報價係 Yahoo 延遲價＋排程可能延遲，成交價係檢查嗰刻實際報價，跳空唔會啱啱好 TP/SL 價。</div>
+  <b>Public repo 嘅話，訂單、持倉同成交紀錄任何人睇到。</b>注意：紙上監控同持倉監察用 Yahoo 延遲價（同觀察清單分工一致）；候選池價格係 AKShare，唔好同清單 Yahoo 價混淆。報價係 Yahoo 延遲價＋排程可能延遲，成交價係檢查嗰刻實際報價，跳空唔會啱啱好 TP/SL 價。</div>
   <p><button id="paperCheckNow" disabled>即刻檢查紙上單</button>
   <span class="dim">取消／平倉申請卡住、或者想即刻知到價未，㩒呢個觸發 monitor 檢查（約 1–5 分鐘）。</span></p>
   <div id="paperMonitorMsg" class="dim" style="margin:6px 0"></div>
@@ -259,7 +259,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <section class="tab" id="tab-rules">
 <h2>系統規則</h2>
 <div class="card dim" style="font-size:14px">
-<p><b>數據：</b>GitHub Actions 每日 07:10／16:00／21:00 HKT 按觀察清單揀嘅數據源抓取（預設 AKShare 東方財富・新浪延遲未明示／Yahoo 延遲），寫入 <code>data/dashboard.json</code>；預測記錄喺 <code>data/predictions.json</code>，紙上交易喺 <code>data/paper.json</code>。完全分離 Muse，閂網頁照跑。</p>
+<p><b>數據：</b>數據分工：觀察清單行情／因子／持倉監察／紙上交易用 Yahoo Finance（可能延遲，標明）；AI 選股候選池掃描用 AKShare 東財／新浪，只喺定時 07:10／16:00／21:00 HKT 更新，手動即刻抓取只更新觀察清單＋指數（輕量），唔掃候選池，池日期見 AI 選股分頁，寫入 <code>data/dashboard.json</code>；預測記錄喺 <code>data/predictions.json</code>，紙上交易喺 <code>data/paper.json</code>。完全分離 Muse，閂網頁照跑。</p>
 <p><b>預測：</b>隔日參考按偏多→盤整→偏空分組；看空警示成立時保留偏空，不降盤整。命中率只計已評估真記錄，樣本不足明示，唔用假數。</p>
 <p><b>指標公式：</b>MA＝簡單移動平均；MACD＝EMA12−EMA26，訊號線 EMA9；KD＝9 日 RSV 平滑 K/D（1/3）；RSI＝14 日 Wilder 平滑；量比＝最後量 ÷ 前 20 日平均量。</p>
 <p><b>攞唔到嘅數據：</b>恒指期貨夜盤、南向逐股淨買入、官方現金流、披露易自動公告、沽空官方數據，免費來源未核實，一律明示 NOT_AVAILABLE／資料不足，唔扮有、唔估算。</p>
@@ -306,8 +306,8 @@ function kdArr(bars){let K=50,D=50;const ks=[],ds=[];bars.forEach((b,i)=>{const 
 function rsiArr(closes,n=14){const out=new Array(closes.length).fill(null);if(closes.length<=n)return out;let g=0,l=0;for(let i=1;i<=n;i++){const d=closes[i]-closes[i-1];g+=Math.max(d,0);l+=Math.max(-d,0);}g/=n;l/=n;out[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<closes.length;i++){const d=closes[i]-closes[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out[i]=l===0?100:100-100/(1+g/l);}return out;}
 
 let DASH=null,PREDS=[],METRICS=[],CANDS=null;
-const SOURCE_LABELS={akshare:"AKShare（東方財富／新浪源，延遲未明示，唔係實時保證）",yahoo:"Yahoo Finance（可能延遲，休市顯示最後收市價）"};
-const sourceKey=()=>SOURCE_LABELS[DASH?.sourceKey]?DASH.sourceKey:"akshare";
+const SOURCE_LABELS={split:"分工：觀察清單 Yahoo Finance（可能延遲）＋候選池 AKShare 東財／新浪（只定時 07:10／16:00／21:00 更新）",akshare:"AKShare（東方財富／新浪源，延遲未明示，唔係實時保證）",yahoo:"Yahoo Finance（可能延遲，休市顯示最後收市價）"};
+const sourceKey=()=>SOURCE_LABELS[DASH?.sourceKey]?DASH.sourceKey:"split";
 const sourceLabel=()=>DASH?.source||SOURCE_LABELS[sourceKey()];
 // ===== 待確認加／刪（寫入 watchlist.json 成功後即刻反映，待下次抓取確認）=====
 const PENDING_KEY=siteKey("watch_pending_v2");

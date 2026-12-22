@@ -112,7 +112,12 @@ function readJson(path, fallback) {
   try { return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback; } catch { return fallback; }
 }
 
+// 數據分工（2026-12-22 用戶定）：觀察清單行情/因子/紙上交易用 Yahoo（快、穩定、延遲標明），
+// AI 選股候選池掃描用 AKShare 東財/新浪（重，只定時更新）。settings.source:
+//   split（預設）= 清單 Yahoo + 候選 AKShare；akshare = 清單都用 AKShare（候選照 AKShare）；
+//   yahoo（舊值）= 同 split 清單 Yahoo。候選池永遠 AKShare，唔好混淆價格來源。
 const SOURCE_LABELS = {
+  split: "分工：觀察清單 Yahoo Finance（可能延遲）＋候選池 AKShare（定時更新）",
   yahoo: "Yahoo Finance（可能延遲，休市顯示最後收市價）",
   akshare: "AKShare（東方財富／新浪源，延遲未明示，唔係實時保證；最後交易日見每卡日期）",
 };
@@ -130,9 +135,9 @@ function sanitizeError(raw) {
   const brief = text.replace(/\s+/g, " ").trim();
   return brief ? brief.slice(0, 80) : "抓取失敗";
 }
-function runPythonScript(script, input) {
+function runPythonScript(script, input, timeoutMs = 120000) {
   const env = { ...process.env, TQDM_DISABLE: "1", PYTHONWARNINGS: "ignore" };
-  const run = () => spawnSync("python3", [join(ROOT, "scripts", script)], { input, encoding: "utf8", timeout: 240000, maxBuffer: 64 * 1024 * 1024, env });
+  const run = () => spawnSync("python3", [join(ROOT, "scripts", script)], { input, encoding: "utf8", timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024, env });
   let r = run();
   if (r.status !== 0 && /No module named|ModuleNotFoundError/.test(r.stderr || "")) {
     console.log("AKShare 未安裝，pip install akshare 中…");
@@ -140,6 +145,7 @@ function runPythonScript(script, input) {
     if (pip.status !== 0) throw new Error(`pip install akshare 失敗：${sanitizeError(pip.stderr)}`);
     r = run();
   }
+  if (r.error?.code === "ETIMEDOUT") throw new Error(`${script} 抓取逾時（超過 ${Math.round(timeoutMs / 1000)} 秒上限，已中止）`);
   if (r.status !== 0) throw new Error(`${script} 抓取失敗（${sanitizeError(r.stderr || r.stdout)}）`);
   return JSON.parse(r.stdout);
 }
@@ -172,7 +178,7 @@ function updateCandidates() {
   const old = readJson(candPath, null);
   const oldPool = (key) => old?.[key] ?? (key === "hk" && old && Array.isArray(old.candidates) ? old : null);
   try {
-    const out = runPythonScript("fetch_candidates.py", "");
+    const out = runPythonScript("fetch_candidates.py", "", 90000); // 候選池總逾時 90 秒：東財全市場分頁限流時可拖幾分鐘，逾時保留舊池唔拖住 commit
     const merged = {};
     for (const key of ["hk", "us"]) {
       const fresh = out[key] ?? (key === "hk" ? out : null);
@@ -209,11 +215,12 @@ function updateCandidates() {
 async function main() {
   const slot = ["morning", "close", "evening", "manual"].includes(process.argv[2]) ? process.argv[2] : "manual";
   const watch = readJson(join(ROOT, "watchlist.json"), { stocks: [] }).stocks ?? [];
-  const settings = readJson(join(ROOT, "data", "settings.json"), { source: "akshare" });
-  const source = ["akshare", "yahoo"].includes(settings.source) ? settings.source : "akshare";
+  const settings = readJson(join(ROOT, "data", "settings.json"), { source: "split" });
+  const source = ["split", "akshare", "yahoo"].includes(settings.source) ? settings.source : "split";
+  const watchSource = source === "akshare" ? "akshare" : "yahoo"; // split/yahoo 清單都用 Yahoo
   const symbols = [...INDICES.map(i => i[0]), ...watch.map(w => symbolFor(w.code, w.market))];
   let snaps = {}; const errors = [];
-  if (source === "yahoo") {
+  if (watchSource === "yahoo") {
     const results = await Promise.allSettled(symbols.map(s => fetchYahoo(s)));
     symbols.forEach((sym, i) => {
       const r = results[i];
@@ -261,7 +268,7 @@ async function main() {
   if (slot === "morning") detail = `美股收市（美東 16:00 ${sess.abbr} = 香港清晨 ${sess.close}）：三大指數 道指 ${fmtIdx(us[0])}、標普 ${fmtIdx(us[1])}、納指 ${fmtIdx(us[2])}；美股觀察 ${usCloses}。恒指上日收市 ${fmtIdx(hsi)}；恒指期貨夜盤（17:00–翌日03:00）免費來源未核實，NOT_AVAILABLE（唔用現貨扮期貨）。港股＋美股隔日預測已更新。${await fetchShortSelling()}`;
   else if (slot === "close") detail = `港股證券 16:00 收市行情已抓（恒指 ${fmtIdx(hsi)}）；恒指期貨日間時段去到 16:30，16:00 期貨未收，唔扮已有完整期貨數據。美股今日香港時間 ${sess.open} 開市（${sess.abbr}，夏令21:30／冬令22:30），16:00 未開市，美股顯示最後收市價。`;
   else if (slot === "evening") detail = `港股資金面：南向資金全日總額/逐股淨買入免費官方結構化來源未核實，NOT_AVAILABLE（港股冇三大法人，唔扮）；披露易公告自動抓取未核實，逐股連結核對。${usMarketStatus()}。${await fetchShortSelling()}`;
-  else detail = `手動更新：恒指 ${fmtIdx(hsi)}；觀察清單港股 ${hkWatch.length} 檔、美股 ${usWatch.length} 檔已重新抓取（${SOURCE_LABELS[source]}）；${usMarketStatus()}。`;
+  else detail = `手動更新（輕量）：恒指 ${fmtIdx(hsi)}；觀察清單港股 ${hkWatch.length} 檔、美股 ${usWatch.length} 檔已重新抓取（${SOURCE_LABELS[source]}）；候選池唔喺手動更新掃描，定時 07:10／16:00／21:00 先更新，池日期見 AI 選股分頁；${usMarketStatus()}。`;
   if (errors.length) detail += ` 失敗：${errors.join("；")}`;
   if (Object.keys(snaps).length === 0) detail = `抓取失敗，保留舊數據（數據源設定：${SOURCE_LABELS[source]}）。失敗：${errors.join("；")}`;
 
@@ -288,7 +295,10 @@ async function main() {
   mkdirSync(join(ROOT, "data"), { recursive: true });
   writeFileSync(dashPath, JSON.stringify({ watchlist: resolvedWatch, indices: INDICES, snapshots: mergedSnaps, slots, fetchedAt: new Date().toISOString(), source: SOURCE_LABELS[source], sourceKey: source, errors }, null, 1));
   writeFileSync(predPath, JSON.stringify(predictions, null, 1));
-  updateCandidates();
+  // 簡化：manual/即刻抓取只抓觀察清單+指數（輕量，Yahoo 並行約數秒），唔掃候選池；
+  // 候選池（AKShare 全市場掃描，重）只喺定時抓取更新，失敗/逾時保留舊池唔拖住 dashboard commit。
+  if (slot === "manual") console.log("手動更新：跳過候選池掃描（定時 07:10／16:00／21:00 先更新）");
+  else updateCandidates();
   console.log(`[${slot}] 抓到 ${Object.keys(snaps).length}/${symbols.length}，預測記錄 ${predictions.length} 條`);
   console.log(detail);
   // 全部失敗都唔 exit(1)：dashboard 已寫入錯誤+sourceKey，workflow 要 commit 到，
