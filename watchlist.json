@@ -30,6 +30,31 @@
    "code": "0100",
    "market": "HK",
    "name": "MINIMAX-W"
+  },
+  {
+   "code": "AAPL",
+   "market": "US",
+   "name": "苹果公司"
+  },
+  {
+   "code": "AMZN",
+   "market": "US",
+   "name": "亚马逊公司"
+  },
+  {
+   "code": "NET",
+   "market": "US",
+   "name": "Cloudflare, Inc."
+  },
+  {
+   "code": "AVGO",
+   "market": "US",
+   "name": "博通"
+  },
+  {
+   "code": "SHOP",
+   "market": "US",
+   "name": "Shopify Inc."
   }
  ]
 }
