@@ -814,7 +814,7 @@ async function addCandidatesToWatch(list){
       savePending(PENDING);
       if(DASH)renderAll();
       showWatchMsg(`已加入 ${added.map(x=>x.code).join("、")} 到觀察清單，自動即刻抓取攞行情數據中。`);
-      queueFetch(null,`AI選股加入 ${added.map(x=>x.code).join(",")} 後即刻抓取`);
+      queueFetch({list:added.map(x=>({market:x.market,code:x.code,present:true}))},`AI選股加入 ${added.map(x=>x.code).join(",")} 後即刻抓取`);
     }catch(e){showWatchMsg("加入候選股失敗："+e.message,true);}
   });
 }
@@ -1047,6 +1047,12 @@ async function watchlistApiUpdate(mutator,msg){
 }
 // ===== 即刻抓取：觸發 GitHub Actions fetch workflow + 輪詢新數據 =====
 // 新增／刪除成功後自動觸發；「即刻抓取／Refresh」掣手動觸發。只觸發 fetch.yml，唔掂紙上 monitor。
+// 完成條件以「目標清單狀態」為準（新增股已入 dashboard+有 snapshot、刪除股已消失），
+// 唔再要求 fetchedAt 新過本機觸發時間：連續加／刪時，前面嗰次抓取嘅數據檔往往已反映
+// 後面嘅變更，舊條件會唔認已到嘅數據，要等成個 Actions 再跑甚至 300 秒超時。
+// 多次變更合併成一個抓取周期（合併窗口內唔重複 dispatch）；周期進行中再有變更，
+// 輪詢會一齊驗證，數據已齊就完成，唔齊先再 dispatch 一次（合併後嘅）。
+// 超時唔自動重試：停低顯示原因＋手動重試掣。
 let fetchBusy=false;
 let pendingSource=null,sourceSwitchBusy=false; // 切換中/已寫入待抓取確認嘅源：select 唔好被 refresh 靜默 revert 返舊源
 function sourceStatus(msg,kind,retrySource){
@@ -1056,8 +1062,9 @@ function sourceStatus(msg,kind,retrySource){
     +(retrySource?' <button class="ghost" onclick="switchSource(\''+retrySource+'\')">重試切換</button>':"")+'</div>':"";
   if(kind==="err"&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
 }
-const FETCH_TIMEOUT_MS=globalThis.__FETCH_TIMEOUT_MS||5*60*1000; // 超時 5 分鐘明示（Actions 排隊+首次安裝+抓取可超過 120 秒），唔無限等
-const FETCH_POLL_MS=globalThis.__FETCH_POLL_MS||8000;
+const FETCH_TIMEOUT_MS=globalThis.__FETCH_TIMEOUT_MS||5*60*1000; // 單次 dispatch 後最長等 5 分鐘，超時停低俾手動重試，唔自動無限重試
+const FETCH_POLL_MS=globalThis.__FETCH_POLL_MS||5000;
+const FETCH_COALESCE_MS=globalThis.__FETCH_COALESCE_MS??1500; // 合併窗口：窗口內多次加／刪只 dispatch 一次
 function fetchStatus(msg,isErr){
   const el=$("fetchMsg"); if(!el)return;
   el.innerHTML=isErr?'<span class="err">'+msg+"</span>":msg;
@@ -1084,66 +1091,124 @@ async function fetchRepoJson(path){
   if(!r.ok) throw new Error(`讀取 ${path} 失敗 HTTP ${r.status}`);
   return r.json();
 }
-function dashReady(dash,triggeredAt,expect){
-  const at=Date.parse(dash?.fetchedAt||"")||0;
-  // 數據源切換：dashboard sourceKey 已係目標源就係完成（容忍用戶時鐘快過 GitHub 幾分鐘，
-  // 唔好因為 fetchedAt 早過本機 triggeredAt 而等到超時；舊源數據 sourceKey 唔會誤判）
-  if(expect?.source) return dash.sourceKey===expect.source&&at>triggeredAt-10*60*1000;
-  if(!(at>triggeredAt)) return false;
-  if(!expect) return true;
-  const inWatch=(dash.watchlist||[]).some(w=>w.market===expect.market&&w.code===expect.code);
-  if(expect.present){
-    const sym=expect.market==="US"?expect.code:expect.code+".HK";
-    return inWatch&&!!(dash.snapshots||{})[sym];
+// 目標狀態驗證：唔睇本機時鐘。手動 Refresh 要求數據檔 fetchedAt 新過周期開始時嘅版本
+//（伺服器時間互相比，冇時鐘差問題）；切源要求 sourceKey 已係目標源且數據檔已更新。
+function dashSatisfies(dash,st){
+  if(!dash) return false;
+  const at=Date.parse(dash.fetchedAt||"")||0;
+  if(st.source) return dash.sourceKey===st.source&&at>st.baselineAt;
+  for(const e of st.expects.values()){
+    const inWatch=(dash.watchlist||[]).some(w=>w.market===e.market&&w.code===e.code);
+    if(e.present){
+      const sym=e.market==="US"?e.code:e.code+".HK";
+      if(!inWatch||!(dash.snapshots||{})[sym]) return false;
+    }else if(inWatch) return false;
   }
-  return !inWatch;
+  if(st.manual&&!(at>st.baselineAt)) return false;
+  return true;
 }
-async function pollDashboard(triggeredAt,expect,reason){
-  const deadline=triggeredAt+FETCH_TIMEOUT_MS;
-  let lastErr=null;
-  for(;;){
-    try{
-      const dash=await fetchRepoJson("data/dashboard.json");
-      if(dashReady(dash,triggeredAt,expect)){
-        DASH=dash;
-        try{ PREDS=await fetchRepoJson("data/predictions.json"); }catch(e){ /* 預測檔讀唔到就保留舊嘅 */ }
-        try{ CANDS=await fetchRepoJson("data/candidates.json"); }catch(e){ /* 候選池讀唔到就保留舊嘅 */ }
-        renderAll();
-        return dash;
-      }
-    }catch(e){ lastErr=e; }
-    const remain=deadline-Date.now();
-    if(remain<=0) break;
-    const waited=Math.round((Date.now()-triggeredAt)/1000);
-    fetchStatus(`抓取中…（${esc(reason)}）GitHub Actions 運行緊，已等約 ${waited} 秒（最長等 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒），唔好重複㩒；完成後頁面自動更新。`);
-    if(expect?.source)sourceStatus(`③ 抓取中：已觸發 GitHub Actions，等緊 ${SOURCE_LABELS[expect.source]} 新數據，已等約 ${waited} 秒（最長 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒，Actions 排隊可超過 120 秒）。`,"wait");
-    await new Promise(res=>setTimeout(res,Math.min(FETCH_POLL_MS,remain)));
-  }
-  const c=ghCfg();
-  throw new Error(`抓取超時：等咗 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒未見新數據，workflow 可能仲跑緊或者失敗咗${lastErr?"（最後錯誤："+lastErr.message+"）":""}。去 ${actionsLink(c)} 睇 run 狀態，或者稍後㩒「即刻抓取／Refresh」再試。待確認狀態會保留，唔扮已更新。`);
-}
-// 抓取請求排隊：連續加／刪時逐個觸發，後面嘅改動唔會被前面嗰次抓取漏咗
-let fetchChain=Promise.resolve();
+const expectLabel=st=>[...st.expects.values()].map(e=>(e.present?"加入 ":"刪除 ")+e.code).join("、")
+  ||(st.source?"切換數據源 "+SOURCE_LABELS[st.source]:"手動 Refresh");
+let fetchState=null,lastFailedFetch=null;
 function queueFetch(expect,reason){
-  const run=async()=>{
+  return new Promise(resolve=>{
+    if(!fetchState){
+      fetchState={expects:new Map(),reasons:[],source:null,manual:false,
+        baselineAt:Date.parse(DASH?.fetchedAt||"")||0,waiters:[],dispatched:0,lastMergeAt:0,started:false};
+    }
+    const st=fetchState;
+    st.waiters.push(resolve);
+    if(reason&&!st.reasons.includes(reason))st.reasons.push(reason);
+    const list=expect?.list||(expect&&expect.code?[expect]:[]);
+    for(const e of list)st.expects.set(e.market+":"+e.code,{market:e.market,code:e.code,present:!!e.present});
+    if(expect?.source)st.source=expect.source;
+    if(!expect)st.manual=true;
+    st.lastMergeAt=Date.now();
     fetchBusy=true; refreshWatchMode();
-    try{
-      fetchStatus(`抓取中…（${esc(reason)}）觸發緊 GitHub Actions…`);
-      if(expect?.source)sourceStatus(`② 已寫入 data/settings.json，觸發緊 GitHub Actions 抓取 ${SOURCE_LABELS[expect.source]}…`,"wait");
-      const triggeredAt=await dispatchFetch();
-      if(expect?.source)sourceStatus(`③ 已觸發 GitHub Actions，等緊 ${SOURCE_LABELS[expect.source]} 新數據（最長等 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒）…`,"wait");
-      const dash=await pollDashboard(triggeredAt,expect,reason);
-      fetchStatus(`抓取完成，數據已更新（最後抓取 ${new Date(dash.fetchedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT）。`);
-      if(expect?.source){pendingSource=null;sourceStatus(`④ 完成：數據源已切換做 ${SOURCE_LABELS[expect.source]}，新數據已載入。`,"ok");}
-      return dash;
-    }catch(e){
-      fetchStatus(esc(e.message),true);
-      if(expect?.source)sourceStatus(`切換未完成：${e.message} 設定檔已寫入 ${SOURCE_LABELS[expect.source]}（下次定時/手動抓取會用新源），頁面而家仍顯示舊數據；可㩒「即刻抓取／Refresh」再試。`,"err",expect.source);
-      return null;
-    }finally{ fetchBusy=false; refreshWatchMode(); }
+    fetchStatus(`① 合併變更中…（${esc(expectLabel(st))}）等寫入完成就觸發一次抓取，唔會逐隻重複觸發。`);
+    if(!st.started){st.started=true; runFetchCycle(st);}
+  });
+}
+function retryFetch(){
+  if(!lastFailedFetch||fetchState)return;
+  const f=lastFailedFetch; lastFailedFetch=null;
+  // 重試同一個目標狀態（手動㩒先行，唔自動）
+  const expects=[...f.expects.values()];
+  if(f.source)queueFetch({source:f.source},"手動重試切換數據源");
+  else if(expects.length)queueFetch({list:expects},"手動重試抓取");
+  else queueFetch(null,"手動重試抓取");
+}
+async function applyDash(dash){
+  DASH=dash;
+  try{ PREDS=await fetchRepoJson("data/predictions.json"); }catch(e){ /* 預測檔讀唔到就保留舊嘅 */ }
+  try{ CANDS=await fetchRepoJson("data/candidates.json"); }catch(e){ /* 候選池讀唔到就保留舊嘅 */ }
+  renderAll();
+}
+async function runFetchCycle(st){
+  const finish=(dash,err)=>{
+    const waiters=st.waiters.splice(0);
+    if(fetchState===st)fetchState=null;
+    fetchBusy=false; refreshWatchMode();
+    if(dash){
+      lastFailedFetch=null;
+      fetchStatus(`④ 抓取完成，數據已更新（最後抓取 ${new Date(dash.fetchedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT；目標：${esc(expectLabel(st))}）。`);
+      if(st.source){pendingSource=null;sourceStatus(`④ 完成：數據源已切換做 ${SOURCE_LABELS[st.source]}，新數據已載入。`,"ok");}
+    }else{
+      lastFailedFetch=st;
+      fetchStatus(esc(err.message)+' <button class="ghost" onclick="retryFetch()">手動重試抓取</button>',true);
+      if(st.source)sourceStatus(`切換未完成：${err.message} 設定檔已寫入 ${SOURCE_LABELS[st.source]}（下次定時/手動抓取會用新源），頁面而家仍顯示舊數據。`,"err",st.source);
+    }
+    for(const w of waiters)w(dash||null);
   };
-  fetchChain=fetchChain.then(run,run);
-  return fetchChain;
+  try{
+    // ① 合併窗口：等連續變更靜落嚟先 dispatch，窗口內新變更會順延
+    while(Date.now()-st.lastMergeAt<FETCH_COALESCE_MS)
+      await new Promise(res=>setTimeout(res,Math.min(200,FETCH_COALESCE_MS-(Date.now()-st.lastMergeAt))));
+    // 數據檔可能一早已反映目標清單（前面嗰次/定時抓取）：先查一次，齊就完成，唔使再 dispatch
+    if(!st.manual&&!st.source&&st.expects.size){
+      fetchStatus(`② 檢查數據檔係咪已反映目標清單（${esc(expectLabel(st))}）…`);
+      try{
+        const dash=await fetchRepoJson("data/dashboard.json");
+        if(dashSatisfies(dash,st)){await applyDash(dash);return finish(dash);}
+      }catch(e){/* 查唔到就照 dispatch */}
+    }
+    let deadline=0,lastErr=null,seenAt=st.baselineAt;
+    for(;;){
+      // ② 觸發（首次，或新變更喺上次 dispatch 後先嚟、數據更新咗都未齊先再觸發一次合併嘅）
+      fetchStatus(`② 觸發緊 GitHub Actions 抓取（目標：${esc(expectLabel(st))}）…`);
+      if(st.source)sourceStatus(`② 已寫入 data/settings.json，觸發緊 GitHub Actions 抓取 ${SOURCE_LABELS[st.source]}…`,"wait");
+      const triggeredAt=await dispatchFetch();
+      st.dispatched++;
+      deadline=triggeredAt+FETCH_TIMEOUT_MS;
+      const mergeAtDispatch=st.lastMergeAt;
+      // ③ 輪詢：以目標狀態為準，周期中合併入嚟嘅新變更一齊驗證
+      for(;;){
+        try{
+          const dash=await fetchRepoJson("data/dashboard.json");
+          if(dashSatisfies(dash,st)){await applyDash(dash);return finish(dash);}
+          const at=Date.parse(dash.fetchedAt||"")||0;
+          if(at>seenAt){
+            seenAt=at;
+            // 數據檔更新咗但未齊：若有新變更喺 dispatch 後先合併入嚟，呢次抓取可能冇包佢哋，
+            // 再 dispatch 一次（合併晒）；冇新變更就繼續等（可能係定時抓取嘅舊清單版本）
+            if(st.lastMergeAt>mergeAtDispatch)break;
+          }
+        }catch(e){ lastErr=e; }
+        const remain=deadline-Date.now();
+        if(remain<=0){
+          const c=ghCfg();
+          throw new Error(`抓取超時：等咗 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒未見目標數據（${expectLabel(st)}），已停止自動重試。workflow 可能仲跑緊或者失敗咗${lastErr?"（最後錯誤："+lastErr.message+"）":""}。去 ${actionsLink(c)} 睇 run 狀態，確認後㩒下面「手動重試抓取」。待確認狀態會保留，唔扮已更新。`);
+        }
+        const waited=Math.round((Date.now()-triggeredAt)/1000);
+        fetchStatus(`③ 抓取中…GitHub Actions 運行緊，已等約 ${waited} 秒（最長等 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒，超時會停低唔自動重試）；目標：${esc(expectLabel(st))}。期間照樣可以加／刪，會合併入呢個周期。`);
+        if(st.source)sourceStatus(`③ 抓取中：已觸發 GitHub Actions，等緊 ${SOURCE_LABELS[st.source]} 新數據，已等約 ${waited} 秒（最長 ${Math.round(FETCH_TIMEOUT_MS/1000)} 秒，Actions 排隊可超過 120 秒）。`,"wait");
+        await new Promise(res=>setTimeout(res,Math.min(FETCH_POLL_MS,remain)));
+      }
+      // 新變更未包入上次抓取：合併窗口後再 dispatch 一次
+      while(Date.now()-st.lastMergeAt<FETCH_COALESCE_MS)
+        await new Promise(res=>setTimeout(res,Math.min(200,FETCH_COALESCE_MS-(Date.now()-st.lastMergeAt))));
+    }
+  }catch(e){ finish(null,e); }
 }
 // 加／刪操作序列化：連續撳多隻刪除都逐個做，唔會並發讀寫 watchlist.json 互相覆寫
 let watchQueue=Promise.resolve(),watchBusy=false;
