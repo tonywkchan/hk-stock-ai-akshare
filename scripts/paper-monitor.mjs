@@ -4,6 +4,8 @@
 //   --practice：休市練習，用最後收市價執行，成交紀錄標明 practice，唔好當真市況
 //   --dry-run：只計唔寫檔
 // 報價：Yahoo Finance（可能延遲，唔係即時 tick）；成交價用檢查嗰刻實際報價，跳空穿價如實記錄，唔扮啱啱好限價/TP/SL 價。
+// 心跳：每次跑都評估寫入 lastCheck＋heartbeat；無實質變化時心跳節流 15 分鐘先寫檔（避免約 200 個 commit/日），
+//   頁面顯示上次檢查時間，超過 20 分鐘未更新警告排程可能延遲。自動交易排名只考慮當刻開市市場，雙休市唔落單並記錄原因。
 // 虛擬資金紙上交易，唔係真交易，唔會落真單。SELL 為淡倉，唔計保證金（賣出所得入現金，平倉買回扣現金）。
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,6 +26,16 @@ const PRED_PATH = predArg ? predArg.slice(14) : join(ROOT, "data", "predictions.
 // 門檻：綜合分≥65、風險<60、量比≥0.8、隔日參考唔偏空、冇看空警示。
 // 預設關閉（paper.autoTrade.enabled，用戶喺頁面開先行）；虛擬資金，唔係真錢。
 export const AUTO_DEFAULTS = { minScore: 65, maxRisk: 60, minVolRatio: 0.8, maxPositions: 3, stakeHK: 100000, stakeUS: 10000 };
+// 心跳節流：排程約每 5 分鐘跑一次（平日涵蓋港＋美時段約 16 小時，約 200 次/日），
+// 若每次跑都寫心跳檔，workflow 就每次 commit（約 200 個 commit/日，repo 歷史好快脹）。
+// 所以心跳最多每 15 分鐘寫一次（約 ≤68 個心跳 commit/日）；有實質變化（成交/取消/
+// 狀態或詳情改變/autoLog 新增）就即刻寫，唔受節流。頁面警告門檻 20 分鐘，
+// 即心跳到時未寫＋排程再延遲約 5 分鐘以上先警告，唔會正常節流就誤報。
+export const HEARTBEAT_THROTTLE_MS = 15 * 60 * 1000;
+export function heartbeatDue(prevTimeIso, now = new Date(), throttleMs = HEARTBEAT_THROTTLE_MS) {
+  const prev = Date.parse(prevTimeIso || "");
+  return !Number.isFinite(prev) || now.getTime() - prev >= throttleMs;
+}
 
 const symbolFor = (code, market) => market === "US" ? code : `${code}.HK`;
 const round2 = n => Math.round(n * 100) / 100;
@@ -34,7 +46,7 @@ function partsInTz(now, tz) {
   const get = t => p.find(x => x.type === t)?.value ?? "";
   return { wd: get("weekday"), date: `${get("year")}-${get("month")}-${get("day")}`, mins: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
 }
-function marketOpen(market, now = new Date()) {
+export function marketOpen(market, now = new Date()) {
   if (market === "US") {
     const p = partsInTz(now, "America/New_York"); // Intl 自動處理 EDT/EST
     return !["Sat", "Sun"].includes(p.wd) && p.mins >= 570 && p.mins < 960;
@@ -159,7 +171,7 @@ export function tradeRank(w, snap, pred) {
     tp: +(entry + 2 * atr).toFixed(3), sl: +(entry - 1.2 * atr).toFixed(3),
     bearish: alerts.some(a => a.includes("跌破 MA20")), alerts, lastClose: last.c, lastDate: last.d, stale: !!snap.stale };
 }
-export function autoTradeDecision(paper, dash, preds, now = new Date()) {
+export function autoTradeDecision(paper, dash, preds, now = new Date(), opts = {}) {
   const rules = { ...AUTO_DEFAULTS, ...(paper.autoTrade?.rules || {}) };
   if (!paper.autoTrade?.enabled) return { action: "off", detail: "自動交易已關閉（預設），唔落單" };
   const watch = dash?.watchlist || [];
@@ -170,8 +182,17 @@ export function autoTradeDecision(paper, dash, preds, now = new Date()) {
   };
   const ranked = watch.map(w => tradeRank(w, dash?.snapshots?.[symbolFor(w.code, w.market)], latestPred(w.market, w.code)))
     .filter(Boolean).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-  if (!ranked.length) return { action: "none", detail: "觀察清單未有足夠數據排名，唔落單", ranked };
-  const top = ranked[0];
+  // 只排開市市場：休市市場嘅股唔入排名，唔俾佢做頭位擋住開市市場過門檻嘅股。
+  // --practice 休市練習係用戶手動觸發嘅練習，兩邊都當開市（成交標明練習）。
+  const openMarkets = opts.practice ? ["HK", "US"] : ["HK", "US"].filter(m => marketOpen(m, now));
+  const eligible = ranked.filter(r => openMarkets.includes(r.market));
+  if (!openMarkets.length)
+    return { action: "closed", ranked, eligible, openMarkets,
+      detail: "港股同美股都休市（排名只考慮開市市場），自動交易唔落單" };
+  if (!eligible.length)
+    return { action: "none", ranked, eligible, openMarkets,
+      detail: `而家開市市場（${openMarkets.map(m => m === "US" ? "美股" : "港股").join("＋")}）觀察清單未有足夠數據排名，休市市場唔考慮，唔落單` };
+  const top = eligible[0];
   const fail = [];
   if (top.score == null || top.score < rules.minScore) fail.push(`綜合分 ${top.score ?? "資料不足"} < ${rules.minScore}`);
   if (top.risk >= rules.maxRisk) fail.push(`風險 ${top.risk} ≥ ${rules.maxRisk}`);
@@ -179,27 +200,28 @@ export function autoTradeDecision(paper, dash, preds, now = new Date()) {
   if (top.predDirection === "偏空") fail.push("隔日參考偏空");
   if (top.bearish) fail.push("看空警示成立");
   if (top.stale) fail.push("價格滯後，唔用舊價落單");
-  if (fail.length) return { action: "none", top, ranked, detail: `頭位 ${top.market} ${top.code} 未過門檻（${fail.join("；")}），唔落單` };
+  if (fail.length) return { action: "none", top, ranked, eligible, openMarkets, detail: `開市市場頭位 ${top.market} ${top.code} 未過門檻（${fail.join("；")}），唔落單` };
   const openCount = paper.positions.filter(p => p.status === "open").length
     + paper.orders.filter(o => o.status === "pending" && o.auto).length;
   if (openCount >= rules.maxPositions)
-    return { action: "blocked", top, ranked, detail: `持倉/待成交自動單已達上限 ${rules.maxPositions}，唔落新單` };
+    return { action: "blocked", top, ranked, eligible, openMarkets, detail: `持倉/待成交自動單已達上限 ${rules.maxPositions}，唔落新單` };
   const dup = paper.positions.some(p => p.status === "open" && p.market === top.market && p.code === top.code)
     || paper.orders.some(o => o.status === "pending" && o.market === top.market && o.code === top.code);
-  if (dup) return { action: "blocked", top, ranked, detail: `${top.market} ${top.code} 已有持倉/待成交單，唔重複落` };
+  if (dup) return { action: "blocked", top, ranked, eligible, openMarkets, detail: `${top.market} ${top.code} 已有持倉/待成交單，唔重複落` };
   const todayHkt = partsInTz(now, "Asia/Hong_Kong").date;
   const placedToday = paper.orders.some(o => o.auto && o.market === top.market && o.code === top.code
     && o.createdAt && partsInTz(new Date(o.createdAt), "Asia/Hong_Kong").date === todayHkt);
-  if (placedToday) return { action: "blocked", top, ranked, detail: `${top.market} ${top.code} 今日已自動落過單，唔重複落` };
+  if (placedToday) return { action: "blocked", top, ranked, eligible, openMarkets, detail: `${top.market} ${top.code} 今日已自動落過單，唔重複落` };
   const stake = top.market === "US" ? rules.stakeUS : rules.stakeHK;
   const shares = Math.floor(stake / top.entry);
-  if (shares < 1) return { action: "blocked", top, ranked, detail: `入場價 ${top.entry} 高過注碼上限 ${stake}，唔落單` };
-  return { action: "place", top, ranked, shares, stake,
-    detail: `頭位 ${top.market} ${top.code} 綜合分 ${top.score}、風險 ${top.risk}、量比 ${top.volRatio.toFixed(2)}，過門檻` };
+  if (shares < 1) return { action: "blocked", top, ranked, eligible, openMarkets, detail: `入場價 ${top.entry} 高過注碼上限 ${stake}，唔落單` };
+  return { action: "place", top, ranked, eligible, openMarkets, shares, stake,
+    detail: `開市市場頭位 ${top.market} ${top.code} 綜合分 ${top.score}、風險 ${top.risk}、量比 ${top.volRatio.toFixed(2)}，過門檻` };
 }
 
 async function main() {
   const paper = loadPaper();
+  const beforeJson = JSON.stringify({ ...paper, lastCheck: null, heartbeat: null });
   const now = new Date();
   const nowIso = now.toISOString();
   const actions = [];
@@ -212,7 +234,7 @@ async function main() {
     try {
       const dash = existsSync(DASH_PATH) ? JSON.parse(readFileSync(DASH_PATH, "utf8")) : null;
       const preds = existsSync(PRED_PATH) ? JSON.parse(readFileSync(PRED_PATH, "utf8")) : [];
-      const dec = autoTradeDecision(paper, dash, preds, now);
+      const dec = autoTradeDecision(paper, dash, preds, now, { practice: PRACTICE });
       if (dec.action === "place") {
         const t = dec.top;
         const order = { id: newId("o"), createdAt: nowIso, market: t.market, code: t.code, side: "BUY",
@@ -225,6 +247,13 @@ async function main() {
         actions.push(`自動落紙上BUY單 ${t.market} ${t.code} ${dec.shares} 股限價 ${order.limitPrice}（${dec.detail}）`);
       } else {
         notes.push(`自動交易：${dec.detail}`);
+        // 雙休市原因每日記一次入 autoLog（lastCheck 詳情每次心跳都有，唔使每5分鐘重複）
+        if (dec.action === "closed") {
+          const todayHkt = partsInTz(now, "Asia/Hong_Kong").date;
+          const logged = paper.autoLog.some(x => x.action === "自動落單暫停（休市）"
+            && x.time && partsInTz(new Date(x.time), "Asia/Hong_Kong").date === todayHkt);
+          if (!logged) paper.autoLog.push({ time: nowIso, action: "自動落單暫停（休市）", detail: dec.detail });
+        }
         // 阻擋原因每日每隻記一次入 autoLog，避免每5分鐘重複 commit
         if (dec.action === "blocked" && dec.top) {
           const todayHkt = partsInTz(now, "Asia/Hong_Kong").date;
@@ -346,15 +375,22 @@ async function main() {
   const prev = paper.lastCheck;
   const newCheck = { time: nowIso, mode: PRACTICE ? "practice" : "normal", status, detail, quotes: quoteSummary,
     source: "Yahoo Finance（可能延遲，非即時 tick）" };
-  // 無實質變化（狀態/詳情/報價一樣）就唔寫檔，避免 Actions 每 5 分鐘無謂 commit
+  // 寫檔條件（任一成立就寫，workflow 先會 commit）：
+  // 1) 有實質變化：執行咗動作、訂單/持倉/autoLog 等欄位改咗、或 lastCheck 狀態/詳情/報價唔同
+  // 2) 心跳到期：上次心跳（無就用 lastCheck 時間）隔咗 ≥15 分鐘，寫心跳證明 monitor 跑過，
+  //    分得清「跑咗無變化」定「排程根本無跑」。節流原因見 HEARTBEAT_THROTTLE_MS 註解：
+  //    唔節流約 200 個 commit/日，節流 15 分鐘約 ≤68 個/日。
   const material = JSON.stringify({ ...newCheck, time: null });
   const prevMaterial = prev ? JSON.stringify({ ...prev, time: null }) : null;
-  if (!actions.length && material === prevMaterial) {
-    console.log(`[paper-monitor] ${status}：${detail}（無變化，唔寫檔）`);
+  const dirty = JSON.stringify({ ...paper, lastCheck: null, heartbeat: null }) !== beforeJson;
+  const hbDue = heartbeatDue(paper.heartbeat?.time || prev?.time, now);
+  if (!actions.length && !dirty && material === prevMaterial && !hbDue) {
+    console.log(`[paper-monitor] ${status}：${detail}（無變化、心跳未到期，唔寫檔）`);
     return;
   }
   paper.lastCheck = newCheck;
-  if (DRY) { console.log(`[paper-monitor][dry-run] ${status}：${detail}`); return; }
+  paper.heartbeat = { time: nowIso, mode: PRACTICE ? "practice" : "normal" };
+  if (DRY) { console.log(`[paper-monitor][dry-run] ${status}：${detail}（會寫檔：${hbDue && !actions.length && !dirty && material === prevMaterial ? "心跳到期" : "有實質變化"}）`); return; }
   writeFileSync(PAPER_PATH, JSON.stringify(paper, null, 1) + "\n");
   console.log(`[paper-monitor] ${status}：${detail}`);
   console.log(`結餘 HK$${paper.accounts.HK.cash} / US$${paper.accounts.US.cash}（虛擬資金）`);

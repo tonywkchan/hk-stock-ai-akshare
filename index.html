@@ -651,6 +651,24 @@ function renderTech(){
 // 入場位置：布林位置 20–60% 最佳（唔追高、唔接刀），越偏離越低分。
 // 自動紙上 BUY 門檻：綜合分≥65、風險<60、量比≥0.8、隔日參考唔係偏空、冇看空警示。
 const AUTO_RULES={minScore:65,maxRisk:60,minVolRatio:0.8,maxPositions:3,stakeHK:100000,stakeUS:10000};
+// 市場開市判斷（同 paper-monitor.mjs marketOpen 一致）：港股 09:30–12:00／13:00–16:00 HKT；
+// 美股美東 09:30–16:00（Intl 自動計夏令/冬令）。自動交易排名只考慮開市市場。
+function marketOpenNow(market,now=new Date()){
+  const p=new Intl.DateTimeFormat("en-US",{timeZone:market==="US"?"America/New_York":"Asia/Hong_Kong",
+    weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
+  const get=t=>p.find(x=>x.type===t)?.value??"";
+  const mins=(Number(get("hour"))%24)*60+Number(get("minute"));
+  if(["Sat","Sun"].includes(get("weekday")))return false;
+  return market==="US"?(mins>=570&&mins<960):((mins>=570&&mins<720)||(mins>=780&&mins<960));
+}
+// monitor 心跳：heartbeat 優先，舊數據 fallback lastCheck 時間。超過 20 分鐘未更新＝排程可能延遲。
+function monitorHeartbeat(p,nowMs=Date.now()){
+  const time=p?.heartbeat?.time||p?.lastCheck?.time||null;
+  const t=Date.parse(time||"");
+  if(!Number.isFinite(t))return{time:null,minsAgo:null,stale:true};
+  const minsAgo=Math.floor((nowMs-t)/60000);
+  return{time,minsAgo,stale:minsAgo>20};
+}
 function latestPred(market,code){
   let best=null;for(const p of currentPreds())if(p.market===market&&p.code===code&&(!best||p.targetDate>best.targetDate))best=p;
   return best;
@@ -687,13 +705,18 @@ function tradeRankOf(m){
   const entry=vwap!=null?Math.min(last.c,vwap):last.c;
   const tp=+(entry+2*atr).toFixed(3),sl=+(entry-1.2*atr).toFixed(3);
   const bearish=m.alerts.some(a=>a.includes("跌破 MA20"));
-  const pass=score!=null&&score>=AUTO_RULES.minScore&&risk<AUTO_RULES.maxRisk
+  const open=marketOpenNow(m.w.market);
+  const pass=open&&score!=null&&score>=AUTO_RULES.minScore&&risk<AUTO_RULES.maxRisk
     &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish;
-  const verdict=pass?"可能交易（過自動門檻）":score!=null&&score>=50?"等機會（未過門檻）":"避開／偏空";
-  const reasons=[pred?`隔日參考 ${pred.direction} ${predScore??"資料不足"}分`:"隔日參考資料不足",
+  const passClosed=!open&&score!=null&&score>=AUTO_RULES.minScore&&risk<AUTO_RULES.maxRisk
+    &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish;
+  const verdict=pass?"可能交易（開市市場頭位先自動落）":passClosed?"過門檻但市場休市，自動交易唔會而家落單"
+    :score!=null&&score>=50?"等機會（未過門檻）":"避開／偏空";
+  const reasons=[open?"市場開市":"市場休市，唔入自動排名",
+    pred?`隔日參考 ${pred.direction} ${predScore??"資料不足"}分`:"隔日參考資料不足",
     `雷達 ${radar==null?"資料不足":Math.round(radar)}`,`量比 ${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)}`,
     `風險 ${risk}`,`布林位置 ${bollPos.toFixed(0)}%`,bearish?"看空警示成立":"冇看空警示"];
-  return{m,score,risk,radar,pred,predScore,bollPos,vwap,entry,tp,sl,atr,pass,verdict,reasons};
+  return{m,score,risk,radar,pred,predScore,bollPos,vwap,entry,tp,sl,atr,pass,open,verdict,reasons};
 }
 function tradeRanking(){return METRICS.map(tradeRankOf).filter(Boolean).sort((a,b)=>(b.score??-1)-(a.score??-1));}
 function renderAi(){
@@ -747,7 +770,7 @@ function renderAi(){
   const autoTrades=(paperData?.trades||[]).filter(t=>t.auto);
   const realized=autoTrades.filter(t=>t.pnl!=null).reduce((a,t)=>a+t.pnl,0);
   rb.innerHTML=`<div class="card">
-    <div class="dim">綜合分＝隔日參考35%＋雷達30%＋量能15%＋(100−風險)10%＋入場位置10%（布林20–60%最佳）。入場參考＝現價/VWAP較低者，TP＝入場+2×ATR14，SL＝入場−1.2×ATR14。唔係投資建議，紙上先試。</div>
+    <div class="dim">綜合分＝隔日參考35%＋雷達30%＋量能15%＋(100−風險)10%＋入場位置10%（布林20–60%最佳）。入場參考＝現價/VWAP較低者，TP＝入場+2×ATR14，SL＝入場−1.2×ATR14。自動交易排名只考慮當刻開市市場（港股時段只排港股、美股時段只排美股，雙休市唔落單），休市市場嘅股唔會做頭位擋住開市市場。唔係投資建議，紙上先試。</div>
     <div class="tblwrap"><table><tr><th>#</th><th>代號</th><th>綜合分</th><th>判斷</th><th>入場參考</th><th>TP／SL 建議</th><th>理由</th></tr>
     ${rank.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(codeName(r.m.w.code,r.m.w.name))}</b>（${r.m.w.market==="US"?"美股":"港股"}）</td>
       <td><b>${r.score==null?"資料不足":fmt(r.score,1)}</b></td><td>${esc(r.verdict)}</td>
@@ -755,7 +778,7 @@ function renderAi(){
       <td class="dim">${esc(r.reasons.join("；"))}</td></tr>`).join("")||`<tr><td colspan="7">${METRICS.length?"觀察清單未有足夠數據排名（資料不足）":"觀察清單係空，未有股票排名。先喺上面候選池加入股票。"}</td></tr>`}</table></div></div>
   <div class="card">
     <b>紙上自動交易（虛擬資金，唔係真錢）</b>
-    <div class="warn">自動落單喺 GitHub Actions paper-monitor 執行（約每5分鐘檢查，閂咗網頁照跑，排程可能延遲/被丟棄）：開關開咗先會落，排名頭位過門檻（綜合分≥${AUTO_RULES.minScore}、風險&lt;${AUTO_RULES.maxRisk}、量比≥${AUTO_RULES.minVolRatio}、唔偏空、冇看空警示）自動落紙上 BUY 限價單（限價=入場參考、TP/SL跟建議位），每隻注碼上限港股 HK$${AUTO_RULES.stakeHK.toLocaleString()}／美股 US$${AUTO_RULES.stakeUS.toLocaleString()}，同時持倉上限 ${AUTO_RULES.maxPositions} 隻，同一隻唔重複落。成交/TP/SL平倉沿用紙上 monitor（Yahoo延遲價）。<b>預設關閉，你開先行，隨時停。</b></div>
+    <div class="warn">自動落單喺 GitHub Actions paper-monitor 執行（約每5分鐘檢查，閂咗網頁照跑，排程可能延遲/被丟棄）：開關開咗先會落，只排當刻開市市場（雙休市唔落單並記錄原因），開市市場排名頭位過門檻（綜合分≥${AUTO_RULES.minScore}、風險&lt;${AUTO_RULES.maxRisk}、量比≥${AUTO_RULES.minVolRatio}、唔偏空、冇看空警示、價格唔滯後）自動落紙上 BUY 限價單（限價=入場參考、TP/SL跟建議位），每隻注碼上限港股 HK$${AUTO_RULES.stakeHK.toLocaleString()}／美股 US$${AUTO_RULES.stakeUS.toLocaleString()}，同時持倉上限 ${AUTO_RULES.maxPositions} 隻，同一隻唔重複落。成交/TP/SL平倉沿用紙上 monitor（Yahoo延遲價）。<b>預設關閉，你開先行，隨時停。</b></div>
     <p>狀態：<b>${auto.enabled?"已開啟":"已關閉（預設）"}</b>${auto.updatedAt?`（${esc(new Date(auto.updatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}))} HKT 更新）`:""}
     <button id="autoToggle">${auto.enabled?"停用自動交易":"開啟紙上自動交易"}</button>
     <span class="dim" id="autoMsg"></span></p>
@@ -1290,7 +1313,13 @@ function renderPaper(){
     <div class="card"><div class="t">虛擬戶口 HK$</div><div class="v">${fmt(p.accounts.HK.cash)}</div><div class="dim">淨值約 ${fmt(equity("HK"))}（初始 ${fmt(p.accounts.HK.initial,0)}，持倉用最後檢查報價計，冇報價用入場價）</div></div>
     <div class="card"><div class="t">虛擬戶口 US$</div><div class="v">${fmt(p.accounts.US.cash)}</div><div class="dim">淨值約 ${fmt(equity("US"))}（初始 ${fmt(p.accounts.US.initial,0)}）</div></div>
     <div class="card"><div class="t">Monitor 最後檢查</div><div class="v" style="font-size:15px">${p.lastCheck?esc(p.lastCheck.status):"未檢查過"}</div>
-    <div class="dim">${p.lastCheck?`${new Date(p.lastCheck.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT（${p.lastCheck.mode==="practice"?"休市練習":"正常"}）<br>${esc(p.lastCheck.detail)}<br>${esc(p.lastCheck.source||"")}`:"未有 monitor 檢查記錄：㩒上面「即刻檢查紙上單」觸發，或者等排程（可能延遲）"}</div></div>
+    <div class="dim">${(()=>{const hb=monitorHeartbeat(p);
+      if(!hb.time)return "monitor 上次檢查：未有記錄。㩒上面「即刻檢查紙上單」觸發，或者等排程（可能延遲）";
+      const ago=hb.minsAgo<1?"剛剛":`${hb.minsAgo} 分鐘前`;
+      return `monitor 上次檢查：${new Date(hb.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT（${ago}）`
+        +(hb.stale?`<br><span class="err">⚠ 超過 20 分鐘未更新，排程可能延遲／被丟棄，可㩒「即刻檢查紙上單」手動觸發。</span>`:"")
+        +`<br><span class="dim">心跳無實質變化時最多每 15 分鐘寫一次（節流，避免每 5 分鐘一個 commit），有成交／變化即刻寫。</span>`;})()}
+    ${p.lastCheck?`<br>${esc(p.lastCheck.detail)}<br>${esc(p.lastCheck.source||"")}`:""}</div></div>
   </div>
   <div class="card"><b>持倉</b>${pos.length?`<table><tr><th>代號</th><th>方向/股數</th><th>入場</th><th>最後報價</th><th>未實現盈虧</th><th>TP/SL</th><th></th></tr>${pos.map(x=>{
     const q=quotes[`${x.market}:${x.code}`]?.price;
@@ -1341,7 +1370,7 @@ async function dispatchPaperMonitor(){
   throw new Error(`觸發 monitor 失敗 HTTP ${r.status}，未觸發到；可去 ${actionsLink(c)} 手動 Run paper-monitor workflow。申請已寫入 repo。`);
 }
 function paperReady(paper,triggeredAt,expect){
-  const lastAt=Date.parse(paper?.lastCheck?.time||"")||0;
+  const lastAt=Math.max(Date.parse(paper?.lastCheck?.time||"")||0,Date.parse(paper?.heartbeat?.time||"")||0);
   if(expect?.kind==="cancel"){
     const o=(paper.orders||[]).find(x=>x.id===expect.id);
     return !o||o.status!=="pending"; // 取消/成交/拒絕都算 monitor 處理咗
@@ -1374,7 +1403,7 @@ async function pollPaper(triggeredAt,expect,reason){
     await new Promise(res=>setTimeout(res,Math.min(PAPER_POLL_MS,remain)));
   }
   const c=ghCfg();
-  throw new Error(`monitor 超時：等咗 ${Math.round(PAPER_TIMEOUT_MS/1000)} 秒未見 paper.json 更新，workflow 可能仲跑緊、失敗咗，或者今次檢查無實質變化冇寫檔${lastErr?"（最後錯誤："+lastErr.message+"）":""}。去 ${actionsLink(c)} 睇 paper-monitor run 狀態，或者稍後㩒「即刻檢查紙上單」再試。申請已寫入 repo，唔扮已執行。`);
+  throw new Error(`monitor 超時：等咗 ${Math.round(PAPER_TIMEOUT_MS/1000)} 秒未見 paper.json 更新，workflow 可能仲跑緊、失敗咗，或者今次檢查無實質變化而心跳未到期（15 分鐘節流）冇寫檔${lastErr?"（最後錯誤："+lastErr.message+"）":""}。去 ${actionsLink(c)} 睇 paper-monitor run 狀態，或者稍後㩒「即刻檢查紙上單」再試。申請已寫入 repo，唔扮已執行。`);
 }
 // monitor 請求排隊：連續落單／取消逐個觸發，後面嘅申請唔會被前面嗰次漏咗；
 // 輪詢期間唔 disable 落單／取消／平倉掣（之前刪除掣被抓取 disable 嘅教訓）。
