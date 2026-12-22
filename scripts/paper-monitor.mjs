@@ -1,6 +1,7 @@
 // 紙上交易背後 monitor（GitHub Actions 每約 5 分鐘跑，閂咗網頁照跑；完全分離 Muse）
 // 用法：node scripts/paper-monitor.mjs [--practice] [--dry-run] [--file=path]
-//   正常模式：只喺交易時段內執行（港股 09:30–12:00／13:00–16:00 HKT；美股美東 09:30–16:00，自動計夏令 EDT／冬令 EST）
+//   正常模式：只喺交易時段內執行（港股 09:30–12:00／13:00–16:00 HKT；美股美東 09:30–16:00，自動計夏令 EDT／冬令 EST；
+//   跟 2026–2027 港美假期／半日市表，半日市下午同提早收市後當休市唔落單唔成交）
 //   --practice：休市練習，用最後收市價執行，成交紀錄標明 practice，唔好當真市況
 //   --dry-run：只計唔寫檔
 // 報價：Yahoo Finance（可能延遲，唔係即時 tick）；成交價用檢查嗰刻實際報價，跳空穿價如實記錄，唔扮啱啱好限價/TP/SL 價。
@@ -46,14 +47,48 @@ function partsInTz(now, tz) {
   const get = t => p.find(x => x.type === t)?.value ?? "";
   return { wd: get("weekday"), date: `${get("year")}-${get("month")}-${get("day")}`, mins: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
 }
-export function marketOpen(market, now = new Date()) {
+// 假期／半日市表（index.html 同 scripts/paper-monitor.mjs 共用一致，改要兩邊一齊改）：
+// 涵蓋 2026–2027 港股（HKEX 證券市場）同美股（NYSE/Nasdaq）主要假期；港股 half＝只開上午 09:30–12:00，
+// 美股 early＝美東 09:30–13:00 提早收市。來源：HKEX 通告（2026-12-01，聖誕/新年/農曆新年安排）
+// https://sc.hkex.com.hk/TuniS/www.hkex.com.hk/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2026/20261201_CLR_HKSCC_047_2026?sc_lang=en
+// 同 NYSE 假期曆（2026/2027 全日休市＋提早收市日）；表更新日期 2026-12-22。
+// 表外年份（2028+）冇假期資料，照星期＋時間邏輯判斷並明示未涵蓋，唔扮知假期。
+const HOLIDAY_YEARS=[2026,2027];
+const MARKET_HOLIDAYS={
+HK:{closed:["2026-01-01","2026-02-17","2026-02-18","2026-02-19","2026-04-03","2026-04-06","2026-04-07","2026-05-01","2026-05-25","2026-06-19","2026-07-01","2026-10-01","2026-10-19","2026-12-25",
+"2027-01-01","2027-02-08","2027-02-09","2027-03-26","2027-03-29","2027-04-05","2027-05-13","2027-06-09","2027-07-01","2027-09-16","2027-10-01","2027-10-08","2027-12-27"],
+half:["2026-02-16","2026-12-24","2026-12-31","2027-02-05","2027-12-24","2027-12-31"]},
+US:{closed:["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
+"2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"],
+early:["2026-11-27","2026-12-24","2027-11-26"]}};
+export { HOLIDAY_YEARS, MARKET_HOLIDAYS };
+// 開市狀態：跟假期表，半日市下午/提早收市後當休市（唔落單唔成交）。note 講明原因俾頁面同記錄用。
+export function marketStatus(market, now = new Date()) {
+  const p = partsInTz(now, market === "US" ? "America/New_York" : "Asia/Hong_Kong"); // Intl 自動處理 EDT/EST
+  const name = market === "US" ? "美股" : "港股";
+  const covered = HOLIDAY_YEARS.includes(Number(p.date.slice(0, 4)));
+  if (["Sat", "Sun"].includes(p.wd)) return { open: false, covered, note: `${name}週末休市` };
+  const hol = MARKET_HOLIDAYS[market];
+  if (covered && hol.closed.includes(p.date)) return { open: false, covered, note: `${name}假期休市（${p.date}）` };
   if (market === "US") {
-    const p = partsInTz(now, "America/New_York"); // Intl 自動處理 EDT/EST
-    return !["Sat", "Sun"].includes(p.wd) && p.mins >= 570 && p.mins < 960;
+    if (covered && hol.early.includes(p.date))
+      return p.mins >= 570 && p.mins < 780
+        ? { open: true, covered, note: `美股提早收市日（${p.date} 美東13:00收市）` }
+        : { open: false, covered, note: `美股提早收市（${p.date} 美東13:00已收市）` };
+    return { open: p.mins >= 570 && p.mins < 960, covered,
+      note: covered ? (p.mins >= 570 && p.mins < 960 ? "美股開市" : "美股休市（非交易時段）")
+        : "美股假期表未涵蓋呢個年份，照星期＋時間判斷" };
   }
-  const p = partsInTz(now, "Asia/Hong_Kong");
-  return !["Sat", "Sun"].includes(p.wd) && ((p.mins >= 570 && p.mins < 720) || (p.mins >= 780 && p.mins < 960));
+  if (covered && hol.half.includes(p.date))
+    return p.mins >= 570 && p.mins < 720
+      ? { open: true, covered, note: `港股半日市（${p.date} 只開上午，12:00收市）` }
+      : { open: false, covered, note: `港股半日市（${p.date} 下午休市）` };
+  const open = (p.mins >= 570 && p.mins < 720) || (p.mins >= 780 && p.mins < 960);
+  return { open, covered,
+    note: covered ? (open ? "港股開市" : "港股休市（非交易時段）")
+      : "港股假期表未涵蓋呢個年份，照星期＋時間判斷" };
 }
+export function marketOpen(market, now = new Date()) { return marketStatus(market, now).open; }
 function marketToday(market, now = new Date()) {
   return partsInTz(now, market === "US" ? "America/New_York" : "Asia/Hong_Kong").date;
 }
@@ -188,7 +223,7 @@ export function autoTradeDecision(paper, dash, preds, now = new Date(), opts = {
   const eligible = ranked.filter(r => openMarkets.includes(r.market));
   if (!openMarkets.length)
     return { action: "closed", ranked, eligible, openMarkets,
-      detail: "港股同美股都休市（排名只考慮開市市場），自動交易唔落單" };
+      detail: `港股同美股都休市（${marketStatus("HK", now).note}；${marketStatus("US", now).note}；排名只考慮開市市場），自動交易唔落單` };
   if (!eligible.length)
     return { action: "none", ranked, eligible, openMarkets,
       detail: `而家開市市場（${openMarkets.map(m => m === "US" ? "美股" : "港股").join("＋")}）觀察清單未有足夠數據排名，休市市場唔考慮，唔落單` };
@@ -289,7 +324,7 @@ async function main() {
   function executable(market, q) {
     if (!q) return { ok: false, why: "無報價" };
     if (PRACTICE) return { ok: true, why: "休市練習（最後收市價）" };
-    if (!marketOpen(market, now)) return { ok: false, why: market === "US" ? "美股休市" : "港股休市" };
+    if (!marketOpen(market, now)) return { ok: false, why: marketStatus(market, now).note };
     if (q.quoteDate && q.quoteDate !== marketToday(market, now)) return { ok: false, why: `報價日期 ${q.quoteDate} 唔係今日，可能假期休市` };
     return { ok: true, why: "交易時段（Yahoo 延遲報價）" };
   }

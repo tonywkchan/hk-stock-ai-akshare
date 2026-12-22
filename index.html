@@ -262,6 +262,7 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
 <p><b>指標公式：</b>MA＝簡單移動平均；MACD＝EMA12−EMA26，訊號線 EMA9；KD＝9 日 RSV 平滑 K/D（1/3）；RSI＝14 日 Wilder 平滑；量比＝最後量 ÷ 前 20 日平均量。</p>
 <p><b>攞唔到嘅數據：</b>恒指期貨夜盤、南向逐股淨買入、官方現金流、披露易自動公告、沽空官方數據，免費來源未核實，一律明示 NOT_AVAILABLE／資料不足，唔扮有、唔估算。</p>
 <p><b>GitHub 版限制：</b>加／刪觀察股票寫入 <code>watchlist.json</code> 後頁面即刻反映並自動觸發即刻抓取，新股行情數據約 1–5 分鐘後有（token 要有 Actions Read and write，冇嘅話頁面會明示，唔扮觸發到）；Actions 排程可能延遲；public repo 嘅清單、預測、紙上訂單任何人睇到；報價延遲，唔係即時盤中報價。</p>
+<p><b>假期／半日市：</b>開市判斷跟 2026–2027 港股（HKEX）同美股（NYSE/Nasdaq）假期表（更新日期 2026-12-22）：港股半日市（聖誕前夕／新年前夕／農曆新年前夕）只開上午、美股提早收市日美東 13:00 收市，之後當休市，自動交易唔落單、紙上單唔成交；全日假期休市。表外年份未涵蓋，照星期＋時間判斷並明示。</p>
 <p><b>貨幣：</b>HK$／US$ 分開顯示同計算，金額唔混合加總；清單平均只計漲跌 %。</p>
 <p>本頁係試算分析，唔係投資建議。</p>
 </div>
@@ -651,16 +652,45 @@ function renderTech(){
 // 入場位置：布林位置 20–60% 最佳（唔追高、唔接刀），越偏離越低分。
 // 自動紙上 BUY 門檻：綜合分≥65、風險<60、量比≥0.8、隔日參考唔係偏空、冇看空警示。
 const AUTO_RULES={minScore:65,maxRisk:60,minVolRatio:0.8,maxPositions:3,stakeHK:100000,stakeUS:10000};
-// 市場開市判斷（同 paper-monitor.mjs marketOpen 一致）：港股 09:30–12:00／13:00–16:00 HKT；
-// 美股美東 09:30–16:00（Intl 自動計夏令/冬令）。自動交易排名只考慮開市市場。
-function marketOpenNow(market,now=new Date()){
+// 市場開市判斷（同 paper-monitor.mjs marketStatus 一致）：港股 09:30–12:00／13:00–16:00 HKT；
+// 美股美東 09:30–16:00（Intl 自動計夏令/冬令）；跟假期／半日市表。自動交易排名只考慮開市市場。
+// 假期／半日市表（index.html 同 scripts/paper-monitor.mjs 共用一致，改要兩邊一齊改）：
+// 涵蓋 2026–2027 港股（HKEX 證券市場）同美股（NYSE/Nasdaq）主要假期；港股 half＝只開上午 09:30–12:00，
+// 美股 early＝美東 09:30–13:00 提早收市。來源：HKEX 通告（2026-12-01，聖誕/新年/農曆新年安排）
+// https://sc.hkex.com.hk/TuniS/www.hkex.com.hk/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2026/20261201_CLR_HKSCC_047_2026?sc_lang=en
+// 同 NYSE 假期曆（2026/2027 全日休市＋提早收市日）；表更新日期 2026-12-22。
+// 表外年份（2028+）冇假期資料，照星期＋時間邏輯判斷並明示未涵蓋，唔扮知假期。
+const HOLIDAY_YEARS=[2026,2027];
+const MARKET_HOLIDAYS={
+HK:{closed:["2026-01-01","2026-02-17","2026-02-18","2026-02-19","2026-04-03","2026-04-06","2026-04-07","2026-05-01","2026-05-25","2026-06-19","2026-07-01","2026-10-01","2026-10-19","2026-12-25",
+"2027-01-01","2027-02-08","2027-02-09","2027-03-26","2027-03-29","2027-04-05","2027-05-13","2027-06-09","2027-07-01","2027-09-16","2027-10-01","2027-10-08","2027-12-27"],
+half:["2026-02-16","2026-12-24","2026-12-31","2027-02-05","2027-12-24","2027-12-31"]},
+US:{closed:["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
+"2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"],
+early:["2026-11-27","2026-12-24","2027-11-26"]}};
+function marketStatusNow(market,now=new Date()){
   const p=new Intl.DateTimeFormat("en-US",{timeZone:market==="US"?"America/New_York":"Asia/Hong_Kong",
-    weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
+    weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
   const get=t=>p.find(x=>x.type===t)?.value??"";
-  const mins=(Number(get("hour"))%24)*60+Number(get("minute"));
-  if(["Sat","Sun"].includes(get("weekday")))return false;
-  return market==="US"?(mins>=570&&mins<960):((mins>=570&&mins<720)||(mins>=780&&mins<960));
+  const date=`${get("year")}-${get("month")}-${get("day")}`,mins=(Number(get("hour"))%24)*60+Number(get("minute"));
+  const name=market==="US"?"美股":"港股",covered=HOLIDAY_YEARS.includes(Number(date.slice(0,4)));
+  if(["Sat","Sun"].includes(get("weekday")))return{open:false,covered,note:`${name}週末休市`};
+  const hol=MARKET_HOLIDAYS[market];
+  if(covered&&hol.closed.includes(date))return{open:false,covered,note:`${name}假期休市（${date}）`};
+  if(market==="US"){
+    if(covered&&hol.early.includes(date))return mins>=570&&mins<780
+      ?{open:true,covered,note:`美股提早收市日（${date} 美東13:00收市）`}
+      :{open:false,covered,note:`美股提早收市（${date} 美東13:00已收市）`};
+    const open=mins>=570&&mins<960;
+    return{open,covered,note:covered?(open?"美股開市":"美股休市（非交易時段）"):"美股假期表未涵蓋呢個年份，照星期＋時間判斷"};
+  }
+  if(covered&&hol.half.includes(date))return mins>=570&&mins<720
+    ?{open:true,covered,note:`港股半日市（${date} 只開上午，12:00收市）`}
+    :{open:false,covered,note:`港股半日市（${date} 下午休市）`};
+  const open=(mins>=570&&mins<720)||(mins>=780&&mins<960);
+  return{open,covered,note:covered?(open?"港股開市":"港股休市（非交易時段）"):"港股假期表未涵蓋呢個年份，照星期＋時間判斷"};
 }
+function marketOpenNow(market,now=new Date()){return marketStatusNow(market,now).open;}
 // monitor 心跳：heartbeat 優先，舊數據 fallback lastCheck 時間。超過 20 分鐘未更新＝排程可能延遲。
 function monitorHeartbeat(p,nowMs=Date.now()){
   const time=p?.heartbeat?.time||p?.lastCheck?.time||null;
@@ -712,7 +742,7 @@ function tradeRankOf(m){
     &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish;
   const verdict=pass?"可能交易（開市市場頭位先自動落）":passClosed?"過門檻但市場休市，自動交易唔會而家落單"
     :score!=null&&score>=50?"等機會（未過門檻）":"避開／偏空";
-  const reasons=[open?"市場開市":"市場休市，唔入自動排名",
+  const reasons=[marketStatusNow(m.w.market).note+(open?"":"，唔入自動排名"),
     pred?`隔日參考 ${pred.direction} ${predScore??"資料不足"}分`:"隔日參考資料不足",
     `雷達 ${radar==null?"資料不足":Math.round(radar)}`,`量比 ${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)}`,
     `風險 ${risk}`,`布林位置 ${bollPos.toFixed(0)}%`,bearish?"看空警示成立":"冇看空警示"];
