@@ -18,7 +18,7 @@
 
 頁面下方有紙上交易區塊：虛擬戶口 HK$1,000,000／US$100,000 分開，初始空倉。可 set 市場（港股／美股）、代號（容錯 `nvida`→NVDA、`700`→0700，明示對應）、BUY／SELL、限價／市價、手數×每手股數、TP 止賺／SL 止蝕（方向錯會拒絕講明）。SELL 為淡倉，唔計保證金。
 
-**背後 monitor 原理（閂網頁照跑）**：訂單寫入 repo 嘅 `data/paper.json`；GitHub Actions workflow「紙上交易 monitor」喺 GitHub 伺服器每約 5 分鐘檢查一次（星期一至五涵蓋港股＋美股時段），抓 Yahoo Finance 延遲報價，交易時段內到價自動執行限價單同持倉 TP/SL 平倉，成交結果寫返入 `data/paper.json` 並 commit。你閂咗瀏覽器、熄機都照跑，下次開頁就見到成交紀錄。取消訂單／手動平倉都係寫入申請，monitor 下次檢查執行。monitor 每次跑都評估寫入心跳（`data/paper.json` 嘅 `heartbeat`＋`lastCheck`）：有實質變化即刻寫檔 commit；無變化時心跳節流最多每 15 分鐘寫一次（排程約每 5 分鐘、平日約 200 次，若次次寫約 200 個 commit/日，節流後約 ≤68 個/日）。紙上交易區顯示「monitor 上次檢查」時間同幾分鐘前，超過 20 分鐘未更新當眼警告排程可能延遲／被丟棄。
+**背後 monitor 原理（閂網頁照跑）**：訂單寫入 repo 嘅 `data/paper.json`；GitHub Actions workflow「紙上交易 monitor」喺 GitHub 伺服器每約 5 分鐘檢查一次（星期一至五涵蓋港股＋美股時段），抓 Yahoo Finance 延遲報價，交易時段內到價自動執行限價單同持倉 TP/SL 平倉，成交結果寫返入 `data/paper.json` 並 commit。你閂咗瀏覽器、熄機都照跑，下次開頁就見到成交紀錄。取消訂單／手動平倉都係寫入申請，monitor 下次檢查執行。monitor 每次跑都評估寫入心跳（`data/paper.json` 嘅 `heartbeat`＋`lastCheck`）：有實質變化即刻寫檔 commit；無變化時心跳節流最多每 15 分鐘寫一次（排程約每 5 分鐘、平日約 200 次，若次次寫約 200 個 commit/日，節流後約 ≤68 個/日）。紙上交易區顯示「monitor 上次檢查」時間同幾分鐘前，超過 20 分鐘未更新當眼警告排程可能延遲／被丟棄。**丟棄偵測＋自動重試（watchdog）**：頁面開住時每 5 分鐘檢查心跳時間（flag），開市期間心跳超過 20 分鐘冇變、又有 token，就自動 dispatch paper-monitor 一次並顯示「偵測到 monitor 心跳停滯，已自動重試」；心跳更新即停，上次重試時間存瀏覽器 localStorage，同一停滯最多每 20 分鐘重試一次，唔無限 dispatch。冇 token 只顯示警告＋手動路徑（去 Actions 手動 Run／設定 token）。**閂咗頁面就偵測唔到**：GitHub 排程本身被丟棄時冇外部 watchdog，要等下一次排程、開返頁面偵測，或者手動 Run。
 
 **落單要 token（一次設定）**：
 

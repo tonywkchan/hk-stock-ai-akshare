@@ -205,6 +205,8 @@ nav.bottom button.active{background:linear-gradient(90deg,#1b6fd1,#2dd4d4);color
   <p><button id="paperCheckNow" disabled>即刻檢查紙上單</button>
   <span class="dim">取消／平倉申請卡住、或者想即刻知到價未，㩒呢個觸發 monitor 檢查（約 1–5 分鐘）。</span></p>
   <div id="paperMonitorMsg" class="dim" style="margin:6px 0"></div>
+  <div id="watchdogMsg" class="dim" style="margin:6px 0"></div>
+  <p class="dim">monitor 丟棄偵測（watchdog）：<b>頁面開住</b>時每 5 分鐘檢查一次心跳時間（flag）；開市期間心跳超過 20 分鐘冇變、又有 token，就自動重試觸發一次 paper-monitor，心跳更新即停，同一停滯最多每 20 分鐘重試一次，唔無限 dispatch。冇 token 就只顯示警告＋手動路徑。<b>閂咗頁面就偵測唔到</b>——GitHub 排程本身被丟棄時冇外部 watchdog 幫手重試，要等下一次排程、開返頁面，或者去 Actions 手動 Run。</p>
   <div id="paper"><div class="card dim">載入緊 data/paper.json…</div></div>
 
   <div class="card" style="margin-top:10px">
@@ -1677,6 +1679,83 @@ function queuePaperMonitor(expect,reason){
   paperMonitorChain=paperMonitorChain.then(run,run);
   return paperMonitorChain;
 }
+// ===== monitor 丟棄偵測＋自動重試（watchdog）=====
+// 用戶要求：detect flag（心跳時間）unchanged 就 retry。頁面開住時每 5 分鐘讀一次
+// data/paper.json 嘅 heartbeat/lastCheck 時間；開市期間心跳超過 20 分鐘冇變
+// （心跳節流係 15 分鐘，>20 分鐘即係排程真係延遲／被丟棄，唔係節流未到期）
+// + 有 token，就自動 dispatch paper-monitor 一次；心跳更新即停。
+// 限頻：上次自動重試時間存 localStorage（按 repo 分隔），同一停滯時段最多
+// 每 20 分鐘重試一次，reload 頁面都唔會即刻再 dispatch，唔無限觸發。
+// 冇 token：唔扮自動到，顯示警告＋手動路徑（Actions 手動 Run／設定 token）。
+// 閂咗頁面偵測唔到：GitHub 排程本身被丟棄時冇外部 watchdog，頁面同 README 明示。
+const WATCHDOG_INTERVAL_MS=globalThis.__WATCHDOG_INTERVAL_MS||5*60*1000;
+const WATCHDOG_STALE_MS=20*60*1000;
+const WATCHDOG_RETRY_GAP_MS=20*60*1000;
+const WATCHDOG_RETRY_KEY=siteKey("monitor_watchdog_retry_v1");
+// 純決策函數（模擬實測抽呢個真 code）：輸入心跳/時間/token/開市/上次重試，輸出動作。
+function watchdogDecision(o){
+  if(o.busy) return{action:"busy",reason:"monitor 已有檢查進行中，唔重複觸發"};
+  const hbMs=Date.parse(o.hbTime||"");
+  const ageMs=Number.isFinite(hbMs)?o.nowMs-hbMs:Infinity;
+  if(ageMs<=WATCHDOG_STALE_MS) return{action:"fresh",ageMs,reason:"心跳正常更新，唔使重試"};
+  if(!o.marketOpen) return{action:"closed",ageMs,reason:"心跳停滯但港美都休市，唔自動重試，開市後頁面開住會再檢查"};
+  if(!o.hasToken) return{action:"no-token",ageMs,reason:"心跳停滯但冇 token，自動重試唔到，要手動處理"};
+  if(o.lastRetryAt&&o.nowMs-o.lastRetryAt<WATCHDOG_RETRY_GAP_MS)
+    return{action:"rate-limited",ageMs,nextRetryInMin:Math.ceil((WATCHDOG_RETRY_GAP_MS-(o.nowMs-o.lastRetryAt))/60000),
+      reason:"已自動重試過，心跳未更新，限頻等夠 20 分鐘先再重試，唔無限 dispatch"};
+  return{action:"retry",ageMs,reason:"偵測到 monitor 心跳停滯，已自動重試"};
+}
+let watchdogBusy=false;
+function watchdogLastRetry(){
+  try{const v=JSON.parse(localStorage.getItem(WATCHDOG_RETRY_KEY)||"null");
+    return v&&Number.isFinite(v.at)?v:null;}catch(e){return null;}
+}
+function setWatchdogMsg(html){const el=$("watchdogMsg"); if(el)el.innerHTML=html;}
+const watchdogCard=(msg,color)=>'<div class="card" style="border:2px solid '+color+';font-weight:700">'+msg+'</div>';
+async function checkMonitorWatchdog(){
+  if(watchdogBusy||paperMonitorBusy) return{action:"busy"};
+  watchdogBusy=true;
+  try{
+    const c=ghCfg(), hasToken=!!(c.owner&&c.repo&&c.token);
+    // 有 token 經 API 讀最新 paper.json（唔受 Pages 部署延遲影響）；冇 token 讀 Pages 副本（加時間戳避快取）
+    const paper=hasToken?await fetchRepoJson("data/paper.json")
+      :await (await fetch("data/paper.json?t="+Date.now())).json();
+    const prevHb=paperData?.heartbeat?.time||paperData?.lastCheck?.time||null;
+    const hb=monitorHeartbeat(paper);
+    paperData=paper;
+    if(hb.time!==prevHb){ renderPaper(); if(typeof DASH!=="undefined"&&DASH)renderAi(); }
+    const d=watchdogDecision({hbTime:hb.time,nowMs:Date.now(),hasToken,
+      marketOpen:marketOpenNow("HK")||marketOpenNow("US"),
+      lastRetryAt:watchdogLastRetry()?.at||0,busy:false});
+    const hbLabel=hb.time?new Date(hb.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})+" HKT（"+hb.minsAgo+" 分鐘前）":"未有記錄";
+    if(d.action==="retry"){
+      // 先記錄重試時間再 dispatch：dispatch 失敗（例如 token 冇 Actions 權限）都唔會每 5 分鐘狂試
+      try{localStorage.setItem(WATCHDOG_RETRY_KEY,JSON.stringify({at:Date.now(),hbTime:hb.time}));}catch(e){}
+      setWatchdogMsg(watchdogCard("⚠ 偵測到 monitor 心跳停滯（上次心跳 "+esc(hbLabel)+"，超過 20 分鐘冇變，排程可能延遲／被丟棄），已自動重試觸發 paper-monitor。心跳更新後自動停止；未更新嘅話同一停滯最多每 20 分鐘重試一次。","#b7791f"));
+      queuePaperMonitor(null,"偵測到 monitor 心跳停滯，已自動重試");
+    }else if(d.action==="no-token"){
+      const link=(c.owner&&c.repo)?' <a href="'+esc(actionsLink(c))+'" target="_blank" rel="noopener">去 GitHub Actions 手動 Run paper-monitor</a>，或者':'';
+      setWatchdogMsg(watchdogCard("⚠ 偵測到 monitor 心跳停滯（上次心跳 "+esc(hbLabel)+"），但未設定 token，自動重試唔到（唔扮自動到）。手動處理："+link+"喺下面「設定 token」填入有 Contents + Actions Read and write 嘅 token，之後頁面開住會自動偵測重試；「即刻檢查紙上單」掣亦要 token 先㩒到。","#c0392b"));
+    }else if(d.action==="rate-limited"){
+      setWatchdogMsg(watchdogCard("⚠ monitor 心跳仍停滯（上次心跳 "+esc(hbLabel)+"），已自動重試過未見更新；限頻中，約 "+d.nextRetryInMin+" 分鐘後心跳仍冇變先再重試，唔無限 dispatch。急嘅話㩒「即刻檢查紙上單」手動觸發。","#b7791f"));
+    }else if(d.action==="closed"){
+      setWatchdogMsg('<span class="dim">monitor 心跳停滯（上次心跳 '+esc(hbLabel)+'），但港美都休市，唔自動重試；開市後頁面開住會再檢查。閂咗頁面就偵測唔到，GitHub 排程被丟棄時冇外部 watchdog。</span>');
+    }else{ // fresh：心跳正常，清走警告（自動重試成功後亦係行呢度，唔再觸發）
+      setWatchdogMsg("");
+    }
+    return d;
+  }catch(e){
+    // 讀唔到心跳就唔好盲目 dispatch，講明偵測唔到
+    setWatchdogMsg(watchdogCard("⚠ monitor 心跳偵測唔到：讀取 data/paper.json 失敗（"+esc(e.message)+"），今次唔自動重試；下次檢查（5 分鐘後）再試，或者㩒「即刻檢查紙上單」手動觸發。","#c0392b"));
+    return{action:"error",error:e.message};
+  }finally{ watchdogBusy=false; }
+}
+function startMonitorWatchdog(){
+  // 開頁先查一次（心跳一早停滯唔使等 5 分鐘），之後每 5 分鐘查；閂頁即停，冇外部 watchdog
+  setTimeout(()=>{checkMonitorWatchdog();},3000);
+  setInterval(()=>{checkMonitorWatchdog();},WATCHDOG_INTERVAL_MS);
+}
+
 async function paperCancel(id){
   if(!confirm("申請取消呢張紙上訂單？寫入後會自動觸發 monitor 即刻檢查取消（約 1–5 分鐘；如果已經到價成交就取消唔到）。"))return;
   try{ paperData=await paperApiUpdate(p=>{const o=p.orders.find(x=>x.id===id&&x.status==="pending");
@@ -1735,6 +1814,7 @@ $("ghSave").onclick=()=>{
     branch:$("ghBranch").value.trim()||"main",
     token:(t&&!t.startsWith("•"))?t:c.token});
   $("ghToken").value=ghCfg().token?"••••••••（已儲存，唔顯示）":"";
+  checkMonitorWatchdog(); // 啱啱設定 token：即刻偵測一次，心跳停滯就自動重試唔使等 5 分鐘
   $("pMsg").textContent=refreshPaperMode()?`設定已儲存（寫入目標 ${ghCfg().owner}/${ghCfg().repo}），而家可以落紙上單。`:"設定未齊（要 owner、repo 同 token），仍然唯讀。";
 };
 $("ghClear").onclick=()=>{ saveGhCfg({owner:SITE.owner,repo:SITE.repo,branch:"main",token:""});
@@ -1742,6 +1822,7 @@ $("ghClear").onclick=()=>{ saveGhCfg({owner:SITE.owner,repo:SITE.repo,branch:"ma
 
 load();
 loadPaper();
+startMonitorWatchdog();
 </script>
 </body>
 </html>
