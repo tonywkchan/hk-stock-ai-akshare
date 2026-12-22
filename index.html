@@ -650,8 +650,11 @@ function renderTech(){
 // 排名公式（公開，同 paper-monitor.mjs 自動落單用同一套）：
 // 綜合分 = 隔日參考分35% + 雷達五維30% + 量能15% + (100-風險)10% + 入場位置10%
 // 入場位置：布林位置 20–60% 最佳（唔追高、唔接刀），越偏離越低分。
-// 自動紙上 BUY 門檻：綜合分≥65、風險<60、量比≥0.8、隔日參考唔係偏空、冇看空警示。
-const AUTO_RULES={minScore:65,maxRisk:60,minVolRatio:0.8,maxPositions:3,stakeHK:100000,stakeUS:10000};
+// 自動紙上 BUY 門檻（2026-12-22 用戶要求放寬）：綜合分≥58、風險<70、量比≥0.5、
+// 隔日參考唔係偏空、冇看空警示、價格唔滯後。已開啟而 paper.json 仍存舊預設（65/60/0.8）時，
+// monitor 下次跑會更新三個門檻並寫 autoLog，enabled/注碼/持倉上限保留，唔靜默改。
+const AUTO_RULES={minScore:58,maxRisk:70,minVolRatio:0.5,maxPositions:3,stakeHK:100000,stakeUS:10000};
+const AUTO_LEGACY_THRESHOLDS={minScore:65,maxRisk:60,minVolRatio:0.8};
 // 市場開市判斷（同 paper-monitor.mjs marketStatus 一致）：港股 09:30–12:00／13:00–16:00 HKT；
 // 美股美東 09:30–16:00（Intl 自動計夏令/冬令）；跟假期／半日市表。自動交易排名只考慮開市市場。
 // 假期／半日市表（index.html 同 scripts/paper-monitor.mjs 共用一致，改要兩邊一齊改）：
@@ -737,15 +740,15 @@ function tradeRankOf(m){
   const bearish=m.alerts.some(a=>a.includes("跌破 MA20"));
   const open=marketOpenNow(m.w.market);
   const pass=open&&score!=null&&score>=AUTO_RULES.minScore&&risk<AUTO_RULES.maxRisk
-    &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish;
+    &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish&&!m.s?.stale;
   const passClosed=!open&&score!=null&&score>=AUTO_RULES.minScore&&risk<AUTO_RULES.maxRisk
-    &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish;
+    &&m.volRatio!=null&&m.volRatio>=AUTO_RULES.minVolRatio&&pred?.direction!=="偏空"&&!bearish&&!m.s?.stale;
   const verdict=pass?"可能交易（開市市場頭位先自動落）":passClosed?"過門檻但市場休市，自動交易唔會而家落單"
     :score!=null&&score>=50?"等機會（未過門檻）":"避開／偏空";
   const reasons=[marketStatusNow(m.w.market).note+(open?"":"，唔入自動排名"),
     pred?`隔日參考 ${pred.direction} ${predScore??"資料不足"}分`:"隔日參考資料不足",
     `雷達 ${radar==null?"資料不足":Math.round(radar)}`,`量比 ${m.volRatio==null?"資料不足":m.volRatio.toFixed(2)}`,
-    `風險 ${risk}`,`布林位置 ${bollPos.toFixed(0)}%`,bearish?"看空警示成立":"冇看空警示"];
+    `風險 ${risk}`,`布林位置 ${bollPos.toFixed(0)}%`,bearish?"看空警示成立":"冇看空警示",m.s?.stale?"價格滯後":"價格唔滯後"];
   return{m,score,risk,radar,pred,predScore,bollPos,vwap,entry,tp,sl,atr,pass,open,verdict,reasons};
 }
 function tradeRanking(){return METRICS.map(tradeRankOf).filter(Boolean).sort((a,b)=>(b.score??-1)-(a.score??-1));}
@@ -796,6 +799,8 @@ function renderAi(){
   }
   const rank=tradeRanking();
   const auto=paperData?.autoTrade||{};
+  const legacyRules=auto.rules&&auto.rules.minScore===AUTO_LEGACY_THRESHOLDS.minScore
+    &&auto.rules.maxRisk===AUTO_LEGACY_THRESHOLDS.maxRisk&&auto.rules.minVolRatio===AUTO_LEGACY_THRESHOLDS.minVolRatio;
   const autoLog=(paperData?.autoLog||[]).slice(-10).reverse();
   const autoTrades=(paperData?.trades||[]).filter(t=>t.auto);
   const realized=autoTrades.filter(t=>t.pnl!=null).reduce((a,t)=>a+t.pnl,0);
@@ -812,6 +817,7 @@ function renderAi(){
     <p>狀態：<b>${auto.enabled?"已開啟":"已關閉（預設）"}</b>${auto.updatedAt?`（${esc(new Date(auto.updatedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}))} HKT 更新）`:""}
     <button id="autoToggle">${auto.enabled?"停用自動交易":"開啟紙上自動交易"}</button>
     <span class="dim" id="autoMsg"></span></p>
+    ${auto.enabled&&legacyRules?'<div class="warn">paper.json 仍存舊預設門檻（綜合分≥65、風險&lt;60、量比≥0.8）；按你要求放寬，monitor 下次跑會更新做上面新門檻並寫 autoLog，enabled、注碼同持倉上限保留。</div>':""}
     <div class="dim">自動交易紀錄（最近10項）：${autoLog.length?autoLog.map(x=>`<br>${esc(x.time?new Date(x.time).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}):"")} ${esc(x.action)} ${esc(x.market??"")} ${esc(x.code??"")} ${esc(x.detail??"")}`).join(""):"未有（開關未開或未過門檻，唔扮有紀錄）"}
     <br>自動成交 ${autoTrades.length} 筆，已實現盈虧（虛擬）${fmt(realized)}（HK$/US$ 混合只作粗略合計，逐筆見紙上交易分頁）</div>
   </div>`;

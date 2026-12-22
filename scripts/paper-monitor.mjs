@@ -24,9 +24,32 @@ const predArg = args.find(a => a.startsWith("--predictions="));
 const PRED_PATH = predArg ? predArg.slice(14) : join(ROOT, "data", "predictions.json");
 // 紙上自動交易規則（同 index.html AI 選股排名同一套，公開）：
 // 綜合分=隔日參考35%+雷達30%+量能15%+(100-風險)10%+入場位置10%（布林20–60%最佳）
-// 門檻：綜合分≥65、風險<60、量比≥0.8、隔日參考唔偏空、冇看空警示。
+// 門檻（2026-12-22 用戶要求放寬）：綜合分≥58、風險<70、量比≥0.5、隔日參考唔偏空、冇看空警示、價格唔滯後。
 // 預設關閉（paper.autoTrade.enabled，用戶喺頁面開先行）；虛擬資金，唔係真錢。
-export const AUTO_DEFAULTS = { minScore: 65, maxRisk: 60, minVolRatio: 0.8, maxPositions: 3, stakeHK: 100000, stakeUS: 10000 };
+export const AUTO_DEFAULTS = { minScore: 58, maxRisk: 70, minVolRatio: 0.5, maxPositions: 3, stakeHK: 100000, stakeUS: 10000 };
+// 舊預設門檻（頁面冇自訂門檻 UI，paper.json 入面呢組數只會係舊系統預設）。
+// 用戶已要求放寬，所以已開啟自動交易而仍存舊預設時，monitor 會更新三個門檻並寫 autoLog，
+// 唔會靜默改：enabled、注碼、持倉上限同其他設定一律保留；非舊預設嘅自訂門檻唔郁。
+export const AUTO_LEGACY_THRESHOLDS = { minScore: 65, maxRisk: 60, minVolRatio: 0.8 };
+export function normalizeAutoRules(stored) {
+  const rules = { ...AUTO_DEFAULTS, ...(stored || {}) };
+  const legacy = stored
+    && stored.minScore === AUTO_LEGACY_THRESHOLDS.minScore
+    && stored.maxRisk === AUTO_LEGACY_THRESHOLDS.maxRisk
+    && stored.minVolRatio === AUTO_LEGACY_THRESHOLDS.minVolRatio;
+  if (legacy) Object.assign(rules, { minScore: AUTO_DEFAULTS.minScore, maxRisk: AUTO_DEFAULTS.maxRisk, minVolRatio: AUTO_DEFAULTS.minVolRatio });
+  return { rules, migrated: !!legacy };
+}
+export function autoThresholdFails(top, rules) {
+  const fail = [];
+  if (top.score == null || top.score < rules.minScore) fail.push(`綜合分 ${top.score ?? "資料不足"} < ${rules.minScore}`);
+  if (top.risk >= rules.maxRisk) fail.push(`風險 ${top.risk} ≥ ${rules.maxRisk}`);
+  if (top.volRatio == null || top.volRatio < rules.minVolRatio) fail.push(`量比 ${top.volRatio?.toFixed(2) ?? "資料不足"} < ${rules.minVolRatio}`);
+  if (top.predDirection === "偏空") fail.push("隔日參考偏空");
+  if (top.bearish) fail.push("看空警示成立");
+  if (top.stale) fail.push("價格滯後，唔用舊價落單");
+  return fail;
+}
 // 心跳節流：排程約每 5 分鐘跑一次（平日涵蓋港＋美時段約 16 小時，約 200 次/日），
 // 若每次跑都寫心跳檔，workflow 就每次 commit（約 200 個 commit/日，repo 歷史好快脹）。
 // 所以心跳最多每 15 分鐘寫一次（約 ≤68 個心跳 commit/日）；有實質變化（成交/取消/
@@ -207,7 +230,7 @@ export function tradeRank(w, snap, pred) {
     bearish: alerts.some(a => a.includes("跌破 MA20")), alerts, lastClose: last.c, lastDate: last.d, stale: !!snap.stale };
 }
 export function autoTradeDecision(paper, dash, preds, now = new Date(), opts = {}) {
-  const rules = { ...AUTO_DEFAULTS, ...(paper.autoTrade?.rules || {}) };
+  const { rules } = normalizeAutoRules(paper.autoTrade?.rules);
   if (!paper.autoTrade?.enabled) return { action: "off", detail: "自動交易已關閉（預設），唔落單" };
   const watch = dash?.watchlist || [];
   const latestPred = (market, code) => {
@@ -228,13 +251,7 @@ export function autoTradeDecision(paper, dash, preds, now = new Date(), opts = {
     return { action: "none", ranked, eligible, openMarkets,
       detail: `而家開市市場（${openMarkets.map(m => m === "US" ? "美股" : "港股").join("＋")}）觀察清單未有足夠數據排名，休市市場唔考慮，唔落單` };
   const top = eligible[0];
-  const fail = [];
-  if (top.score == null || top.score < rules.minScore) fail.push(`綜合分 ${top.score ?? "資料不足"} < ${rules.minScore}`);
-  if (top.risk >= rules.maxRisk) fail.push(`風險 ${top.risk} ≥ ${rules.maxRisk}`);
-  if (top.volRatio == null || top.volRatio < rules.minVolRatio) fail.push(`量比 ${top.volRatio?.toFixed(2) ?? "資料不足"} < ${rules.minVolRatio}`);
-  if (top.predDirection === "偏空") fail.push("隔日參考偏空");
-  if (top.bearish) fail.push("看空警示成立");
-  if (top.stale) fail.push("價格滯後，唔用舊價落單");
+  const fail = autoThresholdFails(top, rules);
   if (fail.length) return { action: "none", top, ranked, eligible, openMarkets, detail: `開市市場頭位 ${top.market} ${top.code} 未過門檻（${fail.join("；")}），唔落單` };
   const openCount = paper.positions.filter(p => p.status === "open").length
     + paper.orders.filter(o => o.status === "pending" && o.auto).length;
@@ -266,6 +283,13 @@ async function main() {
   paper.autoTrade ??= { enabled: false };
   paper.autoLog ??= [];
   if (paper.autoTrade.enabled) {
+    const { rules: normalizedRules, migrated } = normalizeAutoRules(paper.autoTrade.rules);
+    if (migrated) {
+      paper.autoTrade.rules = normalizedRules;
+      paper.autoLog.push({ time: nowIso, action: "自動交易門檻已放寬",
+        detail: "按用戶要求：綜合分≥58、風險<70、量比≥0.5；唔偏空、冇看空警示、價格唔滯後、注碼/持倉上限/唔重複保留" });
+      actions.push("自動交易舊預設門檻已按用戶要求放寬並記錄 autoLog");
+    }
     try {
       const dash = existsSync(DASH_PATH) ? JSON.parse(readFileSync(DASH_PATH, "utf8")) : null;
       const preds = existsSync(PRED_PATH) ? JSON.parse(readFileSync(PRED_PATH, "utf8")) : [];
