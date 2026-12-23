@@ -1,0 +1,58 @@
+name: webhost 定時敲門
+on:
+  schedule:
+    # monitor 每 5 分鐘（港股 09:30-16:00 HKT = 01:30-08:00 UTC；美股冬令 22:30-05:00 HKT = 14:30-21:00 UTC）
+    - cron: "*/5 1-8,14-21 * * 1-5"
+    # candidates 07:10 HKT = 前一日 23:10 UTC（週日至週四觸發 = 週一至週五朝早）
+    - cron: "10 23 * * 0-4"
+    # candidates 16:00 / 21:00 HKT = 08:00 / 13:00 UTC
+    - cron: "0 8,13 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "手動觸發邊個 job"
+        type: choice
+        options: [monitor, fetch, candidates, all]
+        default: all
+concurrency:
+  group: webhost-ping
+  cancel-in-progress: false
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 敲門 webhost cron endpoints
+        env:
+          SECRET: ${{ secrets.WEBHOST_CRON_SECRET }}
+          BASE: https://hk-stock-ai.liveblog365.com
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_JOB: ${{ inputs.job }}
+        run: |
+          set -u
+          if [ -z "$SECRET" ]; then echo "::error::未設定 GitHub Secret WEBHOST_CRON_SECRET"; exit 1; fi
+          ping() {
+            job="$1"
+            echo "== $job $(date -u +%FT%TZ)"
+            code=$(curl -sS -m 120 -o /tmp/out.json -w "%{http_code}" "$BASE/cron_${job}.php?key=$SECRET" || echo "000")
+            echo "HTTP $code"; head -c 500 /tmp/out.json; echo
+            if [ "$code" != "200" ]; then echo "::warning::$job 回 HTTP $code"; return 1; fi
+          }
+          fail=0
+          case "$SCHEDULE" in
+            "10 23 * * 0-4"|"0 8,13 * * 1-5")
+              ping candidates || fail=1 ;;
+            "*/5 1-8,14-21 * * 1-5")
+              # 每 15 分鐘順便 fetch，其餘只 monitor
+              min=$(date -u +%M)
+              if [ $((10#$min % 15)) -eq 0 ]; then ping fetch || fail=1; fi
+              ping monitor || fail=1 ;;
+            *)
+              case "$MANUAL_JOB" in
+                monitor) ping monitor || fail=1 ;;
+                fetch) ping fetch || fail=1 ;;
+                candidates) ping candidates || fail=1 ;;
+                *) ping fetch || fail=1; ping monitor || fail=1; ping candidates || fail=1 ;;
+              esac ;;
+          esac
+          exit $fail
