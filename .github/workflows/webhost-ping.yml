@@ -31,12 +31,55 @@ jobs:
         run: |
           set -u
           if [ -z "$SECRET" ]; then echo "::error::未設定 GitHub Secret WEBHOST_CRON_SECRET"; exit 1; fi
+          # host anti-bot: 預設 curl UA 會俾 server 直接斷線 (SSL EOF / empty reply)；
+          # browser UA 會收到 AES JS 挑戰頁，要解出 cookie 先入到 PHP。
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          COOKIE=""
+          solve_cookie() {
+            curl -sS -m 30 -A "$UA" --http1.1 -o /tmp/challenge.html "$BASE/cron_monitor.php" 2>/dev/null || return 1
+            COOKIE=$(python3 - <<'PY'
+          import re, subprocess, sys
+          try:
+              html = open('/tmp/challenge.html').read()
+          except Exception:
+              sys.exit(1)
+          m = re.findall(r'toNumbers\("([0-9a-f]+)"\)', html)
+          if len(m) != 3:
+              sys.exit(1)
+          a, b, c = m
+          p = subprocess.run(['openssl', 'enc', '-aes-128-cbc', '-d', '-K', a, '-iv', b, '-nopad'],
+                             input=bytes.fromhex(c), capture_output=True)
+          if p.returncode != 0 or not p.stdout:
+              sys.exit(1)
+          name = re.search(r'document\.cookie="([^"=]+)=', html)
+          print((name.group(1) if name else '__test') + '=' + p.stdout.hex())
+          PY
+            ) || return 1
+            [ -n "$COOKIE" ]
+          }
           ping() {
             job="$1"
             echo "== $job $(date -u +%FT%TZ)"
-            code=$(curl -sS -m 120 -o /tmp/out.json -w "%{http_code}" "$BASE/cron_${job}.php?key=$SECRET" || echo "000")
-            echo "HTTP $code"; head -c 500 /tmp/out.json; echo
-            if [ "$code" != "200" ]; then echo "::warning::$job 回 HTTP $code"; return 1; fi
+            attempt=1
+            while [ $attempt -le 3 ]; do
+              if [ -z "$COOKIE" ]; then solve_cookie || echo "anti-bot cookie 解唔到，照試"; fi
+              rm -f /tmp/out.json
+              code=$(curl -sS -m 120 -A "$UA" --http1.1 ${COOKIE:+-H "Cookie: $COOKIE"} \
+                -o /tmp/out.json -w "%{http_code}" "$BASE/cron_${job}.php?key=$SECRET&i=1" 2>/tmp/curl.err) || code="000"
+              echo "attempt $attempt HTTP $code"
+              if [ -s /tmp/curl.err ]; then cat /tmp/curl.err; fi
+              if [ -f /tmp/out.json ]; then head -c 500 /tmp/out.json; echo; fi
+              # 收到挑戰頁 = cookie 失效，唔當成功，重新解再試
+              if [ -f /tmp/out.json ] && grep -q "aes.js" /tmp/out.json; then
+                echo "收到 anti-bot 挑戰頁，重新解 cookie"
+                COOKIE=""; attempt=$((attempt+1)); sleep 2; continue
+              fi
+              if [ "$code" = "200" ]; then return 0; fi
+              if [ "$code" = "403" ]; then echo "::error::$job 入到 PHP 但 cron key 唔啱，檢查 GitHub Secret 同 config.php cron_secret 是否一致"; return 1; fi
+              COOKIE=""; attempt=$((attempt+1)); sleep 3
+            done
+            echo "::warning::$job 敲門失敗（最後 HTTP $code）"
+            return 1
           }
           fail=0
           case "$SCHEDULE" in
